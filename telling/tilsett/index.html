@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#263238">
+<meta name="theme-color" content="#F9F9FB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Telling">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
@@ -316,12 +316,140 @@ body.preview #app,body.preview #nav{display:none}
   .page+.page{break-before:page}
   .doc{font-size:9pt}
 }
+/* ===== Krambua: Apple-inspirert tema ===== */
+:root{--slate:#1C1C1E;--ochre:#007AFF;--acc:#007AFF;--acc-t:rgba(0,122,255,.12);--bg:#F2F2F7;--card:#fff;--line:rgba(60,60,67,.12);--sep:rgba(60,60,67,.18);--muted:#8A8A8E;--txt:#1C1C1E;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);--ok:#34A853;--okbg:rgba(52,199,89,.14);--warn:#C26A00;--warnbg:rgba(255,149,0,.15);--err:#E5342A;--errbg:rgba(255,59,48,.12);--focus:#007AFF;--r:14px;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04)}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;font-size:16px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--acc-t)}
+/* toppfelt og fanelinje: lyst glas */
+#topbar{background:rgba(249,249,251,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--txt);border-bottom:.5px solid var(--sep);padding-bottom:8px}
+#topbar .ttl span{opacity:1;color:var(--muted);font-weight:500}
+#tb-logo{background:transparent;padding:0;height:30px;border-radius:0}
+#tb-logo:not([hidden]) + .ttl span{opacity:1;font-size:13px}
+.pill-btn{border:0;background:var(--fill);color:var(--txt);font-weight:600;padding:7px 12px}
+.pill-btn.need{background:var(--acc);color:#fff}
+#sync{font-weight:600;padding:5px 10px}
+#sync.av{background:var(--fill);color:var(--muted)}
+#sync.ok{background:var(--okbg);color:#1F7A35}
+#sync.busy{background:var(--fill);color:var(--txt)}
+#sync.feil{background:var(--warnbg);color:var(--warn)}
+#nav{background:rgba(249,249,251,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+#nav button{font-size:10.5px;font-weight:500;color:#999;padding:7px 2px 6px;letter-spacing:0}
+#nav button svg{width:24px;height:24px}
+#nav button.on{color:var(--acc);font-weight:600}
+#nav button.on svg{stroke:var(--acc)}
+main{padding:14px 16px 104px}
+/* typografi */
+h1{font-size:30px;font-weight:700;letter-spacing:-.025em;margin:8px 2px 14px}
+h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
+h3{font-size:16px;font-weight:600}
+.small{font-size:14px}.tiny{font-size:12.5px}
+/* kort */
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.stat{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:12px 13px}
+.stat b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stats{gap:10px;margin-bottom:14px}
+.progress{height:5px;background:var(--fill)}
+.progress i{background:var(--ok)}
+.mapwrap{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:8px}
+/* knappar */
+.btn{border:0;border-radius:12px;background:var(--fill);color:var(--txt);font-weight:600;font-size:16px;min-height:46px;padding:10px 16px;transition:transform .12s ease,opacity .12s ease,background-color .15s ease}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.primary{background:var(--slate);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.ochre{background:var(--acc);color:#fff}
+.btn.danger{background:var(--errbg);color:var(--err)}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.big{min-height:54px;font-size:17px;border-radius:14px}
+.btnrow{gap:10px}
+/* skjemafelt */
+label{font-size:13px;font-weight:500;color:var(--muted);margin:12px 0 0}
+label input,label select,label textarea{margin-top:6px}
+input[type=text],input:not([type]),input[type=password],input[type=date],input[type=number],select,textarea{border:1px solid transparent;background:var(--fill2);border-radius:11px;padding:11px 12px;min-height:46px;transition:background-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-t)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238A8A8E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+.lbl{font-size:13px;font-weight:500;color:var(--muted)}
+/* chips og segmentert kontroll */
+.chip{border:0;background:var(--fill);font-weight:600;min-height:40px;padding:8px 16px;transition:background-color .15s ease,color .15s ease}
+.chip.on{background:var(--slate);color:#fff}
+.seg{border:0;background:var(--fill);border-radius:11px;padding:2px;gap:2px}
+.seg button{background:transparent;border-radius:9px;font-weight:500;color:var(--txt);transition:background-color .18s ease,box-shadow .18s ease}
+.seg button+button{border-left:0}
+.seg button.on{background:#fff;color:var(--txt);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
+/* merke og meldingar */
+.tag{border-radius:7px;font-weight:600;padding:3px 8px;background:var(--fill);color:var(--muted)}
+.banner{border:0;border-radius:var(--r);padding:12px 14px}
+.banner.info{background:rgba(0,122,255,.08)}
+.banner.ok{background:var(--okbg)}.banner.warn{background:var(--warnbg)}.banner.err{background:var(--errbg)}
+/* hallfaner */
+.halltabs{gap:8px;margin:2px 0 12px}
+.htab{border:0;background:#fff;box-shadow:var(--sh);padding:8px 14px}
+.htab.st1{box-shadow:inset 0 0 0 1.5px #FF9500}.htab.st2{box-shadow:inset 0 0 0 1.5px var(--ok)}
+.htab.on{background:var(--slate);box-shadow:none}
+/* lister i iOS-stil */
+.seklist,.lines,.tbl{gap:0;background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.sekrow,.line,.tbv{border:0;border-radius:0;background:#fff;padding:12px 14px;position:relative}
+.sekrow+.sekrow,.line+.line,.tbv+.tbv{box-shadow:inset 0 .5px 0 var(--sep)}
+.sekrow:active,.tbv:active{background:#F2F2F7}
+.sekrow .code{background:var(--fill);border-radius:8px;font-weight:700}
+.sekrow .nm b{font-weight:600}
+.grp-h{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin:18px 16px 7px}
+.line button{border:0;background:var(--fill);border-radius:10px;width:38px;height:38px}
+.line .nr{color:#C7C7CC}
+.tbv.ok{background:rgba(52,199,89,.08)}
+.tbv:not(.ok) .tbt{background:var(--acc);border-radius:999px;padding:6px 14px}
+.itemrow{border-bottom:.5px solid var(--sep);padding:11px 2px}
+/* seksjon og vareskjema */
+.sek-head .code{background:var(--slate);border-radius:12px;padding:8px 11px}
+.form{border:0;background:#fff;border-radius:18px;padding:16px;box-shadow:0 0 0 1.5px var(--acc),0 8px 28px rgba(0,122,255,.12)}
+.vare-namn{font-size:20px;letter-spacing:-.02em}
+.antal-row{grid-template-columns:60px minmax(0,1fr) 60px;gap:10px}
+.antal-row input{font-size:30px;letter-spacing:-.02em;background:var(--fill2)}
+.antal-row .btn{border-radius:50%;width:60px;height:60px;min-height:60px;font-size:28px;font-weight:400;align-self:center}
+.calc{border:0;background:var(--fill2);border-radius:12px}
+.sumline{background:var(--fill2);color:var(--txt);border-radius:12px;padding:12px 14px}
+.sumline b{font-size:20px;letter-spacing:-.02em}
+.sugg{border:0;background:var(--fill2);border-radius:12px;padding:11px 13px}
+.sugg.new{background:var(--warnbg)}
+.drop{border:1.5px dashed var(--sep);background:var(--fill2);border-radius:var(--r)}
+table.t th,table.t td{border-bottom:.5px solid var(--sep)}
+table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px}
+/* toast, ark og dialogar */
+#toast{background:rgba(30,30,32,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:14px;padding:12px 18px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#toast.ok{background:rgba(30,30,32,.9)}#toast.ok::before{content:"✓ ";color:#34C759;font-weight:700}
+#toast.err{background:var(--err)}
+.modal-bg{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal{border-radius:20px 20px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.12)}
+.modal::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#D1D1D6;margin:-12px auto 12px}
+@media (min-width:640px){.modal{border-radius:20px}.modal::before{display:none}}
+/* hurtigteljing */
+.hp-kort{border-radius:20px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.hp-pad button{border:0;background:var(--fill);border-radius:12px;font-weight:500}
+.hp-who{border:0;background:var(--fill)}
+.hp-sist{background:var(--okbg);border-radius:12px}
+.hp-msg{border-radius:10px}
+/* Oppsett: logo, grunnlag, kalkulator */
+.tbmv{border:0;background:var(--fill2);border-radius:12px}
+.tbgv{border:0;background:var(--fill2);border-radius:12px}
+.tbgv.on{background:var(--acc-t);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.rom{border:0;box-shadow:var(--sh);border-radius:var(--r)}
+.rom-t{border:0;background:var(--fill2);border-radius:11px}
+.rom-t.st1{background:var(--warnbg)}.rom-t.st2{background:var(--okbg)}
+.hj-flyt span{border:0;background:var(--fill)}
+.hj-flyt span.on{border:0;background:var(--acc-t);color:var(--acc)}
+.dupg{border:0;background:var(--warnbg);border-radius:12px}.dupg.ok{background:var(--okbg)}
+.ke-top,.pv-bar{background:rgba(249,249,251,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--txt);border-bottom:.5px solid var(--sep)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#topbar .ttl b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+#topbar .ttl b em{font-style:normal;color:#DE1E2A}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="topbar">
-    <div class="ttl"><b>KRAMBUA VARETELLING</b><span id="tb-sub"></span></div>
+    <div class="ttl"><b><em>Krambua</em></b><span id="tb-sub"></span></div>
     <button id="sync" class="av" data-act="sync-info" title="Deling">● Lokalt</button>
     <button id="tb-hjelp" class="pill-btn" data-act="hjelp" title="Brukarhandbok" aria-label="Brukarhandbok" style="padding:6px 10px;font-weight:700">?</button>
     <button id="tb-tellar" class="pill-btn" data-act="vel-tellar"></button>
