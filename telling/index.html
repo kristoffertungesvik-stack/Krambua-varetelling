@@ -446,6 +446,7 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 #topbar .ttl b em{font-style:normal;color:#DE1E2A}
 #topbar .ttl b{display:block;line-height:0}#topbar .kb-logo{height:28px;width:auto;display:block;margin:2px 0 3px}
 @media print{.blankrow td{height:9mm!important}.doc{letter-spacing:0!important}}
+.btn.utan{width:100%;margin-top:10px;background:rgba(0,122,255,.1);color:#0066D6}
 </style>
 </head>
 <body>
@@ -1788,7 +1789,7 @@ function viewSek(){
       <div class="btnrow" style="margin:0"><button class="btn ochre big" data-act="hurtig" style="flex:3">⚡ Hurtigteljing</button><button class="btn big" data-act="scan-vare" style="flex:2">📷 Skann éin</button></div>
       ${hurtigModusHTML()}
       <div class="search" style="margin-top:10px"><input id="kode" type="text" placeholder="${STAFF ? 'Strekkode eller namn på vara' : 'Strekkode, varenr. eller namn'}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn primary" data-act="kode-ok">Finn</button></div>
-      <div class="tiny muted" style="margin-top:4px">Handskannar fungerer òg: skann rett inn i feltet.</div>
+      <div class="tiny muted" style="margin-top:4px">Handskannar fungerer òg: skann rett inn i feltet.</div><button class="btn wide utan" data-act="ny-utan">＋ Vare utan strekkode</button>
       <div id="forslag"></div><div id="formwrap">${draft && draft.sek === s.id ? formHTML(draft) : ''}</div></div>`;
   }
   h += `<div id="sek-live">${sekLiveHTML(s.id)}</div>`;
@@ -1865,6 +1866,7 @@ function formHTML(d){
     ${d.id ? `<label>Seksjon – vel ein annan for å flytte linja<select data-f="flyttSek">${allSek().map(s => `<option value="${s.id}" ${s.id === (d.flyttSek || d.sek) ? 'selected' : ''}>${s.id} ${esc(s.namn)}</option>`).join('')}</select></label>` : ''}
     <div class="sumline" id="f-sum"></div>
     <div class="btnrow"><button type="button" class="btn primary big" data-act="f-save" style="flex:2">${d.id ? 'Lagre endring' : 'Lagre linje'}</button><button type="button" class="btn big" data-act="f-cancel">Avbryt</button></div>
+    ${!d.id && !d.fromCat ? `<div class="btnrow"><button type="button" class="btn wide utan" data-act="f-save-ny">Lagre og legg til ein til utan strekkode</button></div>` : ''}
     ${d.id ? `<div class="btnrow"><button type="button" class="btn danger wide" data-act="f-delete">Slett linja</button></div>` : ''}
   </div>`;
 }
@@ -3496,6 +3498,8 @@ const ACT = {
   'f-plus':() => { const n = parseNum(draft.antal) || 0; draft.antal = round2(n + 1); $('#f-antal').value = fmtIn(draft.antal); updateCalc(); },
   'f-minus':() => { const n = parseNum(draft.antal) || 0; draft.antal = Math.max(0, round2(n - 1)); $('#f-antal').value = fmtIn(draft.antal); updateCalc(); },
   'f-save':() => saveDraft(),
+  'ny-utan':() => { const k = $('#kode'); if (k) k.value = ''; showForm(newDraft(route.id, {text:''}), '[data-f=namn]'); },
+  'f-save-ny':() => { const d = draft; if (!d) return; const sek = d.sek, mva = d.mva, ein = d.eining; saveDraft(); if (draft === null && route.id === sek){ const nd = newDraft(sek, {text:''}); if (mva != null && mva !== '') nd.mva = mva; nd.eining = ein || 'stk'; showForm(nd, '[data-f=namn]'); } },
   'f-scan-ean':() => Scanner.open(code => {
     const it = lookupCode(code);
     if (it && draft && !draft.id){ toast('Vara finst alt i varelista: ' + it.namn); showForm(newDraft(draft.sek, {item:it, code})); return; }
