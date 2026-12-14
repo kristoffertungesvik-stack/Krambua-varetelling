@@ -447,6 +447,10 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 #topbar .ttl b{display:block;line-height:0}#topbar .kb-logo{height:28px;width:auto;display:block;margin:2px 0 3px}
 @media print{.blankrow td{height:9mm!important}.doc{letter-spacing:0!important}}
 .btn.utan{width:100%;margin-top:10px;background:rgba(0,122,255,.1);color:#0066D6}
+.kbm{display:flex;gap:14px;align-items:center;margin:10px 0 12px}.kbm-p{flex:none;display:flex;align-items:center;justify-content:center;background:var(--fill2);border-radius:12px}
+.kbm-logo{width:150px;height:64px;padding:8px}.kbm-logo img{max-width:100%;max-height:100%}
+.kbm-ikon{width:64px;height:64px;overflow:hidden}.kbm-ikon img{width:64px;height:64px;border-radius:14px}
+.kbm-t{flex:1;min-width:0}.kbm-t .btnrow{margin-top:8px}
 </style>
 </head>
 <body>
@@ -1687,6 +1691,7 @@ function renderTop(){
   tb.textContent = t ? '👤 ' + t.split(' ')[0] : '👤 Vel tellar';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === (route.v === 'sek' ? 'kart' : route.v)));
   updateSyncUI();
+  try{ kbBrand(); }catch(e){}
 }
 function render(){
   renderTop();
@@ -2110,7 +2115,7 @@ async function buildRapport(){
   const ferdigN = S.sek.length - S.ikkjeFerdig.length;
   const D = dobbelGroups(), dOpenN = D.filter(g => !g.ok).length;
   let p1 = `<section class="page">${wm}
-    <div class="firm">${firmaLine}</div>
+    ${M.logo ? `<img src="${M.logo}" alt="" style="height:16mm;max-width:80mm;display:block;margin-bottom:4mm">` : ''}<div class="firm">${firmaLine}</div>
     <h1>Varetelling per ${esc(fmtLangDato(M.perDato))}</h1>
     <div class="sub">Spesifikasjon av varebeholdning med varens art, mengd med måleeining og verdi per vare (bokføringsforskrifta § 6-1)</div>
     <h2>Tellingsinformasjon</h2>
@@ -2220,7 +2225,7 @@ function printLister(){
     const blanks = listerSel.type === 'varer' ? Math.max(listerSel.ekstra, listerSel.rader - items.length) : listerSel.rader;
     let n = 0;
     html += `<section class="page">
-      <div class="lh"><div><div class="firm">${esc(M.firma)} · Telleliste</div><div class="lnum">${s.id}</div><div style="font-size:13pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')} · ${esc(M.namn)}, varebeholdning per ${esc(fmtDato(M.perDato))}</div></div>
+      <div class="lh"><div>${M.logo ? `<img src="${M.logo}" alt="" style="height:8mm;max-width:45mm;display:block;margin-bottom:1.5mm">` : ''}<div class="firm">${esc(M.firma)} · Telleliste</div><div class="lnum">${s.id}</div><div style="font-size:13pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')} · ${esc(M.namn)}, varebeholdning per ${esc(fmtDato(M.perDato))}</div></div>
       <div class="bc">${barcodeSVG('KRB-' + s.id, {h:11, mw:.3, fs:2.6})}<div>Skann for å opne i appen</div></div></div>
       <div class="fld"><div>Talt av:</div><div>Dato:</div><div>Kl.:</div></div>
       <table><thead><tr><th class="c" style="width:7mm">Nr</th><th style="width:40mm">Strekkode</th><th style="width:20mm">Varenr.</th><th>Varetekst</th><th style="width:13mm">Eining</th><th class="n" style="width:20mm">Mengd</th><th style="width:30mm">Merknad / vekt</th></tr></thead><tbody>
@@ -3399,6 +3404,7 @@ function viewOppsett(){
     <div class="row2">${omrOrder().map(o => `<label>${omrNamn(o)}<input data-avo="${o}" type="text" inputmode="decimal" value="${esc(fmtIn(M.avanseOmr[o]))}" placeholder="${esc(fmtIn(M.avanse))}" ${locked() ? 'disabled' : ''}></label>`).join('')}</div>
     <div class="row2"><label>Nedskriving for ukurans (kr)<input id="o-ukurans" type="text" inputmode="decimal" value="${esc(fmtIn(M.ukurans))}" ${locked() ? 'disabled' : ''}></label><label>Grunngjeving<input id="o-ukt" type="text" value="${esc(M.ukuransTekst)}" ${locked() ? 'disabled' : ''}></label></div>
     <div class="btnrow"><button class="btn primary" data-act="o-lagre" ${locked() ? 'disabled' : ''}>Lagre</button></div></div>
+  ${kbMerkeHTML()}
   <div class="card"><h2>Tellarar</h2>
     ${tellarList().map(t => `<div class="itemrow" style="cursor:default"><div class="mid"><b>${esc(t.namn)}</b></div>${t.namn === curTellar() ? '<span class="tag ok">Denne eininga</span>' : ''}<button class="btn ghost" data-act="t-del" data-id="${esc(t.id)}" aria-label="Fjern">✕</button></div>`).join('')}
     <div class="search" style="margin-top:8px"><input id="o-tellar" type="text" placeholder="Nytt namn" autocomplete="off"><button class="btn" data-act="o-add-tellar">Legg til</button></div></div>
@@ -3429,6 +3435,48 @@ function viewOppsett(){
   <div class="btnrow"><button class="btn wide" data-act="hjelp">? Brukarhandbok</button></div>
   <p class="tiny muted" style="text-align:center">Krambua Varetelling v${APP_VER}</p>`;
 }
+
+/* ----- logo og ikon (delt med alle einingar via teljinga) ----- */
+function kbBrand(){
+  const M = T.meta || {};
+  document.querySelectorAll('.kb-logo').forEach(im => { if (!im.dataset.std) im.dataset.std = im.getAttribute('src'); const want = M.logo || im.dataset.std; if (im.getAttribute('src') !== want) im.setAttribute('src', want); });
+  if (M.ikon) document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]').forEach(l => { if (l.getAttribute('href') !== M.ikon) l.setAttribute('href', M.ikon); });
+}
+function kbBilde(file, kind){
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type || '') && !/\.(svg|png|jpe?g|webp|gif)$/i.test(file.name || '')) return rej(new Error('Vel ei biletfil (PNG, JPG eller SVG)'));
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('Klarte ikkje lese fila'));
+    fr.onload = () => { const img = new Image(); img.onerror = () => rej(new Error('Klarte ikkje opne biletet'));
+      img.onload = () => {
+        let w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+        const c = document.createElement('canvas'); const x = c.getContext('2d');
+        if (kind === 'ikon'){ const S = 512; c.width = S; c.height = S; x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); const k = Math.min(S / w, S / h) * 0.9; const dw = w * k, dh = h * k; x.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh); }
+        else { const k = Math.min(1, 900 / w, 300 / h); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); x.drawImage(img, 0, 0, c.width, c.height); }
+        res(c.toDataURL('image/png'));
+      };
+      img.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+async function kbVelBilde(input, kind){
+  const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+  try{ const url = await kbBilde(f, kind); T.meta[kind === 'ikon' ? 'ikon' : 'logo'] = url; T.meta.updatedAt = nowISO(); saveLocal(); render(); toast(kind === 'ikon' ? 'Ikonet er lagra' : 'Logoen er lagra', 'ok'); }
+  catch(e){ toast(e.message || 'Klarte ikkje bruke biletet', 'err'); }
+}
+function kbMerkeHTML(){
+  const M = T.meta; const std = (document.querySelector('.kb-logo') || {}).dataset ? document.querySelector('.kb-logo').dataset.std : '';
+  const ikonNo = M.ikon || ((document.querySelector('link[rel="apple-touch-icon"]') || {}).href || '');
+  return `<div class="card"><h2>Logo og ikon</h2>
+    <div class="kbm"><div class="kbm-p kbm-logo"><img src="${M.logo || std}" alt="Logo"></div><div class="kbm-t"><b>Logo</b><div class="tiny muted">Vist øvst i appen, på rapporten og på tellelistene.</div>
+      <div class="btnrow"><button class="btn" data-act="kb-logo-vel">Vel logo</button>${M.logo ? '<button class="btn ghost" data-act="kb-logo-fjern">Tilbake til standard</button>' : ''}</div></div></div>
+    <div class="kbm"><div class="kbm-p kbm-ikon"><img src="${ikonNo}" alt="Ikon"></div><div class="kbm-t"><b>Ikon</b><div class="tiny muted">Brukt når appen blir lagd til på heimskjermen. Ein telefon som alt har appen, må fjerne og leggje han til på nytt for å få det nye ikonet.</div>
+      <div class="btnrow"><button class="btn" data-act="kb-ikon-vel">Vel ikon</button>${M.ikon ? '<button class="btn ghost" data-act="kb-ikon-fjern">Tilbake til standard</button>' : ''}</div></div></div>
+    <div class="tiny muted">PNG, JPG eller SVG. Logo og ikon blir delte med alle telefonar som er kopla til teljinga.</div>
+    <input type="file" id="kb-logo-fil" accept="image/*,.svg" hidden><input type="file" id="kb-ikon-fil" accept="image/*,.svg" hidden></div>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'kb-logo-fil') kbVelBilde(t, 'logo'); else if (t && t.id === 'kb-ikon-fil') kbVelBilde(t, 'ikon'); });
+
 function saveOppsett(){
   const M = T.meta;
   const av = parseNum($('#o-avanse').value); if (isNaN(av) || av < 0 || av >= 100) return toast('Avansen må vere mellom 0 og 99 %', 'err');
@@ -3578,6 +3626,10 @@ const ACT = {
   'cat-ny':() => catEdit(null),
   'cat-excel':() => catExcel(),
   'o-lagre':() => saveOppsett(),
+  'kb-logo-vel':() => $('#kb-logo-fil').click(),
+  'kb-ikon-vel':() => $('#kb-ikon-fil').click(),
+  'kb-logo-fjern':() => { delete T.meta.logo; T.meta.updatedAt = nowISO(); saveLocal(); render(); toast('Standardlogoen er tilbake', 'ok'); },
+  'kb-ikon-fjern':() => { delete T.meta.ikon; T.meta.updatedAt = nowISO(); saveLocal(); location.reload(); },
   'o-add-tellar':() => { const n = $('#o-tellar').value.trim(); if (!n) return; const id = 't-' + slug(n); T.tellarar[id] = {id, namn:n, updatedAt:nowISO(), deleted:false}; saveLocal(); render(); },
   't-del':el => { const t = T.tellarar[el.dataset.id]; if (!t) return; confirmBox('Fjerne tellar?', `${esc(t.namn)} vert fjerna frå lista. Linjer som alt er talde, beheld namnet.`, 'Fjern', () => { T.tellarar[t.id] = {...t, deleted:true, updatedAt:nowISO()}; saveLocal(); render(); }, true); },
   'x-add':() => { const namn = $('#x-namn').value.trim(); if (!namn) return toast('Skriv inn namn', 'err'); let i = 1; while (T.seksjonar['X' + pad(i)]) i++; const id = 'X' + pad(i); T.seksjonar[id] = {id, namn, stad:$('#x-stad').value.trim(), mva:+$('#x-mva').value, omr:'X', updatedAt:nowISO(), deleted:false}; saveLocal(); render(); toast('Seksjon ' + id + ' lagt til', 'ok'); },
