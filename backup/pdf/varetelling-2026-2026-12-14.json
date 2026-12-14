@@ -1,0 +1,30 @@
+{
+ "laga": "2026-12-14T08:38:41.311521+01:00",
+ "meta": {
+  "namn": "Varetelling 2026",
+  "perDato": "2026-12-13",
+  "firma": "Krambua Bensin & Storkiosk AS",
+  "orgnr": "990 028 206",
+  "stad": "Skånevik",
+  "avanse": 38,
+  "avanseOmr": {},
+  "ukurans": 0,
+  "ukuransTekst": "",
+  "updatedAt": "2026-12-13T13:04:34.853Z"
+ },
+ "status": {
+  "J12": {
+   "ferdig": false,
+   "av": "Anita Moe Tungesvik",
+   "tid": "2026-12-14T07:24:17.772Z",
+   "updatedAt": "2026-12-14T07:24:17.772Z"
+  },
+  "J07": {
+   "ferdig": false,
+   "av": "Anita Moe Tungesvik",
+   "tid": "2026-12-14T07:24:25.492Z",
+   "updatedAt": "2026-12-14T07:24:25.492Z"
+  }
+ },
+ "linjer": []
+}
