@@ -316,6 +316,46 @@ body.preview #app,body.preview #nav{display:none}
   .page+.page{break-before:page}
   .doc{font-size:9pt}
 }
+
+/* ===== Utskrifter: nytt, ryddigare design ===== */
+.doc{font-family:"Helvetica Neue","Inter",Arial,system-ui,sans-serif;color:#1C1C1E;font-size:10pt;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact;letter-spacing:0}
+.doc .klogo{display:block;height:9mm;width:auto;max-width:50mm;margin:0 0 2.5mm}
+.doc .klogo.s{height:6.5mm;max-width:36mm;margin:0 0 1mm}
+.doc .firm{font-size:8pt;letter-spacing:1.2px;font-weight:700;color:#6E6E73;text-transform:uppercase}
+.doc h1{font-size:19pt;font-weight:800;letter-spacing:-.4pt;margin:1mm 0 1mm;line-height:1.1}
+.doc .sub{color:#48484A;font-size:10pt;margin-bottom:2mm}
+.doc h2{font-size:11.5pt;font-weight:800;margin:3.2mm 0 1.5mm;padding:0 0 0 3mm;border:0;border-left:3.2pt solid #DE1E2A;line-height:1.15;letter-spacing:-.1pt}
+.doc table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.doc th,.doc td{border:0;padding:1.15mm 1.8mm;vertical-align:top}
+.doc thead th{background:#1C1C1E;color:#fff;font-size:7.6pt;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border:0}
+.doc thead th:first-child{border-radius:1.6mm 0 0 1.6mm}.doc thead th:last-child{border-radius:0 1.6mm 1.6mm 0}
+.doc tbody tr:nth-child(even) td{background:#F4F4F6}
+.doc .info+h2,.doc table+h2{margin-top:2.6mm}
+.doc tbody td{border-bottom:.4pt solid #E5E5EA}
+.doc tr.sum td{font-weight:800;background:#E9E9ED!important;border-top:1.4pt solid #1C1C1E;border-bottom:0;font-size:10.5pt}
+.doc tr.sub td{background:#F0F0F3!important;font-weight:700}
+.doc .info{border-collapse:collapse}
+.doc .info td{border:0;background:none!important;padding:.3mm 3mm .3mm 0;font-size:9pt}
+.doc .info tr+tr td{border-top:.4pt solid #E5E5EA}
+.doc .info td:first-child{color:#6E6E73;width:52mm}
+.doc .box{border:2pt solid #1C1C1E;border-radius:3mm;padding:2.6mm 4.5mm;margin-top:3mm;display:flex;justify-content:space-between;align-items:center;font-size:12pt;font-weight:700;background:#FAFAFB}
+.doc .box b,.doc .box span:last-child{font-size:17pt;font-weight:800;letter-spacing:-.3pt}
+.doc .note{font-size:7.6pt;color:#48484A;margin:2mm 0 0;line-height:1.35}
+.doc .sig div{border-top:1pt solid #1C1C1E;padding-top:1mm;font-size:8pt;color:#48484A;margin-top:6mm}
+.doc .wm{border:0;border-radius:2mm;color:#fff;background:#DE1E2A;font-weight:800;font-size:8.6pt;padding:1.2mm 3mm;letter-spacing:1.2px;text-align:center;margin:0 0 3.5mm}
+/* tellelister */
+.doc .lh{display:flex;justify-content:space-between;gap:8mm;align-items:flex-start;padding-bottom:2mm;border-bottom:2pt solid #1C1C1E;margin-bottom:1mm}
+.doc .lnum{font-size:30pt;font-weight:900;line-height:.95;letter-spacing:-1pt}
+.doc .lh .bc{text-align:center;font-size:8pt;font-weight:700}
+.doc .fld{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6mm;margin:2mm 0 3mm;font-size:8.6pt}
+.doc .fld div{border-bottom:1pt solid #1C1C1E;padding-bottom:3.5mm;color:#6E6E73;font-weight:600}
+.doc .blankrow td{height:9mm;border-bottom:.6pt solid #C7C7CC}
+.doc .blankrow:nth-child(even) td{background:#F4F4F6}
+.doc .blankrow td:first-child{color:#8E8E93;font-weight:700;text-align:center}
+.doc .vekt{font-size:8pt;color:#48484A;font-style:normal}
+.doc .foot{margin-top:2.5mm;font-size:7.6pt;color:#6E6E73}
+.doc .meth{font-size:7.6pt;color:#6E6E73}
+@media print{.doc{font-size:9.2pt}.blankrow td{height:7.5mm!important}}
 /* ===== Krambua: Apple-inspirert tema ===== */
 :root{--slate:#1C1C1E;--ochre:#007AFF;--acc:#007AFF;--acc-t:rgba(0,122,255,.12);--bg:#F2F2F7;--card:#fff;--line:rgba(60,60,67,.12);--sep:rgba(60,60,67,.18);--muted:#8A8A8E;--txt:#1C1C1E;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);--ok:#34A853;--okbg:rgba(52,199,89,.14);--warn:#C26A00;--warnbg:rgba(255,149,0,.15);--err:#E5342A;--errbg:rgba(255,59,48,.12);--focus:#007AFF;--r:14px;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04)}
 html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;font-size:16px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -445,7 +485,7 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 #topbar .ttl b{font-size:17px;font-weight:700;letter-spacing:-.02em}
 #topbar .ttl b em{font-style:normal;color:#DE1E2A}
 #topbar .ttl b{display:block;line-height:0}#topbar .kb-logo{height:28px;width:auto;display:block;margin:2px 0 3px}
-@media print{.blankrow td{height:9mm!important}.doc{letter-spacing:0!important}}
+@media print{.blankrow td{height:8.5mm!important}.doc{letter-spacing:0!important}}
 .btn.utan{width:100%;margin-top:10px;background:rgba(0,122,255,.1);color:#0066D6}
 .kbm{display:flex;gap:14px;align-items:center;margin:10px 0 12px}.kbm-p{flex:none;display:flex;align-items:center;justify-content:center;background:var(--fill2);border-radius:12px}
 .kbm-logo{width:150px;height:64px;padding:8px}.kbm-logo img{max-width:100%;max-height:100%}
@@ -2045,6 +2085,7 @@ async function kontrollsum(S){
 function viewRapport(){
   const S = summary(), t = S.tot;
   let h = `<h1>Samandrag og rapport</h1>`;
+  h += `<div class="card"><h2 style="margin-top:0">Utskrifter</h2><div class="btnrow"><button class="btn primary big" data-act="rapport-print" style="flex:1">🖨 Rapport</button><button class="btn big" data-act="go-lister" style="flex:1">🖨 Berre tellelister</button></div><div class="tiny muted" style="margin-top:8px">«Berre tellelister» opnar sida der du vel kva reolar som skal skrivast ut.</div></div>`;
   if (locked()) h += `<div class="banner ok"><b>Avslutta</b> ${esc(fmtDT(T.avslutta.tid))} av ${esc(T.avslutta.av)}. Rapporten er endeleg.</div>`;
   else h += `<div class="banner warn">Teljinga er <b>ikkje avslutta</b>. Rapporten vert merka «UTKAST» til teljinga er avslutta nedst på sida.</div>`;
   const D = dobbelGroups(), dOpen = D.filter(g => !g.ok);
@@ -2106,6 +2147,8 @@ function docStyleTag(extra){
 function showPreview(title, pagesHTML){
   const root = $('#print-root');
   root.innerHTML = `<div class="pv-bar"><b>${esc(title)}</b><button class="btn" data-act="pv-close">Lukk</button><button class="btn ochre" data-act="pv-print">🖨 Skriv ut / PDF</button></div><div class="doc">${pagesHTML}</div>`;
+  kbDocLogoAlle(root);
+  if (!showPreview.obs){ showPreview.obs = new MutationObserver(() => kbDocLogoAlle(root)); showPreview.obs.observe(root, {childList:true, subtree:true}); }
   document.body.classList.add('preview');
   showPreview.prevTitle = showPreview.prevTitle || document.title;
   document.title = title;
@@ -2123,7 +2166,7 @@ async function buildRapport(){
   const ferdigN = S.sek.length - S.ikkjeFerdig.length;
   const D = dobbelGroups(), dOpenN = D.filter(g => !g.ok).length;
   let p1 = `<section class="page">${wm}
-    ${M.logo ? `<img src="${M.logo}" alt="" style="height:16mm;max-width:80mm;display:block;margin-bottom:4mm">` : ''}<div class="firm">${firmaLine}</div>
+    <img class="klogo" src="${kbDocLogo()}" alt=""><div class="firm">${firmaLine}</div>
     <h1>Varetelling per ${esc(fmtLangDato(M.perDato))}</h1>
     <div class="sub">Spesifikasjon av varebeholdning med varens art, mengd med måleeining og verdi per vare (bokføringsforskrifta § 6-1)</div>
     <h2>Tellingsinformasjon</h2>
@@ -2233,7 +2276,7 @@ function printLister(){
     const blanks = listerSel.type === 'varer' ? Math.max(listerSel.ekstra, listerSel.rader - items.length) : listerSel.rader;
     let n = 0;
     html += `<section class="page">
-      <div class="lh"><div>${M.logo ? `<img src="${M.logo}" alt="" style="height:8mm;max-width:45mm;display:block;margin-bottom:1.5mm">` : ''}<div class="firm">${esc(M.firma)} · Telleliste</div><div class="lnum">${s.id}</div><div style="font-size:13pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')} · ${esc(M.namn)}, varebeholdning per ${esc(fmtDato(M.perDato))}</div></div>
+      <div class="lh"><div><img class="klogo s" src="${kbDocLogo()}" alt=""><div class="firm">${esc(M.firma)} · Telleliste</div><div class="lnum">${s.id}</div><div style="font-size:13pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')} · ${esc(M.namn)}, varebeholdning per ${esc(fmtDato(M.perDato))}</div></div>
       <div class="bc">${barcodeSVG('KRB-' + s.id, {h:11, mw:.3, fs:2.6})}<div>Skann for å opne i appen</div></div></div>
       <div class="fld"><div>Talt av:</div><div>Dato:</div><div>Kl.:</div></div>
       <table><thead><tr><th class="c" style="width:7mm">Nr</th><th style="width:40mm">Strekkode</th><th style="width:20mm">Varenr.</th><th>Varetekst</th><th style="width:13mm">Eining</th><th class="n" style="width:20mm">Mengd</th><th style="width:30mm">Merknad / vekt</th></tr></thead><tbody>
@@ -3446,6 +3489,8 @@ function viewOppsett(){
 }
 
 /* ----- logo og ikon (delt med alle einingar via teljinga) ----- */
+function kbDocLogo(){ const M = T.meta || {}; if (M.logo) return M.logo; const im = document.querySelector('.kb-logo'); return im ? (im.dataset.std || im.getAttribute('src')) : ''; }
+function kbDocLogoAlle(root){ try{ const lg = kbDocLogo(); if (!lg) return; root.querySelectorAll('.page').forEach(pg => { if (pg.querySelector('.klogo')) return; const im = document.createElement('img'); im.className = 'klogo s'; im.src = lg; im.alt = ''; const wm = pg.querySelector('.wm'); if (wm) wm.after(im); else pg.prepend(im); }); }catch(e){} }
 function kbBrand(){
   const M = T.meta || {};
   document.querySelectorAll('.kb-logo').forEach(im => { if (!im.dataset.std) im.dataset.std = im.getAttribute('src'); const want = M.logo || im.dataset.std; if (im.getAttribute('src') !== want) im.setAttribute('src', want); });
@@ -3635,6 +3680,7 @@ const ACT = {
   'cat-ny':() => catEdit(null),
   'cat-excel':() => catExcel(),
   'o-lagre':() => saveOppsett(),
+  'go-lister':() => go('lister'),
   'kb-logo-vel':() => $('#kb-logo-fil').click(),
   'kb-ikon-vel':() => $('#kb-ikon-fil').click(),
   'kb-logo-fjern':() => { delete T.meta.logo; T.meta.updatedAt = nowISO(); saveLocal(); render(); toast('Standardlogoen er tilbake', 'ok'); },
