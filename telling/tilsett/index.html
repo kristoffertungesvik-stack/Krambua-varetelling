@@ -451,6 +451,7 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 .kbm-logo{width:150px;height:64px;padding:8px}.kbm-logo img{max-width:100%;max-height:100%}
 .kbm-ikon{width:64px;height:64px;overflow:hidden}.kbm-ikon img{width:64px;height:64px;border-radius:14px}
 .kbm-t{flex:1;min-width:0}.kbm-t .btnrow{margin-top:8px}
+.kbl{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:15px;font-weight:500;margin:4px 0 6px}.kbl input{width:22px;height:22px;min-height:0}
 </style>
 </head>
 <body>
@@ -670,11 +671,18 @@ function toast(msg, kind='', action=null){
   if (action) $('#toast-act').onclick = () => { t.className = ''; action.fn(); };
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', action ? 6000 : 2600);
 }
-function beep(){
-  try{ const C = window.AudioContext || window.webkitAudioContext; const a = beep.ctx || (beep.ctx = new C());
-    const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1150; g.gain.value = .08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .09);
-  }catch(e){}
-}
+/* ----- pip og vibrasjon (sterkare, og fungerer på iPhone etter første trykk) ----- */
+const KB_LYD = { ctx:null,
+  get(){ try{ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!this.ctx) this.ctx = new C(); if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }catch(e){ return null; } },
+  tone(f, t0, d, vol){ const a = this.get(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f;
+    const s = a.currentTime + t0; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+    o.connect(g); g.connect(a.destination); o.start(s); o.stop(s + d + 0.02); },
+  ok(){ if (!kbLydPa()) return; this.tone(1568, 0, 0.11, 0.35); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} },
+  feil(){ if (!kbLydPa()) return; this.tone(330, 0, 0.14, 0.4); this.tone(262, 0.17, 0.18, 0.4); try{ navigator.vibrate && navigator.vibrate([90, 70, 90]); }catch(e){} }
+};
+function kbLydPa(){ try{ return localStorage.getItem('krb-lyd') !== 'av'; }catch(e){ return true; } }
+['pointerdown','touchstart','keydown'].forEach(ev => document.addEventListener(ev, () => KB_LYD.get(), {passive:true}));
+function beep(){ KB_LYD.ok(); }
 function download(name, blob){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -1460,7 +1468,7 @@ const Scanner = {
     step();
   },
   fail(msg){ openModal(`<h2>Kamera</h2><p>${esc(msg)}</p><p class="muted small">Du kan òg bruke ein handskannar (Bluetooth/USB) eller skrive inn strekkoden i søkefeltet.</p><div class="btnrow"><button class="btn primary" data-act="modal-close">OK</button></div>`); },
-  found(code){ beep(); try{ navigator.vibrate && navigator.vibrate(70); }catch(e){} const cb = this.cb; this.close(); if (cb) cb(String(code).trim()); },
+  found(code){ beep(); const cb = this.cb; this.close(); if (cb) cb(String(code).trim()); },
   stopStream(){ const v = $('#scan-video'); const s = this.stream || (v && v.srcObject); if (s && s.getTracks) s.getTracks().forEach(t => t.stop()); this.stream = null; try{ if (v) v.srcObject = null; }catch(e){} },
   close(){
     this.active = false; this.seq++; clearTimeout(this.timer); clearTimeout(this.hintTimer); this.busy = false;
@@ -1531,7 +1539,7 @@ const Hurtig = {
     }
     if (this.pause || !codes.length) return;
     this.vent = codes[0]; this.ventT = now;
-    beep(); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+    beep();
     this.kode(codes[0]);
   },
   kode(raw){
@@ -1922,7 +1930,7 @@ function handleCode(raw){
     const hits = /^\d{6,14}$/.test(code) ? [] : searchCat(code, 8);
     if (hits.length === 1) showForm(newDraft(route.id, {item:hits[0]}));
     else if (hits.length) { if (k) k.value = code; renderSugg(code); }
-    else { toast(/^\d{6,14}$/.test(code) ? 'Strekkoden finst ikkje i varelista – legg inn vara manuelt' : 'Ny vare'); showForm(newDraft(route.id, {text:code})); }
+    else { if (/^\d{6,14}$/.test(code)) KB_LYD.feil(); toast(/^\d{6,14}$/.test(code) ? 'Strekkoden finst ikkje i varelista – legg inn vara manuelt' : 'Ny vare'); showForm(newDraft(route.id, {text:code})); }
   }
 }
 function renderSugg(q){
@@ -3405,6 +3413,7 @@ function viewOppsett(){
     <div class="row2"><label>Nedskriving for ukurans (kr)<input id="o-ukurans" type="text" inputmode="decimal" value="${esc(fmtIn(M.ukurans))}" ${locked() ? 'disabled' : ''}></label><label>Grunngjeving<input id="o-ukt" type="text" value="${esc(M.ukuransTekst)}" ${locked() ? 'disabled' : ''}></label></div>
     <div class="btnrow"><button class="btn primary" data-act="o-lagre" ${locked() ? 'disabled' : ''}>Lagre</button></div></div>
   ${kbMerkeHTML()}
+  <div class="card"><h2>Lyd og vibrasjon</h2><label class="kbl"><input type="checkbox" id="kb-lyd" ${kbLydPa() ? 'checked' : ''}> Pip og vibrasjon når ei vare blir skanna</label><div class="tiny muted">Eitt kort pip = vara er funnen. To djupe pip = strekkoden finst ikkje i varelista. iPhone kan ikkje vibrere frå nettsider, berre pipe.</div></div>
   <div class="card"><h2>Tellarar</h2>
     ${tellarList().map(t => `<div class="itemrow" style="cursor:default"><div class="mid"><b>${esc(t.namn)}</b></div>${t.namn === curTellar() ? '<span class="tag ok">Denne eininga</span>' : ''}<button class="btn ghost" data-act="t-del" data-id="${esc(t.id)}" aria-label="Fjern">✕</button></div>`).join('')}
     <div class="search" style="margin-top:8px"><input id="o-tellar" type="text" placeholder="Nytt namn" autocomplete="off"><button class="btn" data-act="o-add-tellar">Legg til</button></div></div>
@@ -3475,7 +3484,7 @@ function kbMerkeHTML(){
     <div class="tiny muted">PNG, JPG eller SVG. Logo og ikon blir delte med alle telefonar som er kopla til teljinga.</div>
     <input type="file" id="kb-logo-fil" accept="image/*,.svg" hidden><input type="file" id="kb-ikon-fil" accept="image/*,.svg" hidden></div>`;
 }
-document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'kb-logo-fil') kbVelBilde(t, 'logo'); else if (t && t.id === 'kb-ikon-fil') kbVelBilde(t, 'ikon'); });
+document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'kb-lyd'){ try{ localStorage.setItem('krb-lyd', t.checked ? 'pa' : 'av'); }catch(_){} if (t.checked) KB_LYD.ok(); return; } if (t && t.id === 'kb-logo-fil') kbVelBilde(t, 'logo'); else if (t && t.id === 'kb-ikon-fil') kbVelBilde(t, 'ikon'); });
 
 function saveOppsett(){
   const M = T.meta;
