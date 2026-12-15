@@ -356,6 +356,43 @@ body.preview #app,body.preview #nav{display:none}
 .doc .foot{margin-top:2.5mm;font-size:7.6pt;color:#6E6E73}
 .doc .meth{font-size:7.6pt;color:#6E6E73}
 @media print{.doc{font-size:9.2pt}.blankrow td{height:7.5mm!important}}
+
+/* ===== Utskrifter: same utsjånad som Tungesvik-døma ===== */
+.doc{font-family:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;color:#1C1C1E}
+.doc h2{border:0!important;padding:0!important;font-size:12.5pt;font-weight:700;margin:3.6mm 0 1.4mm;letter-spacing:-.1pt}
+.doc thead th{background:none!important;color:#6E6E73!important;font-weight:600;text-transform:none!important;letter-spacing:0!important;font-size:8.4pt!important;border-bottom:1.2pt solid #1C1C1E!important;border-radius:0!important;padding-bottom:1.6mm}
+.doc tbody tr:nth-child(even) td{background:none}
+.doc tbody td{border-bottom:.5pt solid #D1D1D6}
+.doc table:not(.info) tbody td{padding-top:.9mm;padding-bottom:.9mm}
+.doc .kbadge.sm{font-size:7.8pt!important;padding:.4mm 1.4mm!important}
+.doc tr.sum td{background:none!important;border-top:1pt solid #1C1C1E;border-bottom:0;font-weight:800}
+.doc tr.sub td{background:#F6F6F8!important}
+.doc .ktop{display:flex;justify-content:space-between;align-items:flex-start;margin:0 0 3.5mm}
+.doc .ktop .klogo{height:11mm;margin:0;max-width:55mm}
+.doc .kfirm{text-align:right;font-size:9.5pt;color:#6E6E73;line-height:1.45}.doc .kfirm b{color:#1C1C1E;font-size:10.5pt}
+.doc .kbal{background:#F2F2F4;border-left:2.4mm solid #DE1E2A;padding:3mm 6mm;margin:3.5mm 0 1.5mm;break-inside:avoid}
+.doc .kbal .l{font-size:11pt;font-weight:600}
+.doc .kbal .v{font-size:25pt;font-weight:800;letter-spacing:-.6pt;line-height:1.1;margin-top:1mm}.doc .kbal .v span{font-size:12pt;color:#6E6E73;margin-left:1.5mm;font-weight:700}
+.doc .lh{display:flex;justify-content:space-between;align-items:center;gap:6mm;padding-bottom:3mm;border-bottom:1.4pt solid #1C1C1E;margin-bottom:2mm}
+.doc .khead{display:flex;gap:4.5mm;align-items:center;min-width:0}
+.doc .kbadge{display:inline-flex;align-items:center;justify-content:center;background:#DE1E2A;color:#fff!important;font-weight:800;font-size:22pt;border-radius:2.4mm;padding:1.8mm 3.6mm;min-width:21mm;line-height:1;letter-spacing:-.3pt;flex:none}
+.doc .kbadge.sm{font-size:8.4pt;padding:.7mm 1.6mm;min-width:0;border-radius:1.3mm;letter-spacing:0}
+.doc .ktit{font-size:15pt;font-weight:800;letter-spacing:-.2pt;line-height:1.15}
+.doc .ktxt .sub{font-size:9pt;color:#6E6E73;margin:.6mm 0 0}
+.doc .kright{display:flex;flex-direction:column;align-items:flex-end;gap:2mm;flex:none}
+.doc .kright .klogo.r{height:8.5mm;width:auto;max-width:40mm;margin:0}
+.doc .lh .bc{font-size:7.4pt;color:#6E6E73;font-weight:500}
+.doc .fld{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:4mm;margin:3mm 0 3.5mm}
+.doc .fld div{border:1pt solid #1C1C1E!important;border-radius:2mm;padding:1.4mm 2.5mm 6.5mm;color:#6E6E73;font-weight:500;font-size:8.4pt}
+.doc .blankrow td{border-bottom:.5pt solid #D1D1D6}
+.doc .blankrow:nth-child(odd) td{background:#fff}.doc .blankrow:nth-child(even) td{background:#F4F4F6}
+.doc .blankrow td:nth-last-child(-n+2){border-left:.6pt solid #C7C7CC}
+.doc .blankrow td:first-child{color:#8E8E93;font-weight:500;text-align:left}
+.doc .sig div{border-top:1.2pt solid #1C1C1E}
+.doc .wm{border-radius:2mm}
+.doc .note{font-size:7.6pt!important;line-height:1.35!important;margin:1.5mm 0!important}
+.doc .info td{padding:.15mm 1mm!important}
+.doc .sigblock h2{margin-top:2.5mm}
 /* ===== Krambua: Apple-inspirert tema ===== */
 :root{--slate:#1C1C1E;--ochre:#007AFF;--acc:#007AFF;--acc-t:rgba(0,122,255,.12);--bg:#F2F2F7;--card:#fff;--line:rgba(60,60,67,.12);--sep:rgba(60,60,67,.18);--muted:#8A8A8E;--txt:#1C1C1E;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);--ok:#34A853;--okbg:rgba(52,199,89,.14);--warn:#C26A00;--warnbg:rgba(255,149,0,.15);--err:#E5342A;--errbg:rgba(255,59,48,.12);--focus:#007AFF;--r:14px;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04)}
 html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;font-size:16px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -2166,7 +2203,7 @@ async function buildRapport(){
   const ferdigN = S.sek.length - S.ikkjeFerdig.length;
   const D = dobbelGroups(), dOpenN = D.filter(g => !g.ok).length;
   let p1 = `<section class="page">${wm}
-    <img class="klogo" src="${kbDocLogo()}" alt=""><div class="firm">${firmaLine}</div>
+    <div class="firm">${firmaLine}</div>
     <h1>Varetelling per ${esc(fmtLangDato(M.perDato))}</h1>
     <div class="sub">Spesifikasjon av varebeholdning med varens art, mengd med måleeining og verdi per vare (bokføringsforskrifta § 6-1)</div>
     <h2>Tellingsinformasjon</h2>
@@ -2276,7 +2313,7 @@ function printLister(){
     const blanks = listerSel.type === 'varer' ? Math.max(listerSel.ekstra, listerSel.rader - items.length) : listerSel.rader;
     let n = 0;
     html += `<section class="page">
-      <div class="lh"><div><img class="klogo s" src="${kbDocLogo()}" alt=""><div class="firm">${esc(M.firma)} · Telleliste</div><div class="lnum">${s.id}</div><div style="font-size:13pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')} · ${esc(M.namn)}, varebeholdning per ${esc(fmtDato(M.perDato))}</div></div>
+      <div class="lh"><div><div class="firm">${esc(M.firma)} · Telleliste</div><div class="lnum">${s.id}</div><div style="font-size:13pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')} · ${esc(M.namn)}, varebeholdning per ${esc(fmtDato(M.perDato))}</div></div>
       <div class="bc">${barcodeSVG('KRB-' + s.id, {h:11, mw:.3, fs:2.6})}<div>Skann for å opne i appen</div></div></div>
       <div class="fld"><div>Talt av:</div><div>Dato:</div><div>Kl.:</div></div>
       <table><thead><tr><th class="c" style="width:7mm">Nr</th><th style="width:40mm">Strekkode</th><th style="width:20mm">Varenr.</th><th>Varetekst</th><th style="width:13mm">Eining</th><th class="n" style="width:20mm">Mengd</th><th style="width:30mm">Merknad / vekt</th></tr></thead><tbody>
@@ -3490,7 +3527,33 @@ function viewOppsett(){
 
 /* ----- logo og ikon (delt med alle einingar via teljinga) ----- */
 function kbDocLogo(){ const M = T.meta || {}; if (M.logo) return M.logo; const im = document.querySelector('.kb-logo'); return im ? (im.dataset.std || im.getAttribute('src')) : ''; }
-function kbDocLogoAlle(root){ try{ const lg = kbDocLogo(); if (!lg) return; root.querySelectorAll('.page').forEach(pg => { if (pg.querySelector('.klogo')) return; const im = document.createElement('img'); im.className = 'klogo s'; im.src = lg; im.alt = ''; const wm = pg.querySelector('.wm'); if (wm) wm.after(im); else pg.prepend(im); }); }catch(e){} }
+function kbDocLogoAlle(root){ try{
+  const lg = kbDocLogo();
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  root.querySelectorAll('.page').forEach(pg => {
+    if (pg.dataset.pynt) return; pg.dataset.pynt = '1';
+    pg.querySelectorAll(':scope > img.klogo').forEach(e => e.remove());
+    const lh = pg.querySelector('.lh');
+    if (lh){
+      const left = lh.firstElementChild, bc = lh.querySelector('.bc');
+      const lnum = left.querySelector('.lnum'); const tit = lnum && lnum.nextElementSibling;
+      const head = mk('div', 'khead'); const badge = mk('div', 'kbadge', lnum ? lnum.textContent : '');
+      const txt = mk('div', 'ktxt'); if (tit){ const t = mk('div', 'ktit', tit.textContent); txt.appendChild(t); }
+      left.querySelectorAll('.sub').forEach(s => txt.appendChild(s));
+      head.append(badge, txt); left.replaceWith(head);
+      const right = mk('div', 'kright'); if (lg){ const im = mk('img', 'klogo r'); im.src = lg; im.alt = ''; right.appendChild(im); }
+      if (bc){ bc.replaceWith(right); right.appendChild(bc); } else lh.appendChild(right);
+    } else {
+      const firm = pg.querySelector(':scope > .firm');
+      const top = mk('div', 'ktop');
+      if (lg){ const im = mk('img', 'klogo'); im.src = lg; im.alt = ''; top.appendChild(im); }
+      if (firm){ const parts = firm.textContent.split(' · '); const f = mk('div', 'kfirm'); f.appendChild(mk('b', '', parts[0])); parts.slice(1).forEach(p => f.appendChild(mk('div', '', p))); top.appendChild(f); firm.remove(); }
+      const wm = pg.querySelector(':scope > .wm'); if (wm) wm.after(top); else pg.prepend(top);
+    }
+    pg.querySelectorAll('.box').forEach(bx => { const sp = bx.querySelectorAll('span'); if (sp.length < 2) return; const c = mk('div', 'kbal'); c.appendChild(mk('div', 'l', sp[0].textContent)); const v = mk('div', 'v', sp[1].textContent.replace(/^kr\s*/i, '')); v.appendChild(mk('span', '', 'kr')); c.appendChild(v); bx.replaceWith(c); });
+    pg.querySelectorAll('table:not(.info) tbody tr td:first-child > b').forEach(b => { if (/^[A-Z]\d{2}$/.test(b.textContent.trim())) b.className = 'kbadge sm'; });
+  });
+}catch(e){ console.warn('pynt', e); } }
 function kbBrand(){
   const M = T.meta || {};
   document.querySelectorAll('.kb-logo').forEach(im => { if (!im.dataset.std) im.dataset.std = im.getAttribute('src'); const want = M.logo || im.dataset.std; if (im.getAttribute('src') !== want) im.setAttribute('src', want); });
