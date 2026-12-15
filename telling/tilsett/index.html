@@ -3553,6 +3553,18 @@ function kbDocLogoAlle(root){ try{
     pg.querySelectorAll('.box').forEach(bx => { const sp = bx.querySelectorAll('span'); if (sp.length < 2) return; const c = mk('div', 'kbal'); c.appendChild(mk('div', 'l', sp[0].textContent)); const v = mk('div', 'v', sp[1].textContent.replace(/^kr\s*/i, '')); v.appendChild(mk('span', '', 'kr')); c.appendChild(v); bx.replaceWith(c); });
     pg.querySelectorAll('table:not(.info) tbody tr td:first-child > b').forEach(b => { if (/^[A-Z]\d{2}$/.test(b.textContent.trim())) b.className = 'kbadge sm'; });
   });
+  // Reolkode i margen på kvar utskrivne side (òg når ei liste går over fleire sider)
+  const rules = [];
+  root.querySelectorAll('.page').forEach(pg => {
+    const bd = pg.querySelector('.khead .kbadge'); if (!bd) return;
+    const kode = bd.textContent.trim(); if (!/^[A-Z0-9]{2,6}$/.test(kode)) return;
+    const tit = (pg.querySelector('.khead .ktit') || {}).textContent || '';
+    const nm = 'kb' + kode; pg.style.page = nm;
+    const txt = (kode + (tit ? ' · ' + tit : '')).replace(/["\\]/g, '');
+    rules.push('@page ' + nm + '{@top-right{content:"' + txt + '";font:800 10pt Inter,Arial,sans-serif;color:#DE1E2A;vertical-align:bottom;padding-bottom:2mm}}');
+  });
+  let st = document.getElementById('kb-pgnames'); if (!st){ st = document.createElement('style'); st.id = 'kb-pgnames'; document.head.appendChild(st); }
+  st.textContent = [...new Set(rules)].join('\n');
 }catch(e){ console.warn('pynt', e); } }
 function kbBrand(){
   const M = T.meta || {};
