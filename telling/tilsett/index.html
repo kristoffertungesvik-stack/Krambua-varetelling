@@ -537,6 +537,50 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 .kbm-ikon{width:64px;height:64px;overflow:hidden}.kbm-ikon img{width:64px;height:64px;border-radius:14px}
 .kbm-t{flex:1;min-width:0}.kbm-t .btnrow{margin-top:8px}
 .kbl{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:15px;font-weight:500;margin:4px 0 6px}.kbl input{width:22px;height:22px;min-height:0}
+
+/* ===== Hurtigteljing: ryddig oppsett utan overlapp ===== */
+#scanner.hurtig .top{top:calc(env(safe-area-inset-top) + 8px);font-size:14px}
+#scanner.hurtig #scan-info{display:none}
+#scanner.hurtig .frame{top:calc(env(safe-area-inset-top) + 38px);height:clamp(84px,16vh,140px);left:7%;right:7%;border-width:2.5px}
+#scanner.hurtig .bot{display:none!important}
+#scanner.hurtig #hurtig-panel,#scanner.hurtig.vare #hurtig-panel{left:0;right:0;bottom:0;padding:0;max-height:calc(100% - env(safe-area-inset-top) - 38px - clamp(84px,16vh,140px) - 12px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#scanner.hurtig .hp-kort{max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}
+#scanner.hurtig .hp-sek{margin-bottom:8px}
+#scanner.hurtig .hp-sek b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scanner.hurtig .hp-sek .code{background:#DE1E2A}
+#scanner.hurtig .hp-namn{font-size:18px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#scanner.hurtig .hp-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hp-endre{border:0;background:var(--fill,#EEF2F4);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;color:#0A84FF;cursor:pointer;min-height:28px}
+#scanner.hurtig .hp-lbl{margin:6px 0 4px}
+#scanner.hurtig .hp-chips{display:flex;gap:6px;flex-wrap:nowrap}
+#scanner.hurtig .hp-chips .chip{flex:1;min-height:36px;padding:4px 6px}
+#scanner.hurtig .hp-tal{margin:6px 0 6px;align-items:center}
+#scanner.hurtig .hp-tal #hp-antal{font-size:34px;min-width:0;text-align:left}
+#scanner.hurtig .hp-pad{gap:6px}
+#scanner.hurtig .hp-pad button{min-height:clamp(40px,6.4vh,54px);font-size:21px}
+#scanner.hurtig .hp-btns{margin-top:8px;gap:8px}
+#scanner.hurtig .hp-btns .btn{min-height:48px}
+#scanner.hurtig .hp-seg{margin-bottom:8px}
+#scanner.hurtig .hp-sist{margin-top:0}
+.hp-tools{display:flex;gap:8px;margin-top:10px}
+.hp-tools .btn{flex:1;min-height:40px;padding:6px 8px;font-size:14px}
+#scanner.hurtig #scan-velg{top:calc(env(safe-area-inset-top) + 30px)}
+@media (max-height:720px){
+#scanner.hurtig .frame{height:clamp(70px,13vh,110px)}
+#scanner.hurtig #hurtig-panel,#scanner.hurtig.vare #hurtig-panel{max-height:calc(100% - env(safe-area-inset-top) - 38px - clamp(70px,13vh,110px) - 10px)}
+#scanner.hurtig .hp-kort{padding-top:10px}
+#scanner.hurtig .hp-sek{margin-bottom:6px}
+#scanner.hurtig .hp-namn{font-size:16px;-webkit-line-clamp:1}
+#scanner.hurtig .hp-dup{margin-top:5px;padding:4px 8px}
+#scanner.hurtig .hp-lbl{margin:5px 0 3px;font-size:12.5px}
+#scanner.hurtig .hp-chips .chip{min-height:32px}
+#scanner.hurtig .hp-tal{margin:3px 0 4px}
+#scanner.hurtig .hp-tal #hp-antal{font-size:28px}
+#scanner.hurtig .hp-pad{gap:5px}
+#scanner.hurtig .hp-pad button{min-height:38px;font-size:19px}
+#scanner.hurtig .hp-btns .btn{min-height:44px}
+#scanner.hurtig .hp-msg{margin-top:6px;padding:4px 8px}
+}
 </style>
 </head>
 <body>
@@ -1778,13 +1822,17 @@ const Hurtig = {
     if (STAFF || !(a > 0) || isNaN(p)) return '';
     return '= ' + kr(round2(a * p)) + ' kr';
   },
-  velMva(v){ if (!this.item) return; this.mva = +v; if (hurtigModus() === 'pluss') this.pluss(); else this.panel(); },
+  velMva(v){ if (!this.item) return; this.mva = +v; this.visMva = false; if (hurtigModus() === 'pluss') this.pluss(); else this.panel(); },
   msg(t, kind){
     this.melding = t ? `<div class="hp-msg ${kind || ''}">${esc(t)}</div>` : '';
     const e = $('#hp-msgwrap'); if (e) e.innerHTML = this.melding;
     clearTimeout(this.meldingT); if (t) this.meldingT = setTimeout(() => { this.melding = ''; const e2 = $('#hp-msgwrap'); if (e2) e2.innerHTML = ''; }, 3500);
   },
   oppdater(){ if (route.v === 'sek'){ const a = $('#sek-live'); if (a) a.innerHTML = sekLiveHTML(route.id); const hd = $('#sek-status'); if (hd) hd.innerHTML = sekStatusHTML(route.id); } },
+  tools(){
+    const t = $('#scan-torch'), c = $('#scan-cam');
+    return `<div class="hp-tools"><button type="button" class="btn" data-act="scan-manual">⌨ Skriv inn</button>${t && !t.hidden ? '<button type="button" class="btn" data-act="scan-torch">💡 Lys</button>' : ''}${c && !c.hidden ? '<button type="button" class="btn" data-act="scan-cam">🔄 Kamera</button>' : ''}</div>`;
+  },
   panel(){
     const p = $('#hurtig-panel'); if (!p || !this.on) return;
     const s = sekById(route.id), m = hurtigModus(), sc = $('#scanner');
@@ -1796,15 +1844,17 @@ const Hurtig = {
       p.innerHTML = `<div class="hp-kort">${head}
         <div class="seg small hp-seg"><button type="button" data-act="hurtig-modus" data-v="tal" class="${m === 'tal' ? 'on' : ''}">Skriv tal</button><button type="button" data-act="hurtig-modus" data-v="pluss" class="${m === 'pluss' ? 'on' : ''}">+1 per skanning</button></div>
         ${sist || `<div class="hp-hint">${m === 'pluss' ? 'Skann kvar eining for seg. Kvar skanning blir +1.' : 'Skann ei vare, skriv kor mange og trykk Lagre.'} Skann reol-koden på tellelista for å byte reol.</div>`}
-        <div id="hp-msgwrap">${this.melding}</div></div>`;
+        <div id="hp-msgwrap">${this.melding}</div>${this.tools()}</div>`;
       return;
     }
     const d = this.item;
     const gk = d.key ? 'K:' + d.key : (d.ean ? 'E:' + String(d.ean).replace(/\s+/g, '') : null);
     const dup = gk ? activeLines().filter(l => grpKey(l) === gk) : [];
     const pris = parseNum(d.pris);
-    const meta = [STAFF ? '' : (isNaN(pris) ? '<b style="color:#B3261E">manglar pris</b>' : kr(pris) + ' kr'), this.mva != null ? this.mva + ' % mva' : '', esc(d.eining || 'stk')].filter(Boolean).join(' · ');
-    const mvaVal = this.mva == null || m === 'tal' ? `<div class="hp-lbl">${this.mva == null ? '<b>Vel mva-sats</b> (15 % mat og drikke, 25 % anna)' : 'Mva-sats'}</div><div class="chips hp-chips">${MVA_SATSAR.map(x => `<button type="button" class="chip ${this.mva === x ? 'on' : ''}" data-act="hurtig-mva" data-v="${x}">${x} %</button>`).join('')}</div>` : '';
+    if (this._sistItem !== d){ this._sistItem = d; this.visMva = false; }
+    const visChips = this.mva == null || this.visMva;
+    const meta = '<span>' + [STAFF ? '' : (isNaN(pris) ? '<b style="color:#B3261E">manglar pris</b>' : kr(pris) + ' kr'), this.mva != null ? this.mva + ' % mva' : '', esc(d.eining || 'stk')].filter(Boolean).join(' · ') + '</span>' + (this.mva != null && !this.visMva ? '<button type="button" class="hp-endre" data-act="hurtig-mva-vis">Endre mva</button>' : '');
+    const mvaVal = visChips ? `<div class="hp-lbl">${this.mva == null ? '<b>Vel mva-sats</b> (15 % mat og drikke, 25 % anna)' : 'Mva-sats'}</div><div class="chips hp-chips">${MVA_SATSAR.map(x => `<button type="button" class="chip ${this.mva === x ? 'on' : ''}" data-act="hurtig-mva" data-v="${x}">${x} %</button>`).join('')}</div>` : '';
     const pad = m === 'tal' ? `<div class="hp-tal"><span id="hp-antal">${esc(this.antal || '0')}</span> <small>${esc(d.eining || 'stk')}</small><span id="hp-sum" class="hp-sum">${this.sumTxt()}</span></div>
       <div class="hp-pad">${['7','8','9','4','5','6','1','2','3',',','0','del'].map(k => `<button type="button" data-act="hurtig-tast" data-v="${k}">${k === 'del' ? '⌫' : k}</button>`).join('')}</div>
       <div class="btnrow hp-btns"><button type="button" class="btn big" data-act="hurtig-hopp">Hopp over</button><button type="button" class="btn primary big" data-act="hurtig-ok" style="flex:2">✓ Lagre</button></div>`
@@ -3725,6 +3775,7 @@ const ACT = {
   'hurtig-hopp':() => Hurtig.hopp(),
   'hurtig-tast':el => Hurtig.tast(el.dataset.v),
   'hurtig-mva':el => Hurtig.velMva(el.dataset.v),
+  'hurtig-mva-vis':() => { Hurtig.visMva = true; Hurtig.panel(); },
   'hurtig-angre':() => Hurtig.angre(),
   'hurtig-tellar':() => { Scanner.close(); velTellar(() => Hurtig.start()); },
   'scan-torch':() => Scanner.torch(),
