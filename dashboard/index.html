@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#DE1E2A">
+<title>Varetelling – kontrollsenter</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{
+  --bg:#F5F5F7;--panel:#FFFFFF;--panel2:#FAFAFC;--line:#E5E5EA;--line2:#D1D1D6;
+  --tx:#1C1C1E;--tx2:#6E6E73;--tx3:#8E8E93;
+  --acc:#DE1E2A;--acc-bg:#FDECEE;--blue:#0A64D8;--blue-bg:#E8F1FD;--green:#1F8A4C;--green-bg:#E7F5EC;
+  --orange:#C25E00;--orange-bg:#FFF1E0;--red:#C21F2B;--red-bg:#FDE8EA;--grey:#8E8E93;--grey-bg:#F0F0F3;--purple:#6E3FC4;--purple-bg:#F1EBFC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);--r:14px;--side:248px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#0F1012;--panel:#1A1B1E;--panel2:#202125;--line:#2C2D31;--line2:#3A3B40;
+  --tx:#F2F2F4;--tx2:#A1A1A8;--tx3:#7C7C84;
+  --acc:#FF4D58;--acc-bg:#3A1A1D;--blue:#5AA2FF;--blue-bg:#16263C;--green:#4CC37F;--green-bg:#15301F;
+  --orange:#FFA24C;--orange-bg:#3A2712;--red:#FF6B74;--red-bg:#3D191C;--grey:#8E8E93;--grey-bg:#26272B;--purple:#B79BFF;--purple-bg:#2A2140;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+svg[aria-hidden="true"]{width:18px;height:18px;flex:none;vertical-align:middle}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"SF Pro Text",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.muted{color:var(--tx2)}.small{font-size:12.5px}.tiny{font-size:11.5px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.nowrap{white-space:nowrap}
+.hide{display:none!important}
+
+/* ---------- layout ---------- */
+.app{display:flex;min-height:100vh}
+.side{width:var(--side);flex:none;background:var(--panel);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px}
+.brand img{height:30px;width:auto}
+.brand .bt{font-weight:700;font-size:14.5px;line-height:1.15}.brand .bs{font-size:12px;color:var(--tx2)}
+.nav{flex:1;overflow:auto;padding:4px 10px 10px}
+.nav a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:9px;color:var(--tx);text-decoration:none;font-weight:500;margin:1px 0;cursor:pointer;user-select:none}
+.nav a svg{width:18px;height:18px;flex:none;color:var(--tx2)}
+.nav a:hover{background:var(--grey-bg)}
+.nav a.on{background:var(--acc-bg);color:var(--acc)}.nav a.on svg{color:var(--acc)}
+.nav .cnt{margin-left:auto;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--grey-bg);color:var(--tx2)}
+.nav .cnt.warn{background:var(--orange-bg);color:var(--orange)}.nav .cnt.err{background:var(--red-bg);color:var(--red)}.nav .cnt.live{background:var(--green-bg);color:var(--green)}
+.nav .sep{height:1px;background:var(--line);margin:8px 6px}
+.side-foot{border-top:1px solid var(--line);padding:12px 16px;font-size:12px;color:var(--tx2)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 24px;min-height:58px}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .crumb{color:var(--tx2);font-weight:500}
+.top .sp{flex:1}
+.top .menu-btn{display:none}
+a.btn{text-decoration:none;color:inherit}
+.content{padding:22px 24px 60px;max-width:1500px;width:100%}
+
+/* ---------- sync pill ---------- */
+.sync{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:var(--tx2);white-space:nowrap;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grey);flex:none}
+.dot.ok{background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.dot.busy{background:var(--blue);animation:pulse 1s infinite}
+.dot.err{background:var(--red)}.dot.wait{background:var(--orange)}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- cards ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 18px 0}
+.card-h h2,.card-h h3{margin:0;font-size:15px;font-weight:700}
+.card-h .sp{flex:1}
+.card-b{padding:14px 18px 18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s ease,border-color .12s ease;text-align:left;display:block;width:100%}
+.kpi:hover{border-color:var(--line2);transform:translateY(-1px)}
+.kpi:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kpi .kl{font-size:12.5px;color:var(--tx2);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .kl svg{width:15px;height:15px}
+.kpi .kv{font-size:24px;font-weight:750;letter-spacing:-.4px;margin-top:4px;line-height:1.15}
+.kpi .kv small{font-size:13px;color:var(--tx2);font-weight:600;margin-left:4px;letter-spacing:0}
+.kpi .ks{font-size:12px;color:var(--tx2);margin-top:2px}
+.kpi.hero{grid-column:span 2;background:linear-gradient(135deg,var(--panel) 0%,var(--panel2) 100%);border-left:4px solid var(--acc)}
+.kpi.hero .kv{font-size:32px}
+.kpi.warn .kv{color:var(--orange)}.kpi.err .kv{color:var(--red)}.kpi.good .kv{color:var(--green)}
+
+/* ---------- progress ---------- */
+.bar{height:8px;border-radius:99px;background:var(--grey-bg);overflow:hidden;display:flex}
+.bar>i{display:block;height:100%;transition:width .4s ease}
+.bar .g{background:var(--green)}.bar .b{background:var(--blue)}.bar .o{background:var(--orange)}.bar .r{background:var(--red)}.bar .a{background:var(--acc)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.hbars{display:flex;flex-direction:column;gap:9px}
+.hb{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:10px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px}
+.hb:hover .hbl{color:var(--blue)}
+.hb .hbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .hbt{height:9px;background:var(--grey-bg);border-radius:99px;overflow:hidden}
+.hb .hbt i{display:block;height:100%;background:var(--acc);border-radius:99px;opacity:.85}
+.hb .hbv{min-width:92px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* ---------- badges ---------- */
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;white-space:nowrap;line-height:1.5}
+.bdg.grey{background:var(--grey-bg);color:var(--tx2)}.bdg.blue{background:var(--blue-bg);color:var(--blue)}.bdg.green{background:var(--green-bg);color:var(--green)}
+.bdg.orange{background:var(--orange-bg);color:var(--orange)}.bdg.red{background:var(--red-bg);color:var(--red)}.bdg.purple{background:var(--purple-bg);color:var(--purple)}
+.code{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 7px;border-radius:7px;background:var(--acc);color:#fff;font-weight:750;font-size:12px;letter-spacing:.2px}
+.code.st0{background:var(--grey)}.code.st1{background:var(--blue)}.code.st2{background:var(--green)}.code.st3{background:var(--orange)}.code.st4{background:var(--red)}
+
+/* ---------- section tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden;transition:border-color .12s, transform .12s;text-align:left;width:100%}
+.tile:hover{border-color:var(--line2);transform:translateY(-1px)}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--stc,var(--grey))}
+.tile .tt{display:flex;align-items:center;gap:8px}
+.tile .tn{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ts{font-size:12px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tile .tm div{font-size:11.5px;color:var(--tx2)}.tile .tm b{display:block;font-size:14px;color:var(--tx);font-variant-numeric:tabular-nums}
+.tile .tf{margin-top:8px;font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.sec-strip button{border:0;border-radius:8px;padding:7px 0;font-weight:750;font-size:12px;color:#fff;cursor:pointer;background:var(--grey)}
+.sec-strip button.st1{background:var(--blue)}.sec-strip button.st2{background:var(--green)}.sec-strip button.st3{background:var(--orange)}.sec-strip button.st4{background:var(--red)}
+
+/* ---------- toolbar / filters ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .sp{flex:1}
+.inp{height:36px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);padding:0 11px;min-width:0;outline:none}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search .inp{width:100%;padding-left:34px}
+.search svg{position:absolute;left:10px;top:9px;width:18px;height:18px;color:var(--tx3)}
+select.inp{padding-right:26px}
+.btn{height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn:hover{background:var(--grey-bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--tx);color:var(--panel);border-color:var(--tx)}.btn.pri:hover{opacity:.9}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.dng{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line2))}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--grey-bg)}
+.seg{display:inline-flex;background:var(--grey-bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--tx2)}
+.seg button.on{background:var(--panel);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--tx);color:var(--panel);border-color:var(--tx)}
+.chip .x{margin-left:4px;opacity:.6}
+
+/* ---------- tables ---------- */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);max-height:calc(100vh - 230px)}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table.t th{position:sticky;top:0;z-index:2;background:var(--panel2);text-align:left;font-weight:650;color:var(--tx2);font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+table.t th.sort{cursor:pointer}table.t th.sort:hover{color:var(--tx)}
+table.t th .ar{opacity:.35;margin-left:3px}table.t th.on .ar{opacity:1;color:var(--blue)}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td{background:color-mix(in srgb,var(--grey-bg) 60%,transparent)}
+table.t tr.sel td{background:var(--blue-bg)!important}
+table.t tr.del td{opacity:.45;text-decoration:line-through}
+table.t td.ed{cursor:text;border-radius:6px}
+table.t td.ed:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+table.t td input.cell{width:100%;min-width:70px;height:30px;border:1px solid var(--blue);border-radius:7px;padding:0 7px;background:var(--panel);text-align:right;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+table.t tfoot td{position:sticky;bottom:0;background:var(--panel2);font-weight:700;border-top:1px solid var(--line2);border-bottom:0}
+table.t .nm{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.t .cb{width:34px;text-align:center}
+table.t input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
+.link{color:var(--blue);cursor:pointer}.link:hover{text-decoration:underline}
+.empty{padding:38px 20px;text-align:center;color:var(--tx2)}
+.empty svg{width:34px;height:34px;color:var(--tx3);display:block;margin:0 auto 8px}
+.pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:var(--tx2)}
+.massbar{position:sticky;top:64px;z-index:15;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--tx);color:var(--panel);border-radius:12px;padding:8px 10px 8px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.massbar .btn{background:transparent;color:var(--panel);border-color:color-mix(in srgb,var(--panel) 30%,transparent)}
+.massbar .btn:hover{background:color-mix(in srgb,var(--panel) 14%,transparent)}
+.colmenu{position:absolute;right:0;top:40px;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;min-width:210px}
+.colmenu label{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:7px;cursor:pointer}
+.colmenu label:hover{background:var(--grey-bg)}
+
+/* ---------- lists / feed ---------- */
+.feed{display:flex;flex-direction:column}
+.fi{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:start}
+.fi:last-child{border-bottom:0}
+.fi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--grey-bg);color:var(--tx2)}
+.fi .ic svg{width:16px;height:16px}
+.fi .ic.ny{background:var(--blue-bg);color:var(--blue)}.fi .ic.endra{background:var(--orange-bg);color:var(--orange)}.fi .ic.sletta{background:var(--red-bg);color:var(--red)}
+.fi .ic.ferdig{background:var(--green-bg);color:var(--green)}.fi .ic.admin{background:var(--purple-bg);color:var(--purple)}
+.fi .ft{font-size:13px}.fi .fs{font-size:12px;color:var(--tx2);margin-top:1px}
+.fi .fw{font-size:12px;color:var(--tx2);white-space:nowrap;text-align:right}
+.ppl{display:flex;flex-direction:column}
+.pp{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pp:last-child{border-bottom:0}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;position:relative;flex:none}
+.av .on{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--panel);background:var(--grey)}
+.av .on.a{background:var(--green)}.av .on.n{background:var(--orange)}
+
+/* ---------- drawer / modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:60;opacity:0;transition:opacity .18s;pointer-events:none}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(880px,100vw);background:var(--bg);z-index:61;transform:translateX(102%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.18)}
+.drawer.on{transform:none}
+.dr-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.dr-h h2{margin:0;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-b{flex:1;overflow:auto;padding:18px 20px 40px}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.98);opacity:0;pointer-events:none;z-index:70;background:var(--panel);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto;transition:opacity .15s,transform .15s}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal .mh{padding:18px 20px 4px;font-size:17px;font-weight:700}
+.modal .mb{padding:8px 20px 4px}
+.modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px 18px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:12.5px;font-weight:600;color:var(--tx2)}
+.fld .inp{width:100%}
+.dlist{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px;margin:0}
+.dlist dt{color:var(--tx2)}.dlist dd{margin:0;font-weight:550}
+.toast-w{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--tx);color:var(--panel);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);font-weight:550;font-size:13.5px;animation:tin .2s ease;max-width:min(560px,92vw)}
+.toast.err{background:var(--red);color:#fff}.toast.ok{background:var(--green);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:13.5px}
+.banner svg{width:18px;height:18px;flex:none}
+.banner.warn{background:var(--orange-bg);color:var(--orange)}.banner.err{background:var(--red-bg);color:var(--red)}.banner.info{background:var(--blue-bg);color:var(--blue)}.banner.ok{background:var(--green-bg);color:var(--green)}
+.banner .sp{flex:1}
+.checks{display:flex;flex-direction:column;gap:2px}
+.ck{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck .ci{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800}
+.ck .ci.ok{background:var(--green)}.ck .ci.no{background:var(--orange)}.ck .ci.bad{background:var(--red)}
+.ring{width:118px;height:118px;flex:none}
+.ring text{font-weight:750}
+.avvik-g{display:flex;flex-direction:column;gap:12px}
+.ag-h{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer}
+.ag-h svg{width:18px;height:18px;color:var(--tx2)}
+.ag-h h3{margin:0;font-size:14.5px;flex:1}
+.ag-b{border-top:1px solid var(--line)}
+.ai{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.ai:last-child{border-bottom:0}
+.ai .at{font-size:13px}.ai .as{font-size:12px;color:var(--tx2);margin-top:2px}
+.ai .aa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ai.ok{opacity:.55}
+.prisrow input{width:120px}
+.impact{font-size:12px;font-weight:650}
+.impact.up{color:var(--green)}
+.spark{width:100%;height:70px;display:block}
+.login{max-width:520px;margin:9vh auto;padding:28px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel2)}
+
+@media (max-width:1100px){.g-main,.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .side{position:fixed;left:0;transform:translateX(-102%);transition:transform .22s ease;box-shadow:10px 0 40px rgba(0,0,0,.2)}
+  .side.on{transform:none}
+  .top .menu-btn{display:inline-flex}
+  .hide-sm{display:none}
+  .top{padding:10px 14px}
+  .content{padding:16px 14px 60px}
+  .kpi.hero{grid-column:span 2}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tw{max-height:none}
+  .top .sync .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.side,.top,.toolbar,.massbar{display:none!important}.content{padding:0}.card,.tw{box-shadow:none}}
+
+</style>
+</head>
+<body>
+<noscript>Dashboardet krev JavaScript.</noscript>
+<script>
+'use strict';
+/* =====================================================================
+   Krambua Varetelling – admin-dashboard
+   Les same data som teljeappen (data/telling-<id>/*.json + data/vareliste.json)
+   og skriv berre eigne filer (<SEK>__<eining>.json og _meta__<eining>.json),
+   slik at teljeappen og dashboardet aldri overskriv kvarandre.
+   ===================================================================== */
+/* Henta frå telling/index.html ved bygging */
+const OMRADE = {J:'Jernvarerom', B:'Butikk', L:'Lager', K:'Kjøkken', X:'Andre seksjonar'};
+const SEKSJONAR = [
+  {id:'J01',namn:'Maling',stad:'Veggreol, bakvegg',omr:'J',mva:25},
+  {id:'J02',namn:'Maling',stad:'Veggreol, venstre vegg',omr:'J',mva:25},
+  {id:'J03',namn:'Båtutstyr',stad:'Veggreol mot lageret',omr:'J',mva:25},
+  {id:'J04',namn:'Maleverktøy',stad:'Reol 1, side mot maling',omr:'J',mva:25},
+  {id:'J05',namn:'Verktøy',stad:'Reol 1, side mot midten',omr:'J',mva:25},
+  {id:'J06',namn:'Verktøy',stad:'Reol 2, øvre side',omr:'J',mva:25},
+  {id:'J07',namn:'Bilprodukt · sprayar',stad:'Reol 2, nedre side',omr:'J',mva:25},
+  {id:'J08',namn:'Båt · fiske',stad:'Veggreol under lageret',omr:'J',mva:25},
+  {id:'J09',namn:'Båt- og fiskeutstyr',stad:'Reol 3, øvre side',omr:'J',mva:25},
+  {id:'J10',namn:'Skruar, muttrar, hengsler osv.',stad:'Reol 3, nedre side',omr:'J',mva:25},
+  {id:'J11',namn:'Redningsvest · hageutstyr',stad:'Veggreol, høgre vegg',omr:'J',mva:25},
+  {id:'J12',namn:'Tau · oljer',stad:'Veggreol ved bua, venstre',omr:'J',mva:25},
+  {id:'J13',namn:'Redskap, klemmer',stad:'Veggreol ved bua, høgre',omr:'J',mva:25},
+  {id:'B01',namn:'Snacks · chips',stad:'Reol ved inngangen, øvre side',omr:'B',mva:15},
+  {id:'B02',namn:'Sjokolade · godteri',stad:'Reol ved inngangen, nedre side',omr:'B',mva:15},
+  {id:'B03',namn:'Småis',stad:'Frysar',omr:'B',mva:15},
+  {id:'B04',namn:'Vinterprodukt',stad:'Midtreol, øvre side',omr:'B',mva:25},
+  {id:'B05',namn:'Daglegvarer',stad:'Midtreol, nedre side',omr:'B',mva:15},
+  {id:'B06',namn:'El-ting',stad:'Bakre reol, øvre side',omr:'B',mva:25},
+  {id:'B07',namn:'Diverse',stad:'Bakre reol, nedre side',omr:'B',mva:25},
+  {id:'B08',namn:'Batteri',stad:'Veggreol ved kjøkkenet',omr:'B',mva:25},
+  {id:'B09',namn:'Lyspærer, sikringar',stad:'Veggreol, bakvegg',omr:'B',mva:25},
+  {id:'B10',namn:'Brus/drikke',stad:'Kjøleskap',omr:'B',mva:15},
+  {id:'B11',namn:'Kassa (bak disken)',stad:'Kassa',omr:'B',mva:25},
+  {id:'L01',namn:'Lager',stad:'Lagerrom ved jernvarerommet',omr:'L',mva:25},
+  {id:'L02',namn:'Lager (ute)',stad:'Ytre lager',omr:'L',mva:25},
+  {id:'K01',namn:'Kjøkken',stad:'Kjøkken – råvarer i kjøl/frys/skap',omr:'K',mva:15}
+];
+
+const DASH_VER = '1.0';
+const OLD = '2000-01-01T00:00:00.000Z';
+const MVA_SATSAR = [25, 15, 12, 0];
+const LSK = {token:'krambua-varetelling-gh-token', gh:'krb-telling-github', active:'krb-telling-aktiv', tellar:'krb-telling-tellar',
+  dev:'krb-dash-eining', ko:'krb-dash-ko', admin:'krb-dash-admin', theme:'krb-dash-tema', poll:'krb-dash-intervall', cols:'krb-dash-kolonnar', tid:'krb-dash-telling'};
+const GH_DEF = {owner:'kristoffertungesvik-stack', repo:'Krambua-varetelling', branch:'main', dir:'data'};
+
+/* ------------------------------ små hjelparar ------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowISO = () => new Date().toISOString();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+function lsGet(k, d){ try{ const v = localStorage.getItem(k); if (v == null) return d; try{ return JSON.parse(v); }catch(e){ return v; } }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function getToken(){ try{ const v = localStorage.getItem(LSK.token); if (!v) return ''; try{ const p = JSON.parse(v); return typeof p === 'string' ? p : v; }catch(e){ return v; } }catch(e){ return ''; } }
+function setToken(t){ try{ if (t) localStorage.setItem(LSK.token, t); else localStorage.removeItem(LSK.token); }catch(e){} }
+function parseNum(v){
+  if (v == null) return NaN;
+  if (typeof v === 'number') return v;
+  let s = String(v).trim().replace(/[\s  ]/g, '').replace(/kr|nok/gi, '');
+  if (!s) return NaN;
+  s = s.replace(/[^0-9,.\-]/g, '');
+  const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+  if (lc > -1 && ld > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (lc > -1){ const p = s.split(','); s = p.length > 2 ? p.join('') : s.replace(',', '.'); }
+  else if (ld > -1){ const p = s.split('.'); if (p.length > 2) s = p.join(''); }
+  const n = parseFloat(s); return isNaN(n) ? NaN : n;
+}
+const harPris = l => l.pris !== null && l.pris !== '' && l.pris !== undefined && !isNaN(parseNum(l.pris));
+const nf0 = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat('nb-NO', {minimumFractionDigits:2, maximumFractionDigits:2});
+const nfq = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:3});
+const kr = v => nf2.format(v || 0);
+const kr0 = v => nf0.format(Math.round(v || 0));
+const qty = v => nfq.format(v || 0);
+const pct = v => nf0.format(v) + ' %';
+const pad = n => String(n).padStart(2, '0');
+function fmtDT(s){ if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function fmtD(s){ if (!s) return ''; const d = s.length === 10 ? new Date(s + 'T12:00:00') : new Date(s); if (isNaN(d)) return ''; return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
+function fmtKl(s){ const d = new Date(s); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function siden(s){
+  if (!s) return '';
+  const m = (Date.now() - new Date(s).getTime()) / 60000;
+  if (m < 1) return 'no nettopp'; if (m < 60) return Math.floor(m) + ' min sidan';
+  const h = m / 60; if (h < 24) return Math.floor(h) + ' t sidan';
+  const d = h / 24; return d < 2 ? 'i går ' + fmtKl(s) : fmtDT(s);
+}
+function stable(o){
+  if (o === null || typeof o !== 'object') return JSON.stringify(o);
+  if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+  return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + stable(o[k])).join(',') + '}';
+}
+function slug(s){ return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function initialar(n){ return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase(); }
+function farge(n){ let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 52% 46%)`; }
+
+/* ------------------------------ samanslåing (same reglar som teljeappen) ------------------------------ */
+function newer(x, y){
+  if (!x) return y; if (!y) return x;
+  const a = x.updatedAt || '', b = y.updatedAt || '';
+  if (a !== b) return b > a ? y : x;
+  if (x === y) return x;
+  if ('antal' in x && x.antal === y.antal && x.sek === y.sek && !!x.deleted === !!y.deleted && x.pris === y.pris && x.namn === y.namn && x.mva === y.mva) return x;
+  return stable(y) > stable(x) ? y : x;
+}
+function mergeMap(a = {}, b = {}){ const o = {...a}; for (const k in b) o[k] = newer(a[k], b[k]); return o; }
+const cleanItem = it => { if (!it) return it; const {_s, ...r} = it; return r; };
+
+/* ------------------------------ GitHub ------------------------------ */
+function ghCfg(){ return Object.assign({}, GH_DEF, lsGet(LSK.gh, {}) || {}); }
+const ghBase = () => { const c = ghCfg(); return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`; };
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+function utf8ToB64(str){ const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToUtf8(b64){ const bin = atob(b64.replace(/\s/g, '')); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
+async function ghFetch(url, opt = {}){
+  if (!opt.method || opt.method === 'GET') url += (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+  try{ return await fetch(url, {cache:'no-store', signal:ctl.signal, ...opt, headers:{'Authorization':'Bearer ' + getToken(), 'Accept':'application/vnd.github+json', ...(opt.headers || {})}}); }
+  catch(e){ const er = new Error(e.name === 'AbortError' ? 'GitHub svarte ikkje' : 'Ikkje kontakt med GitHub'); er.net = true; throw er; }
+  finally{ clearTimeout(tm); }
+}
+async function ghErr(res){
+  let t = ''; try{ const j = await res.json(); t = j.message || ''; }catch(e){}
+  if (res.status === 429 || (res.status === 403 && /rate limit|abuse|secondary/i.test(t))){ const e = new Error('GitHub-grensa er nådd – prøver igjen om litt'); e.rate = true; return e; }
+  const m = {401:'Ugyldig nøkkel (token)', 403:'Nøkkelen manglar skrivetilgang', 404:'Fann ikkje repoet eller fila'};
+  const e = new Error((m[res.status] || 'GitHub-feil ' + res.status) + (t ? ': ' + t : '')); e.status = res.status; return e;
+}
+async function ghGetJson(path){
+  const u = `${ghBase()}/contents/${encPath(path)}?ref=${encodeURIComponent(ghCfg().branch)}`;
+  const res = await ghFetch(u);
+  if (res.status === 404) return {sha:null, json:null, text:null};
+  if (!res.ok) throw await ghErr(res);
+  const meta = await res.json();
+  let text;
+  if (meta.content && meta.encoding === 'base64') text = b64ToUtf8(meta.content);
+  else { const r2 = await ghFetch(u, {headers:{'Accept':'application/vnd.github.raw+json'}}); if (!r2.ok) throw await ghErr(r2); text = await r2.text(); }
+  let json = null, bad = false; try{ json = JSON.parse(text); }catch(e){ bad = true; }
+  return {sha:meta.sha, json, bad};
+}
+async function ghList(path){
+  const res = await ghFetch(`${ghBase()}/contents/${encPath(path)}?ref=${encodeURIComponent(ghCfg().branch)}`);
+  if (res.status === 404) return [];
+  if (!res.ok) throw await ghErr(res);
+  const j = await res.json(); return Array.isArray(j) ? j : [];
+}
+async function ghPutJson(path, json, sha, msg){
+  const body = {message:msg, content:utf8ToB64(JSON.stringify(json)), branch:ghCfg().branch};
+  if (sha) body.sha = sha;
+  const res = await ghFetch(`${ghBase()}/contents/${encPath(path)}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if (res.status === 409 || res.status === 422){ const e = new Error('Konflikt'); e.conflict = true; throw e; }
+  if (!res.ok) throw await ghErr(res);
+  const j = await res.json(); return {sha:j.content && j.content.sha};
+}
+
+/* ------------------------------ tilstand ------------------------------ */
+let DEV = lsGet(LSK.dev, '');
+if (!DEV || !/^d[a-z0-9]{5}$/.test(DEV)){ DEV = 'd' + Math.random().toString(36).slice(2, 7).padEnd(5, '0'); lsSet(LSK.dev, DEV); }
+const TID = () => String(lsGet(LSK.tid, '') || lsGet(LSK.active, '2026') || '2026');
+const dirPath = () => `${ghCfg().dir}/telling-${TID()}`;
+const D = {
+  files:{}, cat:{items:{}, meta:{}}, catSha:null, dirSha:null, legacySha:null, legacy:null,
+  T:null, devs:{}, logg:[], kontroll:{}, badFiles:[], loaded:false,
+  sync:{state:'av', err:'', last:null, busy:false}, online:navigator.onLine
+};
+/* Ventande endringar (overlever omlasting): blir sende til eigne filer på GitHub */
+let KO = lsGet(LSK.ko, null);
+if (!KO || KO.tid !== TID()) KO = {tid:TID(), linjer:{}, varer:{}, status:{}, dobbel:{}, kontroll:{}, meta:null, avslutta:null, logg:[]};
+const saveKO = () => lsSet(LSK.ko, KO);
+const koTal = () => Object.keys(KO.linjer).length + Object.keys(KO.varer).length + Object.keys(KO.status).length + Object.keys(KO.dobbel).length + Object.keys(KO.kontroll).length + (KO.meta ? 1 : 0) + (KO.avslutta ? 1 : 0) + KO.logg.length;
+function adminNamn(){ const a = lsGet(LSK.admin, ''); if (a) return a; const t = lsGet(LSK.tellar, ''); return t || 'Admin'; }
+
+/* ------------------------------ seksjonar ------------------------------ */
+function romOk(o){ return ['J','B','L','K'].includes(o) || o === 'X' || !!(D.T && D.T.rom[o] && !D.T.rom[o].deleted); }
+function omrNamn(o){ if (OMRADE[o]) return OMRADE[o]; const r = D.T && D.T.rom[o]; return r ? r.namn : OMRADE.X; }
+function allSek(){
+  const T = D.T; if (!T) return SEKSJONAR;
+  const extra = Object.values(T.seksjonar).filter(s => s && !s.deleted && !SEKSJONAR.some(f => f.id === s.id)).sort((a, b) => a.id.localeCompare(b.id)).map(s => ({...s, omr:romOk(s.omr) ? s.omr : 'X'}));
+  return [...SEKSJONAR, ...extra];
+}
+function sekById(id){ return allSek().find(s => s.id === id) || (D.T && D.T.seksjonar[id]) || null; }
+const sekNamn = id => { const s = sekById(id); return s ? s.namn : id; };
+
+/* ------------------------------ utrekning ------------------------------ */
+function avanseFor(sekId){
+  const T = D.T, s = sekById(sekId); const o = s && T.meta.avanseOmr ? T.meta.avanseOmr[s.omr] : null;
+  const v = parseNum(o); return isNaN(v) ? (parseNum(T.meta.avanse) || 0) : v;
+}
+function lineCalc(l){
+  const antal = parseNum(l.antal) || 0, pris = parseNum(l.pris) || 0, sats = parseNum(l.mva) || 0;
+  const inkl = round2(antal * pris), eks = round2(inkl / (1 + sats / 100)), mva = round2(inkl - eks);
+  const inn = parseNum(l.innpris), av = avanseFor(l.sek);
+  let kost, metode;
+  if (!isNaN(inn) && inn > 0){ kost = round2(antal * inn); metode = 'I'; } else { kost = round2(eks * (1 - av / 100)); metode = 'A'; }
+  return {antal, inkl, eks, mva, kost, metode, avanse:av, manglar:!harPris(l)};
+}
+function grpKey(l){ return l.key ? 'K:' + l.key : (l.ean ? 'E:' + String(l.ean).replace(/\s+/g, '') : 'N:' + slug(l.namn || '')); }
+const itemOf = l => (l.key && (D.catAll || D.cat.items)[l.key]) || null;
+const grpOf = l => { const it = itemOf(l); return (it && it.grp) || ''; };
+
+/* ------------------------------ last inn frå GitHub ------------------------------ */
+function rebuild(){
+  const T = {id:TID(), meta:{namn:'Varetelling ' + TID(), perDato:'', firma:'', stad:'', avanse:38, avanseOmr:{}, ukurans:0, updatedAt:OLD},
+    avslutta:{status:false, av:'', tid:'', updatedAt:OLD}, tellarar:{}, seksjonar:{}, rom:{}, status:{}, dobbel:{}, linjer:{}};
+  const kontroll = {}, devs = {}, logg = [], cat = {...D.cat.items};
+  const srcs = [];
+  if (D.legacy) srcs.push(['(eldre fil)', D.legacy]);
+  for (const n of Object.keys(D.files).sort()) if (D.files[n].json) srcs.push([n, D.files[n].json]);
+  for (const [name, j] of srcs){
+    if (!j || typeof j !== 'object') continue;
+    if (j.linjer && typeof j.linjer === 'object') for (const lid in j.linjer){ const b = j.linjer[lid]; if (b && b.id && b.sek) T.linjer[lid] = newer(T.linjer[lid], b); }
+    if (j.meta) T.meta = newer(T.meta, j.meta);
+    if (j.avslutta) T.avslutta = newer(T.avslutta, j.avslutta);
+    ['tellarar','seksjonar','rom','status','dobbel'].forEach(k => { if (j[k] && typeof j[k] === 'object' && !Array.isArray(j[k])) T[k] = mergeMap(T[k], j[k]); });
+    if (j.varer && typeof j.varer === 'object') for (const k in j.varer){ const b = j.varer[k]; if (b && b.k) cat[k] = newer(cat[k], b); }
+    if (j.kontroll) for (const k in j.kontroll) kontroll[k] = newer(kontroll[k], j.kontroll[k]);
+    if (Array.isArray(j.logg)) j.logg.forEach(e => logg.push(e));
+    if (j.eining){
+      const d = devs[j.eining] || {eining:j.eining, av:'', skrive:'', filer:0, dash:/^d[a-z0-9]{5}$/.test(j.eining)};
+      d.filer++; if ((j.skrive || '') >= d.skrive){ d.skrive = j.skrive || d.skrive; d.av = j.av || d.av; }
+      devs[j.eining] = d;
+    }
+  }
+  /* ventande lokale endringar ligg oppå (vist straks, sjølv før dei er lagra) */
+  for (const lid in KO.linjer) T.linjer[lid] = newer(T.linjer[lid], KO.linjer[lid]);
+  for (const k in KO.varer) cat[k] = newer(cat[k], KO.varer[k]);
+  for (const k in KO.status) T.status[k] = newer(T.status[k], KO.status[k]);
+  for (const k in KO.dobbel) T.dobbel[k] = newer(T.dobbel[k], KO.dobbel[k]);
+  for (const k in KO.kontroll) kontroll[k] = newer(kontroll[k], KO.kontroll[k]);
+  if (KO.meta) T.meta = newer(T.meta, KO.meta);
+  if (KO.avslutta) T.avslutta = newer(T.avslutta, KO.avslutta);
+  KO.logg.forEach(e => logg.push(e));
+  const seen = new Set(); const lg = [];
+  logg.forEach(e => { if (e && e.id && !seen.has(e.id)){ seen.add(e.id); lg.push(e); } });
+  lg.sort((a, b) => (b.tid || '').localeCompare(a.tid || ''));
+  ['tellarar','seksjonar','rom','status','dobbel'].forEach(k => { if (!T[k]) T[k] = {}; });
+  if (!T.meta.avanseOmr) T.meta.avanseOmr = {};
+  D.T = T; D.kontroll = kontroll; D.devs = devs; D.logg = lg; D.catAll = cat;
+  CALC.invalidate();
+}
+async function pull(force = false){
+  const dir = ghCfg().dir, tdir = 'telling-' + TID();
+  const lst = await ghList(dir);
+  const by = {}; lst.forEach(e => by[e.name] = e);
+  let changed = false;
+  const ce = by['vareliste.json'];
+  if (ce && (force || ce.sha !== D.catSha)){
+    const g = await ghGetJson(`${dir}/vareliste.json`);
+    if (g.json && g.json.items){ D.cat = {items:g.json.items, meta:g.json.meta || {}}; changed = true; }
+    D.catSha = g.sha || ce.sha;
+  }
+  const leg = by[`telling-${TID()}.json`];
+  if (leg && (force || leg.sha !== D.legacySha)){ const g = await ghGetJson(`${dir}/telling-${TID()}.json`); D.legacy = g.json; D.legacySha = g.sha; changed = true; }
+  const de = by[tdir];
+  D.arkiv = lst.filter(e => e.type === 'dir' && /^telling-/.test(e.name)).map(e => e.name.slice(8));
+  D.arkivFiler = by['arkiv'] ? true : false;
+  if (de && (force || de.sha !== D.dirSha)){
+    const files = await ghList(dirPath());
+    const names = new Set();
+    const bad = [];
+    for (const f of files){
+      if (f.type !== 'file' || !/\.json$/i.test(f.name)) continue;
+      names.add(f.name);
+      const have = D.files[f.name];
+      if (have && have.sha === f.sha && !force) continue;
+      const g = await ghGetJson(`${dirPath()}/${f.name}`);
+      D.files[f.name] = {sha:g.sha || f.sha, json:g.json, bad:g.bad};
+      changed = true;
+    }
+    for (const n of Object.keys(D.files)) if (!names.has(n)){ delete D.files[n]; changed = true; }
+    for (const n of names){ const f = D.files[n]; if (f && f.bad) bad.push({fil:n, grunn:'Ugyldig JSON'}); else if (/^null__|^undefined__/.test(n)) bad.push({fil:n, grunn:'Fil utan seksjon (null)'}); }
+    D.badFiles = bad;
+    D.dirSha = de.sha;
+  }
+  if (changed || !D.T) rebuild();
+  D.loaded = true;
+  return changed;
+}
+
+/* ------------------------------ skriv (berre eigne filer) ------------------------------ */
+function baseHead(){ return {v:2, telling:TID(), eining:DEV, av:adminNamn() + ' (dashboard)', skrive:nowISO()}; }
+async function writeOwn(name, build){
+  const path = `${dirPath()}/${name}`;
+  for (let attempt = 0; attempt < 4; attempt++){
+    const g = await ghGetJson(path);
+    const cur = g.json && typeof g.json === 'object' ? g.json : {};
+    const next = build(cur);
+    try{
+      const r = await ghPutJson(path, next, g.sha, `Telling ${TID()}: ${name.startsWith('_meta') ? 'admin/oppsett' : next.sek} (dashboard, ${adminNamn().split(' ')[0]})`);
+      D.files[name] = {sha:r.sha, json:next};
+      return;
+    }catch(e){ if (!e.conflict || attempt === 3) throw e; }
+  }
+}
+let flushing = null;
+async function flush(){
+  if (flushing) return flushing;
+  if (!koTal()) return;
+  flushing = (async () => {
+    D.sync.busy = true; UI.syncPill();
+    try{
+      const snap = JSON.parse(JSON.stringify(KO));
+      const bySek = {};
+      for (const lid in snap.linjer){ const l = snap.linjer[lid]; (bySek[l.sek] = bySek[l.sek] || {})[lid] = l; }
+      for (const sek in bySek){
+        await writeOwn(`${sek}__${DEV}.json`, cur => {
+          const linjer = {...(cur.linjer || {})};
+          for (const lid in bySek[sek]) linjer[lid] = newer(linjer[lid], bySek[sek][lid]);
+          /* ei linje som er flytta til ein annan seksjon høyrer ikkje lenger til denne fila */
+          for (const lid in linjer) if (linjer[lid].sek !== sek) delete linjer[lid];
+          return {...baseHead(), sek, linjer, varer:cur.varer || {}};
+        });
+      }
+      const metaChanged = Object.keys(snap.varer).length || Object.keys(snap.status).length || Object.keys(snap.dobbel).length || Object.keys(snap.kontroll).length || snap.meta || snap.avslutta || snap.logg.length;
+      if (metaChanged){
+        await writeOwn(`_meta__${DEV}.json`, cur => {
+          const o = {id:TID(), ...baseHead()};
+          o.status = mergeMap(cur.status || {}, snap.status);
+          o.dobbel = mergeMap(cur.dobbel || {}, snap.dobbel);
+          o.kontroll = mergeMap(cur.kontroll || {}, snap.kontroll);
+          o.varer = mergeMap(cur.varer || {}, snap.varer);
+          if (cur.meta || snap.meta) o.meta = newer(cur.meta, snap.meta);
+          if (cur.avslutta || snap.avslutta) o.avslutta = newer(cur.avslutta, snap.avslutta);
+          const ids = new Set((cur.logg || []).map(e => e.id));
+          o.logg = [...(cur.logg || []), ...snap.logg.filter(e => !ids.has(e.id))].slice(-3000);
+          return o;
+        });
+      }
+      /* fjern det som er lagra, men behald det som er endra på nytt medan vi skreiv */
+      const same = (a, b) => stable(a) === stable(b);
+      ['linjer','varer','status','dobbel','kontroll'].forEach(k => { for (const id in snap[k]) if (KO[k][id] && same(KO[k][id], snap[k][id])) delete KO[k][id]; });
+      if (snap.meta && KO.meta && same(KO.meta, snap.meta)) KO.meta = null;
+      if (snap.avslutta && KO.avslutta && same(KO.avslutta, snap.avslutta)) KO.avslutta = null;
+      const done = new Set(snap.logg.map(e => e.id)); KO.logg = KO.logg.filter(e => !done.has(e.id));
+      saveKO();
+      D.sync.state = 'ok'; D.sync.err = ''; D.sync.saved = nowISO();
+    }catch(e){
+      D.sync.state = e.net ? 'offline' : 'feil'; D.sync.err = e.message || String(e);
+      throw e;
+    }finally{
+      D.sync.busy = false; flushing = null; rebuild(); UI.syncPill(); UI.refresh();
+    }
+  })();
+  return flushing;
+}
+let flushT = null;
+function scheduleFlush(ms = 800){ clearTimeout(flushT); flushT = setTimeout(() => flush().catch(e => UI.toast('Ikkje lagra enno: ' + e.message + '. Prøver igjen automatisk.', 'err')), ms); }
+function logg(type, tekst, extra = {}){
+  const e = {id:uid(), tid:nowISO(), av:adminNamn(), type, tekst, ...extra};
+  KO.logg.push(e); return e;
+}
+/* ---- endringsoperasjonar (alle loggførte) ---- */
+const OPS = {
+  endreLinje(l, felt, verdi, grunn){
+    const gammal = l[felt];
+    if (stable(gammal) === stable(verdi)) return false;
+    const n = {...l, [felt]:verdi, updatedAt:nowISO(), endraAv:adminNamn() + ' (admin)'};
+    KO.linjer[l.id] = n;
+    logg('linje', `${felt === 'deleted' ? (verdi ? 'Sletta' : 'Gjenoppretta') : 'Endra ' + FELTNAMN[felt]} på «${l.namn}» i ${l.sek}`, {sek:l.sek, linje:l.id, felt, gammal, ny:verdi, grunn:grunn || ''});
+    return true;
+  },
+  settPris(key, linjer, pris, alleLinjer){
+    /* pris på vara: alle aktive linjer for vara (eller berre dei utan pris) + varelista */
+    const t = nowISO(); let n = 0;
+    linjer.forEach(l => {
+      if (l.deleted) return;
+      if (!alleLinjer && harPris(l)) return;
+      if (harPris(l) && parseNum(l.pris) === pris) return;
+      KO.linjer[l.id] = {...l, pris, updatedAt:t, endraAv:adminNamn() + ' (admin)'}; n++;
+    });
+    const it = key && D.catAll[key];
+    const gammal = it ? it.pris : (linjer[0] ? linjer[0].pris : null);
+    if (it && parseNum(it.pris) !== pris) KO.varer[key] = {...cleanItem(it), pris, updatedAt:t};
+    const namn = (it && it.namn) || (linjer[0] && linjer[0].namn) || key;
+    logg('pris', `${gammal == null || gammal === '' ? 'Sette pris' : 'Endra pris'} på «${namn}»`, {key, felt:'pris', gammal:gammal ?? null, ny:pris, linjer:n});
+    return n;
+  },
+  settGrp(keys, grp){
+    const t = nowISO(); let n = 0;
+    keys.forEach(k => { const it = D.catAll[k]; if (it && (it.grp || '') !== grp){ KO.varer[k] = {...cleanItem(it), grp, updatedAt:t}; n++; } });
+    if (n) logg('vare', `Sette varegruppe «${grp}» på ${n} varer`, {felt:'grp', ny:grp, tal:n});
+    return n;
+  },
+  settStatus(sek, ferdig, godkjent){
+    const gl = D.T.status[sek];
+    const s = {ferdig, av:adminNamn() + ' (admin)', tid:nowISO(), updatedAt:nowISO()};
+    if (godkjent) s.godkjent = true;
+    KO.status[sek] = s;
+    logg('seksjon', `${godkjent ? 'Godkjende' : ferdig ? 'Merka ferdig' : 'Opna att'} seksjon ${sek} ${sekNamn(sek)}`, {sek, felt:'status', gammal:gl ? (gl.godkjent ? 'godkjend' : gl.ferdig ? 'ferdig' : 'pågår') : 'ikkje starta', ny:godkjent ? 'godkjend' : ferdig ? 'ferdig' : 'opna att'});
+  },
+  godkjennDobbel(g){
+    KO.dobbel[g.k] = {ok:true, sig:g.sig, av:adminNamn() + ' (admin)', tid:nowISO(), updatedAt:nowISO()};
+    logg('kontroll', `Godkjende fleire registreringar av «${g.ls[0].namn}» (${g.ls.length} linjer)`, {felt:'dobbel', ny:'ok'});
+  },
+  kontrollert(a, notat){
+    KO.kontroll[a.id] = {ok:true, sig:a.sig, av:adminNamn(), tid:nowISO(), notat:notat || '', updatedAt:nowISO()};
+    logg('kontroll', `Merka som kontrollert: ${a.tittel}`, {felt:'avvik', ny:'kontrollert', grunn:notat || ''});
+  },
+  angreKontroll(id){ const k = D.kontroll[id]; if (!k) return; KO.kontroll[id] = {...k, ok:false, updatedAt:nowISO()}; logg('kontroll', 'Oppheva kontroll-merking', {felt:'avvik', ny:'ikkje kontrollert'}); },
+  settMeta(patch){
+    const gl = D.T.meta; const n = {...gl, ...patch, updatedAt:nowISO()};
+    KO.meta = n;
+    Object.keys(patch).forEach(k => logg('oppsett', `Endra ${META_NAMN[k] || k}`, {felt:k, gammal:gl[k] ?? null, ny:patch[k]}));
+  },
+  laas(status, grunn){
+    const gl = D.T.avslutta;
+    KO.avslutta = {status, av:adminNamn() + ' (admin)', tid:nowISO(), updatedAt:nowISO(), grunn:grunn || ''};
+    logg('avslutning', status ? 'Godkjende og låste varetellinga' : 'Opna varetellinga att', {felt:'avslutta', gammal:gl && gl.status ? 'låst' : 'open', ny:status ? 'låst' : 'open', grunn:grunn || ''});
+  }
+};
+const FELTNAMN = {antal:'mengd', pris:'pris', mva:'mva', sek:'seksjon', merknad:'merknad', eining:'eining', namn:'varenamn', deleted:'sletting'};
+const META_NAMN = {avanse:'avanse (%)', perDato:'verdsettingsdato', firma:'firmanamn', orgnr:'org.nr.', stad:'stad', namn:'namn på teljinga'};
+
+/* ------------------------------ samandrag og kontroll (rekna ut frå reelle data) ------------------------------ */
+const CALC = {
+  _c:null,
+  invalidate(){ this._c = null; },
+  get(){ if (!this._c) this._c = this.build(); return this._c; },
+  build(){
+    const T = D.T, now = Date.now();
+    const linjer = Object.values(T.linjer);
+    const aktive = linjer.filter(l => !l.deleted).sort((a, b) => (a.tid || '').localeCompare(b.tid || '') || a.id.localeCompare(b.id));
+    const sek = {}; allSek().forEach(s => sek[s.id] = {s, n:0, units:0, kost:0, inkl:0, eks:0, utan:0, keys:new Set(), tellarar:{}, sist:'', forst:'', avvik:{o:0, r:0}});
+    const tel = {}; const varer = new Map(); const grp = {}; const omr = {}; const mvaS = {};
+    let tot = {n:0, units:0, kost:0, inkl:0, eks:0, mva:0, utanLinjer:0, utanUnits:0, metodeI:0, metodeA:0};
+    const C = new Map();
+    for (const l of aktive){
+      const c = lineCalc(l); C.set(l.id, c);
+      tot.n++; tot.units += c.antal; tot.kost += c.kost; tot.inkl += c.inkl; tot.eks += c.eks; tot.mva += c.mva;
+      if (c.manglar){ tot.utanLinjer++; tot.utanUnits += c.antal; }
+      if (c.metode === 'I') tot.metodeI++; else tot.metodeA++;
+      const S = sek[l.sek] || (sek[l.sek] = {s:{id:l.sek, namn:l.sek + ' (ukjend seksjon)', stad:'', omr:'X', ukjend:true}, n:0, units:0, kost:0, inkl:0, eks:0, utan:0, keys:new Set(), tellarar:{}, sist:'', forst:'', avvik:{o:0, r:0}});
+      S.n++; S.units += c.antal; S.kost += c.kost; S.inkl += c.inkl; S.eks += c.eks; if (c.manglar) S.utan++; S.keys.add(grpKey(l));
+      const tn = l.tellar || '(ukjend)';
+      S.tellarar[tn] = (S.tellarar[tn] || 0) + 1;
+      const ua = l.updatedAt || l.tid || ''; if (ua > S.sist) S.sist = ua; if (!S.forst || (l.tid || ua) < S.forst) S.forst = l.tid || ua;
+      const t = tel[tn] || (tel[tn] = {namn:tn, n:0, units:0, kost:0, inkl:0, sek:{}, forst:'', sist:'', sistSek:'', sistVare:'', keys:new Set()});
+      t.n++; t.units += c.antal; t.kost += c.kost; t.inkl += c.inkl; t.sek[l.sek] = (t.sek[l.sek] || 0) + 1; t.keys.add(grpKey(l));
+      if (!t.forst || (l.tid || '') < t.forst) t.forst = l.tid || '';
+      if ((l.tid || '') > t.sist){ t.sist = l.tid || ''; t.sistSek = l.sek; t.sistVare = l.namn; }
+      const k = grpKey(l);
+      const v = varer.get(k) || {k, key:l.key || null, namn:l.namn, varenr:l.varenr || '', ean:l.ean || '', eining:l.eining || 'stk', grp:grpOf(l), linjer:[], units:0, kost:0, inkl:0, eks:0, utan:0, sek:new Set(), tellarar:new Set(), prisar:new Set(), mva:new Set()};
+      v.linjer.push(l); v.units += c.antal; v.kost += c.kost; v.inkl += c.inkl; v.eks += c.eks; if (c.manglar) v.utan++;
+      v.sek.add(l.sek); v.tellarar.add(tn); if (harPris(l)) v.prisar.add(parseNum(l.pris)); v.mva.add(l.mva);
+      varer.set(k, v);
+      const g = grpOf(l) || 'Utan varegruppe'; const G = grp[g] || (grp[g] = {namn:g, n:0, units:0, kost:0, inkl:0}); G.n++; G.units += c.antal; G.kost += c.kost; G.inkl += c.inkl;
+      const o = (sekById(l.sek) || {omr:'X'}).omr; const O = omr[o] || (omr[o] = {omr:o, namn:omrNamn(o), n:0, kost:0, inkl:0}); O.n++; O.kost += c.kost; O.inkl += c.inkl;
+      const M = mvaS[l.mva] || (mvaS[l.mva] = {sats:l.mva, n:0, inkl:0, eks:0, mva:0, kost:0}); M.n++; M.inkl += c.inkl; M.eks += c.eks; M.mva += c.mva; M.kost += c.kost;
+    }
+    /* teljarar som berre står i lista, men ikkje har talt */
+    Object.values(T.tellarar).filter(t => t && !t.deleted).forEach(t => { if (!tel[t.namn]) tel[t.namn] = {namn:t.namn, n:0, units:0, kost:0, inkl:0, sek:{}, forst:'', sist:'', sistSek:'', sistVare:'', keys:new Set(), berreListe:true}; });
+    /* aktiv status frå reell aktivitet: siste registrering, endring eller ferdigmelding */
+    const sistAkt = {};
+    linjer.forEach(l => { const n = l.deleted || l.endraAv ? (l.endraAv || l.tellar) : l.tellar; const u = l.updatedAt || l.tid || ''; if (n && u > (sistAkt[n] || '')) sistAkt[n] = u; });
+    Object.values(T.status).forEach(s => { if (s && s.av && (s.tid || '') > (sistAkt[s.av] || '')) sistAkt[s.av] = s.tid; });
+    Object.values(tel).forEach(t => {
+      t.akt = sistAkt[t.namn] || t.sist || '';
+      const m = t.akt ? (now - new Date(t.akt).getTime()) / 60000 : 1e9;
+      t.aktiv = m <= 15 ? 'a' : m <= 60 ? 'n' : '';
+      t.ferdigSek = Object.keys(t.sek).filter(s => T.status[s] && T.status[s].ferdig);
+      t.pagaarSek = Object.keys(t.sek).filter(s => !(T.status[s] && T.status[s].ferdig));
+    });
+    /* seksjonsstatus */
+    const sekList = allSek().map(s => sek[s.id]).concat(Object.values(sek).filter(x => x.s.ukjend));
+    const avvik = AVVIK.finn(aktive, C, varer, sek);
+    avvik.forEach(a => { if (a.ok) return; (a.sekar || []).forEach(sid => { const S = sek[sid]; if (!S) return; if (a.niva === 'r') S.avvik.r++; else if (a.niva === 'o') S.avvik.o++; }); });
+    sekList.forEach(S => {
+      const st = T.status[S.s.id];
+      S.ferdig = !!(st && st.ferdig); S.godkjent = !!(st && st.ferdig && st.godkjent); S.st = st || null;
+      S.state = S.avvik.r ? 4 : (S.ferdig && (S.utan || S.avvik.o)) ? 3 : S.ferdig ? 2 : S.n ? 1 : 0;
+      S.fase = S.ferdig ? 2 : S.n ? 1 : 0;
+    });
+    const sekAktive = sekList.filter(S => !S.s.ukjend);
+    const ferdig = sekAktive.filter(S => S.ferdig).length, pagaar = sekAktive.filter(S => !S.ferdig && S.n).length, ikkje = sekAktive.filter(S => !S.ferdig && !S.n).length;
+    let sist = ''; linjer.forEach(l => { const u = l.updatedAt || ''; if (u > sist) sist = u; });
+    Object.values(T.status).forEach(s => { if (s && (s.updatedAt || '') > sist) sist = s.updatedAt; });
+    const utanVarer = [...varer.values()].filter(v => v.utan > 0);
+    return {aktive, C, sek, sekList, tel, varer, grp, omr, mvaS, tot, avvik, ferdig, pagaar, ikkje, totalSek:sekAktive.length,
+      framdrift:sekAktive.length ? Math.round(ferdig / sekAktive.length * 100) : 0, sist, utanVarer,
+      avvikOpne:avvik.filter(a => !a.ok && a.niva !== 'i'), aktiveTellarar:Object.values(tel).filter(t => t.aktiv === 'a')};
+  }
+};
+
+/* ------------------------------ kontrollreglar ------------------------------ */
+const AVVIK = {
+  KAT:{
+    pris:{namn:'Manglar pris', niva:'o', ikon:'tag', tekst:'Varer utan pris tel 0 kr i lagerverdien til pris er sett.'},
+    dobbel:{namn:'Same vare registrert fleire gonger', niva:'o', ikon:'copy', tekst:'Kan vere rett (vara står fleire stader). Kontroller og godkjenn – same godkjenning som i teljeappen.'},
+    mengd:{namn:'Unormalt høg mengd eller verdi', niva:'o', ikon:'trend', tekst:'Over 500 einingar, over 10× vanleg mengd for vara, eller over 15 000 kr på éi linje.'},
+    prisavvik:{namn:'Pris skil seg frå varelista', niva:'o', ikon:'tag', tekst:'Prisen på linja avvik meir enn 25 % frå prisen i varelista.'},
+    mva:{namn:'Mva skil seg frå varelista', niva:'o', ikon:'percent', tekst:'Mva-satsen på linja er ikkje den same som i varelista.'},
+    motstrid:{namn:'Motstridande registreringar', niva:'o', ikon:'alert', tekst:'Same vare har ulik pris eller mva på ulike linjer.'},
+    ugyldig:{namn:'Ugyldige data', niva:'r', ikon:'x', tekst:'Mengd 0 eller negativ, manglande namn, ukjend seksjon eller ugyldig mva.'},
+    synk:{namn:'Synkronisering', niva:'r', ikon:'cloud', tekst:'Filer som ikkje kan lesast, eller endringar frå dashboardet som ikkje er lagra.'},
+    tomferdig:{namn:'Ferdig seksjon utan varer', niva:'o', ikon:'box', tekst:'Seksjonen er merka ferdig, men har ingen registrerte linjer.'},
+    uferdig:{namn:'Seksjonar som ikkje er ferdige', niva:'i', ikon:'clock', tekst:'Har registreringar, men er ikkje merka ferdig.'}
+  },
+  sigOf(ls){ return ls.map(l => l.id + '@' + (l.updatedAt || '')).sort().join(','); },
+  finn(aktive, C, varer, sek){
+    const T = D.T, out = [], kont = D.kontroll;
+    const push = (kat, id, tittel, detalj, ls, sekar, ekstra = {}) => {
+      const sig = ekstra.sig || this.sigOf(ls || []);
+      const k = kont[id]; const ok = !!(k && k.ok && k.sig === sig);
+      out.push({kat, id, tittel, detalj, linjer:ls || [], sekar:sekar || [], niva:this.KAT[kat].niva, sig, ok, kont:k || null, ...ekstra});
+    };
+    /* manglar pris – per vare */
+    varer.forEach(v => { if (v.utan) { const ls = v.linjer.filter(l => !harPris(l)); push('pris', 'pris:' + v.k, v.namn, `${qty(ls.reduce((s, l) => s + (parseNum(l.antal) || 0), 0))} ${v.eining} i ${[...new Set(ls.map(l => l.sek))].join(', ')}`, ls, [...new Set(ls.map(l => l.sek))], {vare:v.k}); } });
+    /* fleire registreringar – same reglar som appen (godkjenning ligg i T.dobbel) */
+    varer.forEach(v => {
+      if (v.linjer.length < 2) return;
+      const sig = v.linjer.map(l => l.id).sort().join(',');
+      const chk = T.dobbel[v.k]; const ok = !!(chk && chk.ok && chk.sig === sig);
+      const sekN = new Set(v.linjer.map(l => l.sek)).size;
+      out.push({kat:'dobbel', id:'dobbel:' + v.k, tittel:v.namn, detalj:`${v.linjer.length} linjer · ${sekN > 1 ? sekN + ' seksjonar (' + [...new Set(v.linjer.map(l => l.sek))].join(', ') + ')' : 'same seksjon ' + v.linjer[0].sek} · ${[...v.tellarar].join(', ')}`,
+        linjer:v.linjer, sekar:[...v.sek], niva:'o', sig, ok, dobbel:{k:v.k, ls:v.linjer, sig}, kont:chk || null, sameSek:sekN === 1});
+    });
+    /* mengd / verdi */
+    const medianPer = new Map();
+    varer.forEach(v => { const a = v.linjer.map(l => parseNum(l.antal) || 0).sort((x, y) => x - y); medianPer.set(v.k, a[Math.floor(a.length / 2)] || 0); });
+    aktive.forEach(l => {
+      const c = C.get(l.id), a = c.antal, med = medianPer.get(grpKey(l)) || 0, n = varer.get(grpKey(l)).linjer.length;
+      const grunn = [];
+      if (a > 500) grunn.push(`${qty(a)} ${l.eining || 'stk'}`);
+      if (n >= 3 && med > 0 && a > med * 10) grunn.push(`over 10× vanleg mengd (${qty(med)})`);
+      if (c.inkl > 15000) grunn.push(`${kr0(c.inkl)} kr på éi linje`);
+      if (grunn.length) push('mengd', 'mengd:' + l.id, l.namn, `${l.sek} · ${grunn.join(' · ')} · talt av ${l.tellar || '?'}`, [l], [l.sek]);
+      if (a <= 0 || isNaN(parseNum(l.antal))) push('ugyldig', 'ugyldig-antal:' + l.id, l.namn || '(utan namn)', `${l.sek} · mengd ${l.antal}`, [l], [l.sek]);
+      if (!String(l.namn || '').trim()) push('ugyldig', 'ugyldig-namn:' + l.id, '(utan namn)', `${l.sek} · ${l.ean || l.varenr || ''}`, [l], [l.sek]);
+      if (!MVA_SATSAR.includes(parseNum(l.mva))) push('ugyldig', 'ugyldig-mva:' + l.id, l.namn, `${l.sek} · mva «${l.mva}»`, [l], [l.sek]);
+      if (!sekById(l.sek)) push('ugyldig', 'ugyldig-sek:' + l.id, l.namn, `Seksjon «${l.sek}» finst ikkje`, [l], [l.sek]);
+      const it = itemOf(l);
+      if (it && harPris(l) && parseNum(it.pris) > 0){
+        const d = Math.abs(parseNum(l.pris) - parseNum(it.pris)) / parseNum(it.pris);
+        if (d > 0.25) push('prisavvik', 'prisavvik:' + l.id, l.namn, `${l.sek} · linje ${kr(parseNum(l.pris))} kr, varelista ${kr(parseNum(it.pris))} kr`, [l], [l.sek], {vare:grpKey(l)});
+      }
+      if (it && it.mva != null && parseNum(it.mva) !== parseNum(l.mva)) push('mva', 'mva:' + l.id, l.namn, `${l.sek} · linja ${l.mva} %, varelista ${it.mva} %`, [l], [l.sek]);
+    });
+    varer.forEach(v => {
+      if (v.prisar.size > 1 || v.mva.size > 1){
+        const d = []; if (v.prisar.size > 1) d.push('prisar ' + [...v.prisar].map(p => kr(p)).join(' / ')); if (v.mva.size > 1) d.push('mva ' + [...v.mva].join(' / ') + ' %');
+        push('motstrid', 'motstrid:' + v.k, v.namn, d.join(' · ') + ' · ' + [...v.sek].join(', '), v.linjer, [...v.sek]);
+      }
+    });
+    Object.values(sek).forEach(S => {
+      const st = T.status[S.s.id];
+      if (st && st.ferdig && !S.n && !S.s.ukjend) push('tomferdig', 'tomferdig:' + S.s.id, `${S.s.id} ${S.s.namn}`, `Merka ferdig ${fmtDT(st.tid)} av ${st.av || '?'}`, [], [S.s.id], {sig:'s@' + (st.updatedAt || '')});
+      if (S.n && !(st && st.ferdig)) out.push({kat:'uferdig', id:'uferdig:' + S.s.id, tittel:`${S.s.id} ${S.s.namn}`, detalj:`${S.n} linjer · sist ${siden(S.sist)}`, linjer:[], sekar:[S.s.id], niva:'i', ok:false, sig:''});
+    });
+    (D.badFiles || []).forEach(b => push('synk', 'synk:' + b.fil, b.fil, b.grunn, [], [], {sig:'f@' + b.fil + '@' + ((D.files[b.fil] || {}).sha || '')}));
+    if (koTal() && D.sync.state !== 'ok' && D.sync.err) out.push({kat:'synk', id:'synk:ko', tittel:'Endringar frå dashboardet er ikkje lagra', detalj:`${koTal()} endringar ventar · ${D.sync.err}`, linjer:[], sekar:[], niva:'r', ok:false, sig:''});
+    return out;
+  }
+};
+
+/* ------------------------------ ikon ------------------------------ */
+const IK = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  live:'<circle cx="12" cy="12" r="2.5"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+  tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  shield:'<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  file:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  coins:'<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7M3 12v5c0 1.7 2.7 3 6 3 1.4 0 2.6-.2 3.6-.6"/><circle cx="17" cy="16" r="4"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="m5 12 5 5L20 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  percent:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.6 1.5A4 4 0 0 1 17.5 18z"/>',
+  box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>',
+  cols:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const ico = (n, c = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="${c}" aria-hidden="true">${IK[n] || ''}</svg>`;
+const STF = ['Ikkje starta', 'Pågår', 'Ferdig', 'Krev oppfølging', 'Feil eller avvik'];
+const STB = ['grey', 'blue', 'green', 'orange', 'red'];
+const stBadge = st => `<span class="bdg ${STB[st]}">${STF[st]}</span>`;
+const codeChip = (id, st) => `<span class="code st${st ?? ''}">${esc(id)}</span>`;
+
+/* ------------------------------ navigasjon ------------------------------ */
+const NAV = [
+  ['oversikt', 'Oversikt', 'home'], ['live', 'Live varetelling', 'live'], ['seksjonar', 'Seksjonar', 'grid'], ['teljarar', 'Teljarar', 'users'],
+  ['varer', 'Alle varer', 'list'], ['utanpris', 'Varer utan pris', 'tag'], ['avvik', 'Avvik og kontroll', 'shield'], ['okonomi', 'Økonomi', 'coins'],
+  ['rapportar', 'Rapportar', 'file'], ['logg', 'Aktivitetslogg', 'clock'], ['ferdig', 'Ferdigstilling', 'lock'], ['innstillingar', 'Innstillingar', 'cog']
+];
+const UI = {
+  v:'oversikt', drawer:null, f:{}, sel:new Set(), page:{}, pendingRefresh:false,
+  st(v){ return this.f[v] || (this.f[v] = {}); },
+  go(v, f){ if (f) Object.assign(this.st(v), f); this.v = v; this.page[v] = 0; location.hash = '#/' + v; this.render(); window.scrollTo(0, 0); $('.side').classList.remove('on'); },
+  toast(t, k = ''){ const w = $('#toasts'); const e = document.createElement('div'); e.className = 'toast ' + k; e.textContent = t; w.appendChild(e); setTimeout(() => e.remove(), k === 'err' ? 6500 : 3200); },
+  syncPill(){
+    const p = $('#sync'); if (!p) return;
+    const n = koTal(); let cls = 'ok', txt;
+    if (!navigator.onLine){ cls = 'err'; txt = 'Fråkopla' + (n ? ` · ${n} ventar` : ''); }
+    else if (D.sync.busy){ cls = 'busy'; txt = n ? `Lagrar ${n} endring${n > 1 ? 'ar' : ''} …` : 'Hentar …'; }
+    else if (D.sync.state === 'feil' || D.sync.state === 'offline'){ cls = 'err'; txt = 'Feil: ' + D.sync.err; }
+    else if (n){ cls = 'wait'; txt = `${n} endring${n > 1 ? 'ar' : ''} ventar`; }
+    else txt = D.sync.last ? 'Oppdatert ' + fmtKl(D.sync.last) : 'Koplar til …';
+    p.innerHTML = `<span class="dot ${cls}"></span><span class="lbl">${esc(txt)}</span>`;
+    p.title = 'Hentar nye data kvart ' + (POLL.ms / 1000) + '. sekund. Klikk for å hente no.';
+    const nb = $('#navcnt-innstillingar'); if (nb) nb.outerHTML = this.navCnt('innstillingar');
+  },
+  navCnt(v){
+    if (!D.T) return `<span class="cnt hide" id="navcnt-${v}"></span>`;
+    const c = CALC.get(); let n = 0, cls = '';
+    if (v === 'utanpris'){ n = c.utanVarer.length; cls = n ? 'warn' : ''; }
+    else if (v === 'avvik'){ n = c.avvikOpne.length; cls = c.avvikOpne.some(a => a.niva === 'r') ? 'err' : n ? 'warn' : ''; }
+    else if (v === 'live'){ n = c.aktiveTellarar.length; cls = n ? 'live' : ''; }
+    else if (v === 'seksjonar'){ n = c.totalSek - c.ferdig; }
+    else if (v === 'innstillingar'){ n = koTal(); cls = n ? 'warn' : ''; }
+    else if (v === 'ferdig'){ return D.T.avslutta && D.T.avslutta.status ? `<span class="cnt" id="navcnt-${v}">Låst</span>` : `<span class="cnt hide" id="navcnt-${v}"></span>`; }
+    return `<span class="cnt ${cls} ${n ? '' : 'hide'}" id="navcnt-${v}">${n}</span>`;
+  },
+  shell(){
+    document.body.innerHTML = `<div class="app">
+      <aside class="side" id="side">
+        <div class="brand"><img src="../logo.png" alt="" onerror="this.style.display='none'"><div><div class="bt">Krambua</div><div class="bs">Varetelling – kontrollsenter</div></div></div>
+        <nav class="nav" id="nav"></nav>
+        <div class="side-foot" id="sidefoot"></div>
+      </aside>
+      <div class="main">
+        <header class="top"><button class="btn ghost sm menu-btn" data-act="menu" aria-label="Meny">${ico('menu')}</button><h1 id="title"></h1><div class="sp"></div>
+          <button class="sync" id="sync" data-act="pull-now"></button>
+          <button class="btn ghost sm" data-act="tema" aria-label="Byt lys/mørk">${ico('moon')}</button>
+          <a class="btn ghost sm" href="../telling/" title="Opne teljeappen">${ico('ext')}<span class="hide-sm">Teljeappen</span></a></header>
+        <main class="content" id="main"></main>
+      </div></div>
+      <div class="scrim" id="scrim" data-act="close-drawer"></div><aside class="drawer" id="drawer" aria-hidden="true"></aside>
+      <div class="scrim" id="mscrim" data-act="close-modal"></div><div class="modal" id="modal" role="dialog"></div>
+      <div class="toast-w" id="toasts" aria-live="polite"></div>`;
+  },
+  navHTML(){
+    return NAV.map(([v, t, i], ix) => (ix === 8 ? '<div class="sep"></div>' : '') + `<a data-nav="${v}" class="${this.v === v ? 'on' : ''}">${ico(i)}<span>${t}</span>${this.navCnt(v)}</a>`).join('');
+  },
+  render(){
+    if (!D.T){ $('#main').innerHTML = `<div class="empty">${ico('cloud')}Hentar varetellinga …</div>`; return; }
+    $('#nav').innerHTML = this.navHTML();
+    const T = D.T, c = CALC.get();
+    $('#sidefoot').innerHTML = `<b>${esc(T.meta.namn || 'Varetelling')}</b><br>Verdsetting per ${esc(fmtD(T.meta.perDato))}${T.avslutta && T.avslutta.status ? '<br><span class="bdg green" style="margin-top:4px">'+ico('lock')+' Godkjend og låst</span>' : ''}<br><span class="tiny">Dashboard ${DASH_VER} · eining ${esc(DEV)}</span>`;
+    const t = NAV.find(n => n[0] === this.v) || NAV[0];
+    $('#title').textContent = t[1];
+    document.title = t[1] + ' – Varetelling ' + TID();
+    const fn = V[this.v] || V.oversikt;
+    const y = window.scrollY;
+    $('#main').innerHTML = (T.avslutta && T.avslutta.status && this.v !== 'ferdig' ? `<div class="banner ok">${ico('lock')}<span>Varetellinga er godkjend og låst ${esc(fmtDT(T.avslutta.tid))} av ${esc(T.avslutta.av)}. Endringar krev at ho blir opna att under Ferdigstilling.</span></div>` : '')
+      + (!navigator.onLine ? `<div class="banner err">${ico('cloud')}<span>Ingen nettverkstilkopling. Endringar du gjer no blir lagra på denne maskina og sende når nettet er tilbake.</span></div>` : '')
+      + fn(c);
+    window.scrollTo(0, y);
+    this.syncPill();
+    if (this.drawer) this.drawerRender();
+    if (this.after){ const a = this.after; this.after = null; a(); }
+  },
+  refresh(){
+    const ae = document.activeElement;
+    if (ae && (ae.matches('input.cell, input.pin, .modal input, .modal select, .modal textarea, .drawer input, .drawer textarea, .drawer select, #main input[type=text], #main input[type=search], #main textarea, #main select') )){ this.pendingRefresh = true; this.syncPill(); return; }
+    this.pendingRefresh = false; this.render();
+  },
+  /* ---- skuff ---- */
+  open(kind, id){ this.drawer = {kind, id}; this.drawerRender(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); },
+  closeDrawer(){ this.drawer = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); },
+  drawerRender(){
+    const d = this.drawer; if (!d) return;
+    const el = $('#drawer'); const sc = el.querySelector('.dr-b'); const y = sc ? sc.scrollTop : 0;
+    el.innerHTML = (DR[d.kind] || (() => ''))(d.id, CALC.get());
+    const b = el.querySelector('.dr-b'); if (b) b.scrollTop = y;
+  },
+  /* ---- modal ---- */
+  modal(html){ $('#modal').innerHTML = html; $('#modal').classList.add('on'); $('#mscrim').classList.add('on'); const f = $('#modal input:not([type=hidden]), #modal select, #modal textarea'); if (f) setTimeout(() => f.focus(), 30); },
+  closeModal(){ $('#modal').classList.remove('on'); $('#mscrim').classList.remove('on'); $('#modal').innerHTML = ''; if (this.pendingRefresh) this.refresh(); },
+  confirm(tittel, tekst, okTxt, cb, opt = {}){
+    this._cb = cb;
+    this.modal(`<div class="mh">${esc(tittel)}</div><div class="mb"><p style="margin:4px 0 12px">${tekst}</p>${opt.grunn ? `<div class="fld"><label>Grunngiving (blir loggført)</label><textarea class="inp" id="m-grunn" rows="3" style="height:auto;padding:8px 11px" placeholder="${esc(opt.grunnPh || 'Kvifor?')}"></textarea></div>` : ''}</div>
+      <div class="mf"><button class="btn" data-act="close-modal">Avbryt</button><button class="btn ${opt.dng ? 'dng' : 'pri'}" data-act="modal-ok">${esc(okTxt)}</button></div>`);
+  }
+};
+
+/* ------------------------------ felles byggjeklossar ------------------------------ */
+function kpi(label, val, sub, act, cls = '', ik = ''){ return `<button class="kpi ${cls}" data-act="${act}">${'<div class="kl">' + (ik ? ico(ik) : '') + esc(label) + '</div>'}<div class="kv">${val}</div>${sub ? `<div class="ks">${sub}</div>` : ''}</button>`; }
+function hbars(rows, max, valFmt = v => kr0(v) + ' kr'){
+  if (!rows.length) return `<div class="empty small">Ingen data enno</div>`;
+  max = max || Math.max(...rows.map(r => r.v), 1);
+  return `<div class="hbars">${rows.map(r => `<div class="hb" ${r.act ? `data-act="${r.act}"` : ''} title="${esc(r.l)}"><span class="hbl">${r.lh || esc(r.l)}</span><span class="hbt"><i style="width:${Math.max(1.5, r.v / max * 100)}%;${r.c ? 'background:' + r.c : ''}"></i></span><span class="hbv">${valFmt(r.v)}</span></div>`).join('')}</div>`;
+}
+function ring(p, col = 'var(--green)'){
+  const r = 48, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 118 118"><circle cx="59" cy="59" r="${r}" fill="none" stroke="var(--grey-bg)" stroke-width="12"/><circle cx="59" cy="59" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 59 59)"/><text x="59" y="56" text-anchor="middle" font-size="24" fill="var(--tx)">${p} %</text><text x="59" y="76" text-anchor="middle" font-size="11" fill="var(--tx2)">ferdig</text></svg>`;
+}
+function avatar(n, akt){ return `<span class="av" style="background:${farge(n)}">${esc(initialar(n))}<i class="on ${akt || ''}"></i></span>`; }
+function sortRows(rows, key, dir, getters){
+  const g = getters[key] || (r => r[key]);
+  const m = dir === 'desc' ? -1 : 1;
+  return rows.slice().sort((a, b) => { const x = g(a), y = g(b); if (typeof x === 'number' && typeof y === 'number') return (x - y) * m; return String(x ?? '').localeCompare(String(y ?? ''), 'nb', {numeric:true}) * m; });
+}
+function th(label, key, st, cls = ''){ if (!key) return `<th class="${cls}">${label}</th>`; const on = st.sort === key; return `<th class="sort ${cls} ${on ? 'on' : ''}" data-act="sort" data-k="${key}">${label}<span class="ar">${on ? (st.dir === 'desc' ? '↓' : '↑') : '↕'}</span></th>`; }
+function pager(v, total, size){
+  const p = UI.page[v] || 0, pages = Math.max(1, Math.ceil(total / size));
+  if (total <= size) return `<div class="pager">${nf0.format(total)} rader</div>`;
+  return `<div class="pager">Viser ${nf0.format(p * size + 1)}–${nf0.format(Math.min(total, (p + 1) * size))} av ${nf0.format(total)}<button class="btn sm" data-act="page" data-v="${v}" data-p="${p - 1}" ${p <= 0 ? 'disabled' : ''}>Førre</button><button class="btn sm" data-act="page" data-v="${v}" data-p="${p + 1}" ${p >= pages - 1 ? 'disabled' : ''}>Neste</button></div>`;
+}
+const locked = () => !!(D.T.avslutta && D.T.avslutta.status);
+function mvaSel(id, val, alle = true){ return `<select class="inp" id="${id}">${alle ? '<option value="">Alle mva</option>' : ''}${MVA_SATSAR.map(m => `<option value="${m}" ${String(val) === String(m) ? 'selected' : ''}>${m} %</option>`).join('')}</select>`; }
+function sekSel(id, val, tom = 'Alle seksjonar'){ return `<select class="inp" id="${id}"><option value="">${esc(tom)}</option>${allSek().map(s => `<option value="${s.id}" ${val === s.id ? 'selected' : ''}>${s.id} – ${esc(s.namn)}</option>`).join('')}</select>`; }
+function tellarSel(id, val){ const c = CALC.get(); return `<select class="inp" id="${id}"><option value="">Alle teljarar</option>${Object.keys(c.tel).sort((a, b) => a.localeCompare(b, 'nb')).map(n => `<option ${val === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`; }
+function grpSel(id, val){ const c = CALC.get(); return `<select class="inp" id="${id}"><option value="">Alle varegrupper</option>${Object.keys(c.grp).sort((a, b) => a.localeCompare(b, 'nb')).map(n => `<option ${val === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`; }
+const prisTxt = l => harPris(l) ? kr(parseNum(l.pris)) : '<span class="bdg orange">Manglar</span>';
+const verdiGrunn = () => { const T = D.T; return `Lagerverdi = kostverdi eks. mva: innkjøpspris × mengd der innkjøpspris finst, elles utsalspris eks. mva − avanse ${nf0.format(parseNum(T.meta.avanse) || 0)} %${Object.keys(T.meta.avanseOmr || {}).length ? ' (eigne satsar for nokre område)' : ''}. Varer utan pris er rekna som 0 kr.`; };
+
+/* ------------------------------ linjetabell (brukt fleire stader) ------------------------------ */
+const LCOLS = [
+  ['sek', 'Seksjon', true], ['namn', 'Vare', true], ['varenr', 'Varenr.', true], ['ean', 'Strekkode', false], ['grp', 'Varegruppe', false],
+  ['antal', 'Mengd', true], ['eining', 'Eining', true], ['pris', 'Pris inkl. mva', true], ['mva', 'Mva', true], ['inkl', 'Utsal inkl. mva', true], ['kost', 'Kostverdi', true],
+  ['tellar', 'Talt av', true], ['tid', 'Tidspunkt', true], ['status', 'Status', true], ['merknad', 'Merknad', false]
+];
+const LGET = {
+  sek:l => l.sek, namn:l => l.namn, varenr:l => l.varenr, ean:l => l.ean, grp:l => grpOf(l), antal:l => parseNum(l.antal) || 0, eining:l => l.eining,
+  pris:l => harPris(l) ? parseNum(l.pris) : -1, mva:l => parseNum(l.mva), inkl:l => (CALC.get().C.get(l.id) || lineCalc(l)).inkl, kost:l => (CALC.get().C.get(l.id) || lineCalc(l)).kost,
+  tellar:l => l.tellar, tid:l => l.tid || '', status:l => l.deleted ? 'sletta' : harPris(l) ? 'ok' : 'utan pris', merknad:l => l.merknad || ''
+};
+function avvikFor(){ const m = new Map(); CALC.get().avvik.forEach(a => { if (a.ok || a.niva === 'i' || a.kat === 'dobbel') return; a.linjer.forEach(l => { (m.get(l.id) || m.set(l.id, []).get(l.id)).push(a); }); }); return m; }
+function linjeRad(l, cols, sel, avm, editable){
+  const c = CALC.get().C.get(l.id) || lineCalc(l); const av = avm.get(l.id) || [];
+  const ed = (f, inner, cls = 'num') => editable && !l.deleted ? `<td class="${cls} ed" data-act="edit" data-lid="${l.id}" data-f="${f}" title="Klikk for å endre">${inner}</td>` : `<td class="${cls}">${inner}</td>`;
+  const cell = {
+    sek:() => `<td><span class="link" data-act="open-sek" data-id="${esc(l.sek)}">${esc(l.sek)}</span></td>`,
+    namn:() => `<td class="nm"><span class="link" data-act="open-vare" data-id="${esc(grpKey(l))}" title="${esc(l.namn)}">${esc(l.namn)}</span>${l.vekt ? ' <span class="bdg grey">vege</span>' : ''}</td>`,
+    varenr:() => `<td class="mono">${esc(l.varenr || '')}</td>`, ean:() => `<td class="mono">${esc(l.ean || '')}</td>`, grp:() => `<td class="small">${esc(grpOf(l))}</td>`,
+    antal:() => ed('antal', qty(c.antal)), eining:() => `<td class="small">${esc(l.eining || 'stk')}</td>`,
+    pris:() => ed('pris', prisTxt(l)), mva:() => ed('mva', esc(l.mva) + ' %'),
+    inkl:() => `<td class="num">${kr(c.inkl)}</td>`, kost:() => `<td class="num">${kr(c.kost)}${c.metode === 'I' ? ' <span class="bdg purple" title="Rekna frå innkjøpspris">I</span>' : ''}</td>`,
+    tellar:() => `<td class="nowrap small"><span class="link" data-act="open-tel" data-id="${esc(l.tellar || '')}">${esc(l.tellar || '')}</span>${l.endraAv && l.endraAv !== l.tellar ? `<div class="tiny muted">endra av ${esc(l.endraAv)}</div>` : ''}</td>`,
+    tid:() => `<td class="nowrap small">${esc(fmtDT(l.tid))}</td>`,
+    status:() => `<td class="nowrap">${l.deleted ? '<span class="bdg red">Sletta</span>' : av.length ? av.map(a => `<span class="bdg ${a.niva === 'r' ? 'red' : 'orange'}" title="${esc(a.detalj)}">${esc(AVVIK.KAT[a.kat].namn)}</span>`).join(' ') : harPris(l) ? '<span class="bdg green">OK</span>' : '<span class="bdg orange">Utan pris</span>'}</td>`,
+    merknad:() => ed('merknad', esc(l.merknad || ''), 'small')
+  };
+  return `<tr class="${sel && sel.has(l.id) ? 'sel' : ''} ${l.deleted ? 'del' : ''}" data-lid="${l.id}">${sel ? `<td class="cb"><input type="checkbox" data-act="sel" data-lid="${l.id}" ${sel.has(l.id) ? 'checked' : ''} aria-label="Vel linje"></td>` : ''}${cols.map(k => cell[k]()).join('')}${editable ? `<td class="nowrap">${l.deleted ? `<button class="btn sm ghost" data-act="undel" data-lid="${l.id}">Gjenopprett</button>` : `<button class="btn sm ghost" data-act="del-line" data-lid="${l.id}" title="Slett linje" aria-label="Slett">${ico('trash')}</button>`}</td>` : ''}</tr>`;
+}
+function sumRad(rows, cols, hasSel, editable){
+  let a = 0, i = 0, k = 0; rows.forEach(l => { if (l.deleted) return; const c = CALC.get().C.get(l.id) || lineCalc(l); a += c.antal; i += c.inkl; k += c.kost; });
+  const m = {antal:qty(a), inkl:kr(i), kost:kr(k)};
+  return `<tfoot><tr>${hasSel ? '<td></td>' : ''}${cols.map((c, ix) => `<td class="${m[c] ? 'num' : ''}">${m[c] || (ix === 0 ? 'Sum (' + nf0.format(rows.filter(l => !l.deleted).length) + ' linjer)' : '')}</td>`).join('')}${editable ? '<td></td>' : ''}</tr></tfoot>`;
+}
+function linjeTabell(ls, opt = {}){
+  const st = opt.st || {sort:'tid', dir:'desc'}; const cols = opt.cols || ['sek','namn','antal','pris','mva','kost','tellar','tid','status'];
+  const editable = opt.editable !== false && !locked();
+  const rows = sortRows(ls, st.sort || 'tid', st.dir || 'desc', LGET);
+  const size = opt.size || 200, p = opt.pv ? (UI.page[opt.pv] || 0) : 0;
+  const vis = rows.slice(p * size, (p + 1) * size);
+  const avm = avvikFor();
+  if (!rows.length) return `<div class="card"><div class="empty">${ico('box')}${esc(opt.tom || 'Ingen linjer')}</div></div>`;
+  return `<div class="tw"><table class="t" data-tab="${opt.tab || ''}"><thead><tr>${opt.sel ? `<th class="cb"><input type="checkbox" data-act="sel-all" aria-label="Vel alle" ${rows.length && rows.every(l => opt.sel.has(l.id)) ? 'checked' : ''}></th>` : ''}${cols.map(k => { const c = LCOLS.find(x => x[0] === k); return th(c[1], k, st, ['antal','pris','mva','inkl','kost'].includes(k) ? 'num' : ''); }).join('')}${editable ? '<th></th>' : ''}</tr></thead>
+    <tbody>${vis.map(l => linjeRad(l, cols, opt.sel, avm, editable)).join('')}</tbody>${sumRad(rows, cols, !!opt.sel, editable)}</table></div>${opt.pv ? pager(opt.pv, rows.length, size) : ''}`;
+}
+
+/* ------------------------------ visningar ------------------------------ */
+const V = {
+  oversikt(c){
+    const T = D.T, t = c.tot;
+    const ro = c.avvikOpne.filter(a => a.niva === 'r').length;
+    const units = c.varer.size;
+    const top = [...c.varer.values()].sort((a, b) => b.kost - a.kost).slice(0, 6);
+    const omr = Object.values(c.omr).sort((a, b) => b.kost - a.kost);
+    const nyleg = feedEvents(c).slice(0, 7);
+    const sekSt = c.sekList.filter(S => !S.s.ukjend);
+    return `<div class="kpis">
+      <button class="kpi hero" data-act="go" data-v="okonomi"><div class="kl">${ico('coins')}Lagerverdi (kostverdi eks. mva)</div><div class="kv">${kr(t.kost)}<small>kr</small></div><div class="ks">Utsalsverdi ${kr0(t.inkl)} kr inkl. mva · ${kr0(t.eks)} kr eks. mva</div></button>
+      ${kpi('Varelinjer', nf0.format(t.n), `${nf0.format(units)} unike varer`, 'go" data-v="varer', '', 'list')}
+      ${kpi('Talde einingar', qty(t.units), 'sum av alle mengder', 'go" data-v="varer', '', 'box')}
+      ${kpi('Aktive teljarar', c.aktiveTellarar.length, `${Object.values(c.tel).filter(x => x.n).length} har talt i alt`, 'go" data-v="teljarar', c.aktiveTellarar.length ? 'good' : '', 'users')}
+      ${kpi('Varer utan pris', c.utanVarer.length, `${nf0.format(t.utanLinjer)} linjer · ${qty(t.utanUnits)} einingar`, 'go" data-v="utanpris', c.utanVarer.length ? 'warn' : 'good', 'tag')}
+      ${kpi('Ferdige seksjonar', `${c.ferdig}<small>/ ${c.totalSek}</small>`, `${c.pagaar} pågår · ${c.ikkje} ikkje starta`, 'go" data-v="seksjonar', '', 'grid')}
+      ${kpi('Avvik til oppfølging', c.avvikOpne.length, ro ? `${ro} feil · ${c.avvikOpne.length - ro} til kontroll` : 'ingen feil', 'go" data-v="avvik', ro ? 'err' : c.avvikOpne.length ? 'warn' : 'good', 'shield')}
+      ${kpi('Sist oppdatert', c.sist ? fmtKl(c.sist) : '–', c.sist ? siden(c.sist) + ' · ' + fmtD(c.sist) : 'ingen registreringar enno', 'go" data-v="live', '', 'clock')}
+    </div>
+    <div class="grid g-main">
+      <div class="grid">
+        <div class="card"><div class="card-h"><h2>Framdrift</h2><div class="sp"></div><button class="btn sm ghost" data-act="go" data-v="seksjonar">Alle seksjonar ${ico('chev')}</button></div>
+          <div class="card-b" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${ring(c.framdrift)}
+            <div style="flex:1;min-width:240px"><div class="bar" style="height:12px"><i class="g" style="width:${c.ferdig / Math.max(1, c.totalSek) * 100}%"></i><i class="b" style="width:${c.pagaar / Math.max(1, c.totalSek) * 100}%"></i></div>
+            <div class="legend"><span><i style="background:var(--green)"></i>Ferdig ${c.ferdig}</span><span><i style="background:var(--blue)"></i>Pågår ${c.pagaar}</span><span><i style="background:var(--grey)"></i>Ikkje starta ${c.ikkje}</span></div>
+            <p class="small muted" style="margin:10px 0 0">Framdrift = seksjonar merka ferdige av ${c.totalSek} seksjonar i alt.</p>
+            <div class="sec-strip" style="margin-top:12px">${sekSt.map(S => `<button class="st${S.state}" data-act="open-sek" data-id="${S.s.id}" title="${esc(S.s.id + ' ' + S.s.namn + ' – ' + STF[S.state])}">${S.s.id}</button>`).join('')}</div></div></div></div>
+        <div class="card"><div class="card-h"><h2>Lagerverdi per område</h2><div class="sp"></div><button class="btn sm ghost" data-act="go" data-v="okonomi">Økonomi ${ico('chev')}</button></div><div class="card-b">${hbars(omr.map(o => ({l:o.namn, v:o.kost, act:`go" data-v="seksjonar`})))}</div></div>
+        <div class="card"><div class="card-h"><h2>Varer med høgast lagerverdi</h2></div><div class="card-b">${hbars(top.map(v => ({l:v.namn, v:v.kost, act:`open-vare" data-id="${esc(v.k)}`})))}</div></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        ${c.avvikOpne.length || D.badFiles.length ? `<div class="card"><div class="card-h"><h2>Krev oppfølging</h2><div class="sp"></div><button class="btn sm ghost" data-act="go" data-v="avvik">Opne ${ico('chev')}</button></div><div class="card-b">${avvikSamandrag(c)}</div></div>` : ''}
+        <div class="card"><div class="card-h"><h2>Teljarar no</h2><div class="sp"></div><button class="btn sm ghost" data-act="go" data-v="teljarar">Alle ${ico('chev')}</button></div><div class="card-b"><div class="ppl">${telListe(c, 6)}</div></div></div>
+        <div class="card"><div class="card-h"><h2>Siste aktivitet</h2><div class="sp"></div><button class="btn sm ghost" data-act="go" data-v="logg">Logg ${ico('chev')}</button></div><div class="card-b"><div class="feed">${nyleg.map(feedRad).join('') || '<div class="empty small">Ingen aktivitet enno</div>'}</div></div></div>
+      </div>
+    </div>`;
+  },
+
+  live(c){
+    const ev = feedEvents(c).filter(e => e.kind !== 'admin').slice(0, 60);
+    const pagaar = c.sekList.filter(S => S.fase === 1).sort((a, b) => b.sist.localeCompare(a.sist));
+    const now = Date.now(), slot = 10 * 60000, nS = 18, buck = new Array(nS).fill(0);
+    c.aktive.forEach(l => { const t = new Date(l.tid).getTime(); const i = Math.floor((now - t) / slot); if (i >= 0 && i < nS) buck[nS - 1 - i]++; });
+    const sisteTime = buck.slice(-6).reduce((a, b) => a + b, 0);
+    return `<div class="kpis">
+      ${kpi('Aktive no', c.aktiveTellarar.length, 'aktivitet siste 15 min', 'go" data-v="teljarar', c.aktiveTellarar.length ? 'good' : '', 'users')}
+      ${kpi('Registreringar siste time', sisteTime, `${buck.reduce((a, b) => a + b, 0)} siste 3 timar`, 'go" data-v="varer', '', 'trend')}
+      ${kpi('Seksjonar i arbeid', pagaar.length, `${c.ferdig} ferdige`, 'go" data-v="seksjonar', '', 'grid')}
+      ${kpi('Sist registrert', c.sist ? fmtKl(c.sist) : '–', siden(c.sist), 'go" data-v="logg', '', 'clock')}
+    </div>
+    <div class="grid g-main">
+      <div class="card"><div class="card-h"><h2>Registreringar fortløpande</h2><span class="bdg green">${ico('live')} Live</span><div class="sp"></div><span class="small muted">oppdaterer kvart ${POLL.ms / 1000}. sekund</span></div><div class="card-b"><div class="feed">${ev.map(feedRad).join('') || '<div class="empty">Ingen registreringar enno</div>'}</div></div></div>
+      <div class="grid" style="align-content:start">
+        <div class="card"><div class="card-h"><h2>Tempo siste 3 timar</h2></div><div class="card-b">${spark(buck)}<div class="small muted">Registreringar per 10. minutt</div></div></div>
+        <div class="card"><div class="card-h"><h2>Teljarar</h2></div><div class="card-b"><div class="ppl">${telListe(c, 12)}</div></div></div>
+        <div class="card"><div class="card-h"><h2>Seksjonar som pågår</h2></div><div class="card-b">${pagaar.length ? pagaar.map(S => `<div class="ai" data-act="open-sek" data-id="${S.s.id}" style="cursor:pointer;padding:9px 0"><div><div class="at">${codeChip(S.s.id, S.state)} ${esc(S.s.namn)}</div><div class="as">${S.n} linjer · ${Object.keys(S.tellarar).map(esc).join(', ')} · ${siden(S.sist)}</div></div><div class="num"><b>${kr0(S.kost)}</b> kr</div></div>`).join('') : '<div class="empty small">Ingen seksjonar i arbeid</div>'}</div></div>
+      </div></div>`;
+  },
+
+  seksjonar(c){
+    const st = UI.st('seksjonar');
+    let L = c.sekList.slice();
+    if (st.fase != null && st.fase !== '') L = L.filter(S => String(st.fase) === 'oppf' ? S.state >= 3 : S.fase === +st.fase);
+    if (st.omr) L = L.filter(S => S.s.omr === st.omr);
+    if (st.q){ const q = st.q.toLowerCase(); L = L.filter(S => (S.s.id + ' ' + S.s.namn + ' ' + (S.s.stad || '') + ' ' + Object.keys(S.tellarar).join(' ')).toLowerCase().includes(q)); }
+    const omrar = [...new Set(c.sekList.map(S => S.s.omr))];
+    const cnt = f => c.sekList.filter(S => f === 'oppf' ? S.state >= 3 : S.fase === f).length;
+    return `<div class="toolbar"><div class="search">${ico('search')}<input class="inp" type="search" data-f="seksjonar.q" value="${esc(st.q || '')}" placeholder="Søk seksjon, stad eller teljar"></div>
+      <div class="chipset">${[['', 'Alle', c.sekList.length], [0, 'Ikkje starta', cnt(0)], [1, 'Pågår', cnt(1)], [2, 'Ferdig', cnt(2)], ['oppf', 'Krev oppfølging', cnt('oppf')]].map(([v, l, n]) => `<button class="chip ${String(st.fase ?? '') === String(v) ? 'on' : ''}" data-act="setf" data-k="seksjonar.fase" data-v="${v}">${l} · ${n}</button>`).join('')}</div>
+      <select class="inp" data-f="seksjonar.omr"><option value="">Alle område</option>${omrar.map(o => `<option value="${o}" ${st.omr === o ? 'selected' : ''}>${esc(omrNamn(o))}</option>`).join('')}</select></div>
+      <div class="legend" style="margin:-2px 0 12px">${STF.map((s, i) => `<span><i style="background:var(--${['grey','blue','green','orange','red'][i]})"></i>${s}</span>`).join('')}</div>
+      <div class="tiles">${L.map(S => tile(S)).join('') || '<div class="empty">Ingen seksjonar passar filteret</div>'}</div>`;
+  },
+
+  teljarar(c){
+    const st = UI.st('teljarar'); st.sort = st.sort || 'akt'; st.dir = st.dir || 'desc';
+    const rows = sortRows(Object.values(c.tel), st.sort, st.dir, {akt:t => t.akt || '', namn:t => t.namn, n:t => t.n, units:t => t.units, kost:t => t.kost, forst:t => t.forst || '', sist:t => t.sist || ''});
+    return `<div class="tw"><table class="t"><thead><tr>${th('Teljar', 'namn', st)}${th('Status', 'akt', st)}<th>Tel no i</th>${th('Linjer', 'n', st, 'num')}${th('Einingar', 'units', st, 'num')}${th('Kostverdi', 'kost', st, 'num')}${th('Starta', 'forst', st)}${th('Siste registrering', 'sist', st)}<th>Seksjonar</th></tr></thead><tbody>
+      ${rows.map(t => `<tr data-act="open-tel" data-id="${esc(t.namn)}" style="cursor:pointer"><td class="nowrap" style="display:flex;align-items:center;gap:9px">${avatar(t.namn, t.aktiv)}<b>${esc(t.namn)}</b></td>
+        <td>${t.aktiv === 'a' ? '<span class="bdg green">Aktiv</span>' : t.aktiv === 'n' ? '<span class="bdg orange">Nyleg aktiv</span>' : t.n ? '<span class="bdg grey">Ikkje aktiv</span>' : '<span class="bdg grey">Ikkje starta</span>'}<div class="tiny muted">${t.akt ? siden(t.akt) : ''}</div></td>
+        <td class="small">${t.sistSek ? codeChip(t.sistSek, (c.sek[t.sistSek] || {}).state) + ' ' + esc(sekNamn(t.sistSek)) + `<div class="tiny muted">${esc((sekById(t.sistSek) || {}).stad || '')}</div>` : '–'}</td>
+        <td class="num">${nf0.format(t.n)}</td><td class="num">${qty(t.units)}</td><td class="num">${kr(t.kost)}</td>
+        <td class="small nowrap">${esc(fmtDT(t.forst))}</td><td class="small nowrap">${esc(fmtDT(t.sist))}${t.sistVare ? `<div class="tiny muted nm" style="max-width:220px">${esc(t.sistVare)}</div>` : ''}</td>
+        <td class="small">${t.ferdigSek.length ? `<span class="bdg green">${t.ferdigSek.length} ferdige</span> ` : ''}${t.pagaarSek.length ? `<span class="bdg blue">${t.pagaarSek.length} pågår</span>` : ''}</td></tr>`).join('')}
+      </tbody></table></div><p class="small muted">Aktiv = registrering, endring eller ferdigmelding siste 15 minutt. Nyleg aktiv = siste time.</p>`;
+  },
+
+  varer(c){
+    const st = UI.st('varer'); st.modus = st.modus || 'linjer';
+    const T = D.T;
+    let ls = Object.values(T.linjer);
+    if (st.status !== 'sletta') ls = ls.filter(l => !l.deleted); else ls = ls.filter(l => l.deleted);
+    if (st.sek) ls = ls.filter(l => l.sek === st.sek);
+    if (st.tellar) ls = ls.filter(l => l.tellar === st.tellar);
+    if (st.grp) ls = ls.filter(l => (grpOf(l) || 'Utan varegruppe') === st.grp);
+    if (st.mva !== undefined && st.mva !== '') ls = ls.filter(l => String(l.mva) === String(st.mva));
+    if (st.status === 'utan') ls = ls.filter(l => !harPris(l));
+    if (st.status === 'avvik'){ const m = avvikFor(); ls = ls.filter(l => m.has(l.id)); }
+    if (st.status === 'endra') ls = ls.filter(l => l.endraAv);
+    if (st.q){ const toks = st.q.toLowerCase().split(/\s+/).filter(Boolean); ls = ls.filter(l => { const s = (l.namn + ' ' + (l.varenr || '') + ' ' + (l.ean || '') + ' ' + l.sek + ' ' + (l.tellar || '') + ' ' + (l.merknad || '')).toLowerCase(); return toks.every(t => s.includes(t)); }); }
+    const colsAll = LCOLS.map(x => x[0]);
+    const cols = (lsGet(LSK.cols, null) || LCOLS.filter(x => x[2]).map(x => x[0])).filter(k => colsAll.includes(k));
+    const filtrert = ['sek','tellar','grp','mva','status','q'].some(k => st[k] !== undefined && st[k] !== '');
+    const tb = `<div class="toolbar"><div class="search">${ico('search')}<input class="inp" type="search" data-f="varer.q" value="${esc(st.q || '')}" placeholder="Søk namn, varenr., strekkode, teljar …"></div>
+      <div class="seg"><button class="${st.modus === 'linjer' ? 'on' : ''}" data-act="setf" data-k="varer.modus" data-v="linjer">Teljelinjer</button><button class="${st.modus === 'varer' ? 'on' : ''}" data-act="setf" data-k="varer.modus" data-v="varer">Per vare</button></div>
+      ${sekSel('', st.sek).replace('id=""', 'data-f="varer.sek"')}${tellarSel('', st.tellar).replace('id=""', 'data-f="varer.tellar"')}${grpSel('', st.grp).replace('id=""', 'data-f="varer.grp"')}${mvaSel('', st.mva).replace('id=""', 'data-f="varer.mva"')}
+      <select class="inp" data-f="varer.status"><option value="">Alle aktive</option><option value="utan" ${st.status === 'utan' ? 'selected' : ''}>Utan pris</option><option value="avvik" ${st.status === 'avvik' ? 'selected' : ''}>Med avvik</option><option value="endra" ${st.status === 'endra' ? 'selected' : ''}>Endra i ettertid</option><option value="sletta" ${st.status === 'sletta' ? 'selected' : ''}>Sletta</option></select>
+      ${filtrert ? `<button class="btn sm ghost" data-act="clear-f" data-v="varer">${ico('x')}Nullstill</button>` : ''}<div class="sp"></div>
+      <span style="position:relative"><button class="btn" data-act="cols">${ico('cols')}Kolonnar</button>${st.colmenu ? `<div class="colmenu">${LCOLS.map(([k, l]) => `<label><input type="checkbox" data-act="col" data-k="${k}" ${cols.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>` : ''}</span>
+      <button class="btn" data-act="exp-varer" data-fmt="xlsx">${ico('download')}Excel</button><button class="btn" data-act="exp-varer" data-fmt="csv">CSV</button></div>`;
+    UI._varerFilter = ls;
+    if (st.modus === 'varer'){
+      const g = new Map(); ls.forEach(l => { const k = grpKey(l); g.has(k) ? g.get(k).push(l) : g.set(k, [l]); });
+      let rows = [...g.entries()].map(([k, L]) => { const v = c.varer.get(k); let u = 0, ko = 0, i = 0; L.forEach(l => { const x = c.C.get(l.id) || lineCalc(l); u += x.antal; ko += x.kost; i += x.inkl; }); return {k, namn:L[0].namn, varenr:L[0].varenr || '', ean:L[0].ean || '', grp:grpOf(L[0]), n:L.length, u, ko, i, sek:[...new Set(L.map(l => l.sek))], tel:[...new Set(L.map(l => l.tellar))], utan:L.some(l => !harPris(l)), pris:harPris(L[0]) ? parseNum(L[0].pris) : null, eining:L[0].eining || 'stk', v}; });
+      const vs = UI.st('varer'); vs.vsort = vs.vsort || 'ko'; vs.vdir = vs.vdir || 'desc';
+      rows = sortRows(rows, vs.vsort, vs.vdir, {});
+      const size = 200, p = UI.page.varerv || 0;
+      let su = 0, sk = 0, si = 0; rows.forEach(r => { su += r.u; sk += r.ko; si += r.i; });
+      const thv = (l, k, cls = '') => { const on = vs.vsort === k; return `<th class="sort ${cls} ${on ? 'on' : ''}" data-act="vsort" data-k="${k}">${l}<span class="ar">${on ? (vs.vdir === 'desc' ? '↓' : '↑') : '↕'}</span></th>`; };
+      return tb + `<div class="tw"><table class="t"><thead><tr>${thv('Vare', 'namn')}${thv('Varenr.', 'varenr')}${thv('Varegruppe', 'grp')}${thv('Linjer', 'n', 'num')}${thv('Mengd', 'u', 'num')}${thv('Pris', 'pris', 'num')}${thv('Utsal inkl.', 'i', 'num')}${thv('Kostverdi', 'ko', 'num')}<th>Seksjonar</th><th>Talt av</th></tr></thead><tbody>
+        ${rows.slice(p * size, (p + 1) * size).map(r => `<tr data-act="open-vare" data-id="${esc(r.k)}" style="cursor:pointer"><td class="nm"><b>${esc(r.namn)}</b>${r.n > 1 ? ` <span class="bdg grey">${r.n}×</span>` : ''}</td><td class="mono">${esc(r.varenr)}</td><td class="small">${esc(r.grp)}</td><td class="num">${r.n}</td><td class="num">${qty(r.u)} <span class="tiny muted">${esc(r.eining)}</span></td><td class="num">${r.utan ? '<span class="bdg orange">Manglar</span>' : kr(r.pris)}</td><td class="num">${kr(r.i)}</td><td class="num"><b>${kr(r.ko)}</b></td><td class="small">${r.sek.map(s => codeChip(s, (c.sek[s] || {}).state)).join(' ')}</td><td class="small">${r.tel.map(esc).join(', ')}</td></tr>`).join('')}
+        </tbody><tfoot><tr><td>Sum (${nf0.format(rows.length)} varer)</td><td></td><td></td><td class="num">${nf0.format(ls.length)}</td><td class="num">${qty(su)}</td><td></td><td class="num">${kr(si)}</td><td class="num">${kr(sk)}</td><td></td><td></td></tr></tfoot></table></div>${pager('varerv', rows.length, size)}
+        <p class="small muted">«Per vare» slår saman alle teljelinjer for same vare på tvers av seksjonar og teljarar. Summen er den same som for teljelinjene – ingenting blir telt dobbelt.</p>`;
+    }
+    const sel = UI.sel;
+    const mass = sel.size && !locked() ? `<div class="massbar"><b>${sel.size} valde</b><div class="sp" style="flex:1"></div>
+      <button class="btn sm" data-act="mass" data-op="mva">Sett mva</button><button class="btn sm" data-act="mass" data-op="grp">Sett varegruppe</button><button class="btn sm" data-act="mass" data-op="sek">Flytt til seksjon</button><button class="btn sm" data-act="mass" data-op="exp">Eksporter</button><button class="btn sm" data-act="mass" data-op="del">Slett</button><button class="btn sm" data-act="sel-none">Fjern val</button></div>` : '';
+    return tb + mass + linjeTabell(ls, {st, cols, sel, pv:'varer', size:150, tab:'varer'}) + `<p class="small muted">Klikk på mengd, pris, mva eller merknad for å endre direkte. <kbd>Enter</kbd> lagrar, <kbd>Esc</kbd> avbryt, <kbd>Tab</kbd> går til neste. Alle endringar blir loggførte og synlege i teljeappen.</p>`;
+  },
+
+  utanpris(c){
+    const st = UI.st('utanpris'); st.modus = st.modus || 'utan';
+    let rows = st.modus === 'utan' ? c.utanVarer.slice() : [...c.varer.values()];
+    if (st.q){ const toks = st.q.toLowerCase().split(/\s+/).filter(Boolean); rows = rows.filter(v => { const s = (v.namn + ' ' + v.varenr + ' ' + v.ean).toLowerCase(); return toks.every(t => s.includes(t)); }); }
+    rows.sort((a, b) => b.units - a.units || a.namn.localeCompare(b.namn, 'nb'));
+    if (st.modus !== 'utan') rows = rows.slice(0, 300);
+    const tot = c.tot;
+    const ingen = !rows.length;
+    return `<div class="kpis">${kpi('Varer utan pris', c.utanVarer.length, `${nf0.format(tot.utanLinjer)} linjer`, 'setf" data-k="utanpris.modus" data-v="utan', c.utanVarer.length ? 'warn' : 'good', 'tag')}${kpi('Einingar utan pris', qty(tot.utanUnits), 'tel 0 kr i lagerverdien', 'setf" data-k="utanpris.modus" data-v="utan', '', 'box')}${kpi('Lagerverdi no', kr0(tot.kost) + '<small>kr</small>', 'blir rekna om straks du set pris', 'go" data-v="okonomi', '', 'coins')}</div>
+      <div class="toolbar"><div class="search">${ico('search')}<input class="inp" type="search" data-f="utanpris.q" value="${esc(st.q || '')}" placeholder="Søk varenamn, varenr. eller strekkode"></div>
+      <div class="seg"><button class="${st.modus === 'utan' ? 'on' : ''}" data-act="setf" data-k="utanpris.modus" data-v="utan">Utan pris</button><button class="${st.modus === 'alle' ? 'on' : ''}" data-act="setf" data-k="utanpris.modus" data-v="alle">Endre pris på talde varer</button></div>
+      <div class="sp"></div><button class="btn" data-act="exp-rapport" data-r="utanpris" data-fmt="xlsx">${ico('download')}Eksporter</button></div>
+      ${locked() ? '<div class="banner warn">' + ico('lock') + '<span>Teljinga er låst – prisar kan ikkje endrast.</span></div>' : ''}
+      ${ingen ? `<div class="card"><div class="empty">${ico('check')}${st.modus === 'utan' ? 'Alle talde varer har pris.' : 'Ingen varer passar søket.'}</div></div>` : `
+      <div class="tw"><table class="t" id="pristab"><thead><tr><th>Vare</th><th>Varenr. / strekkode</th><th class="num">Talt</th><th>Seksjonar</th><th>Talt av</th><th class="num">${st.modus === 'utan' ? 'Varelista' : 'Pris no'}</th><th class="num">Ny pris inkl. mva</th><th class="num">Verknad på lagerverdi</th></tr></thead><tbody>
+      ${rows.map((v, i) => { const it = v.key && D.catAll[v.key]; const pNo = v.prisar.size === 1 ? [...v.prisar][0] : null; return `<tr class="prisrow" data-k="${esc(v.k)}"><td class="nm"><span class="link" data-act="open-vare" data-id="${esc(v.k)}"><b>${esc(v.namn)}</b></span>${v.utan && v.utan < v.linjer.length ? `<div class="tiny muted">${v.utan} av ${v.linjer.length} linjer manglar pris</div>` : ''}</td>
+        <td class="mono">${esc(v.varenr || '')}<div class="tiny muted">${esc(v.ean || '')}</div></td><td class="num">${qty(v.units)} <span class="tiny muted">${esc(v.eining)}</span></td>
+        <td class="small">${[...v.sek].map(s => codeChip(s, (c.sek[s] || {}).state)).join(' ')}</td><td class="small">${[...v.tellarar].map(esc).join(', ')}</td>
+        <td class="num small">${st.modus === 'utan' ? (it && harPris(it) ? kr(parseNum(it.pris)) : '<span class="muted">–</span>') : (pNo != null ? kr(pNo) : v.prisar.size > 1 ? '<span class="bdg orange">Ulike</span>' : '<span class="bdg orange">Manglar</span>')}</td>
+        <td class="num"><input class="inp pin" inputmode="decimal" data-k="${esc(v.k)}" data-i="${i}" ${locked() ? 'disabled' : ''} placeholder="${st.modus === 'utan' && it && harPris(it) ? esc(String(it.pris).replace('.', ',')) : '0,00'}" style="width:118px;text-align:right" aria-label="Ny pris for ${esc(v.namn)}"></td>
+        <td class="num impact" data-imp="${esc(v.k)}"></td></tr>`; }).join('')}</tbody></table></div>
+      <p class="small muted">Skriv pris inkl. mva og trykk <kbd>Enter</kbd> – prisen blir lagra og du går rett til neste vare. <kbd>↑</kbd>/<kbd>↓</kbd> flyttar mellom radene. Pris 0 er ein gyldig pris (t.d. gratisvarer); tomt felt betyr at prisen framleis manglar. Prisen blir sett på dei talde linjene ${st.modus === 'utan' ? 'som manglar pris' : 'for vara'} og i varelista, slik at nye skanningar òg får han.</p>`}`;
+  },
+
+  avvik(c){
+    const st = UI.st('avvik');
+    const g = {}; c.avvik.forEach(a => (g[a.kat] = g[a.kat] || []).push(a));
+    const order = ['synk','ugyldig','pris','mengd','prisavvik','mva','motstrid','dobbel','tomferdig','uferdig'];
+    const visOk = !!st.visOk;
+    const tot = c.avvikOpne.length;
+    return `<div class="toolbar"><div class="chipset"><button class="chip ${visOk ? '' : 'on'}" data-act="setf" data-k="avvik.visOk" data-v="">Opne</button><button class="chip ${visOk ? 'on' : ''}" data-act="setf" data-k="avvik.visOk" data-v="1">Vis òg kontrollerte</button></div><div class="sp"></div><button class="btn" data-act="exp-rapport" data-r="avvik" data-fmt="xlsx">${ico('download')}Avviksrapport</button></div>
+      ${tot ? '' : `<div class="banner ok">${ico('check')}<span>Ingen opne avvik. Alt som er kontrollert, er merka.</span></div>`}
+      <div class="avvik-g">${order.filter(k => g[k]).map(k => {
+        const K = AVVIK.KAT[k]; const all = g[k]; const open = all.filter(a => !a.ok); const vis = visOk ? all : open;
+        if (!vis.length && !visOk) return '';
+        const coll = st['c_' + k] ?? (open.length > 8);
+        return `<div class="card"><div class="ag-h" data-act="tog" data-k="avvik.c_${k}" data-cur="${coll ? 1 : 0}">${ico(K.ikon)}<h3>${esc(K.namn)}</h3><span class="bdg ${open.length ? (K.niva === 'r' ? 'red' : K.niva === 'i' ? 'blue' : 'orange') : 'green'}">${open.length} ${K.niva === 'i' ? '' : 'opne'}</span>${all.length - open.length ? `<span class="bdg green">${all.length - open.length} kontrollert</span>` : ''}<span class="muted" style="display:inline-flex;transform:rotate(${coll ? 0 : 90}deg);transition:transform .15s">${ico('chev')}</span></div>
+          ${coll ? '' : `<div class="ag-b"><div class="ai" style="background:var(--panel2)"><div class="as">${esc(K.tekst)}</div><div></div></div>${vis.slice(0, 150).map(a => avvikRad(a)).join('')}${vis.length > 150 ? `<div class="ai"><div class="as">… og ${vis.length - 150} til</div></div>` : ''}</div>`}</div>`;
+      }).join('')}</div>`;
+  },
+
+  okonomi(c){
+    const T = D.T, t = c.tot;
+    const sek = c.sekList.filter(S => S.n).sort((a, b) => b.kost - a.kost);
+    const grp = Object.values(c.grp).sort((a, b) => b.kost - a.kost);
+    const tel = Object.values(c.tel).filter(x => x.n).sort((a, b) => b.kost - a.kost);
+    const omr = Object.values(c.omr).sort((a, b) => b.kost - a.kost);
+    const top = [...c.varer.values()].sort((a, b) => b.kost - a.kost).slice(0, 15);
+    const mva = Object.values(c.mvaS).sort((a, b) => b.sats - a.sats);
+    const ark = D.arkiv2025;
+    return `<div class="banner info">${ico('coins')}<span>${esc(verdiGrunn())} ${t.metodeI ? `${nf0.format(t.metodeI)} linjer er rekna frå innkjøpspris.` : 'Ingen linjer har innkjøpspris, så alt er rekna med avanse.'}</span></div>
+      <div class="kpis">
+        <button class="kpi hero" data-act="go" data-v="rapportar"><div class="kl">${ico('coins')}Varebeholdning til balansen</div><div class="kv">${kr(t.kost)}<small>kr</small></div><div class="ks">kostverdi eks. mva per ${esc(fmtD(T.meta.perDato))}</div></button>
+        ${kpi('Utsalsverdi inkl. mva', kr0(t.inkl) + '<small>kr</small>', `herav mva ${kr0(t.mva)} kr`, 'go" data-v="varer', '', 'tag')}
+        ${kpi('Utsalsverdi eks. mva', kr0(t.eks) + '<small>kr</small>', `avanse ${nf0.format(parseNum(T.meta.avanse) || 0)} % → kost`, 'go" data-v="innstillingar', '', 'percent')}
+        ${kpi('Snittverdi per linje', kr0(t.n ? t.kost / t.n : 0) + '<small>kr</small>', `${kr0(c.varer.size ? t.kost / c.varer.size : 0)} kr per unik vare`, 'go" data-v="varer', '', 'trend')}
+        ${kpi('Utan pris', c.utanVarer.length + '<small>varer</small>', `${qty(t.utanUnits)} einingar tel 0 kr`, 'go" data-v="utanpris', c.utanVarer.length ? 'warn' : 'good', 'alert')}
+        ${ark ? kpi('Varetelling 2025', kr0(ark.kost) + '<small>kr</small>', locked() ? `${t.kost >= ark.kost ? '+' : '−'}${kr0(Math.abs(t.kost - ark.kost))} kr mot i fjor (kostverdi)` : `kostverdi i fjor – i år er ${c.framdrift} % av seksjonane ferdige`, 'go" data-v="ferdig', '', 'clock') : ''}
+      </div>
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><h2>Per seksjon</h2></div><div class="card-b">${hbars(sek.map(S => ({l:S.s.id + ' ' + S.s.namn, lh:codeChip(S.s.id, S.state) + ' ' + esc(S.s.namn), v:S.kost, act:`open-sek" data-id="${S.s.id}`})))}</div></div>
+        <div class="card"><div class="card-h"><h2>Per varegruppe</h2></div><div class="card-b">${hbars(grp.map(g => ({l:g.namn, v:g.kost, act:`go-varer-grp" data-id="${esc(g.namn)}`})))}${grp.length === 1 && grp[0].namn === 'Utan varegruppe' ? '<p class="small muted">Varelista har ikkje varegrupper enno. Sett dei under Alle varer (vel linjer → «Sett varegruppe») eller importer varelista frå PCK med varegruppe-kolonne.</p>' : ''}</div></div>
+        <div class="card"><div class="card-h"><h2>Per område / lokasjon</h2></div><div class="card-b">${hbars(omr.map(o => ({l:o.namn, v:o.kost})))}</div></div>
+        <div class="card"><div class="card-h"><h2>Per teljar</h2></div><div class="card-b">${hbars(tel.map(x => ({l:x.namn, v:x.kost, c:farge(x.namn), act:`open-tel" data-id="${esc(x.namn)}`})))}</div></div>
+        <div class="card"><div class="card-h"><h2>Per mva-sats</h2></div><div class="card-b"><table class="t"><thead><tr><th>Mva</th><th class="num">Linjer</th><th class="num">Inkl. mva</th><th class="num">Mva</th><th class="num">Eks. mva</th><th class="num">Kostverdi</th></tr></thead><tbody>${mva.map(m => `<tr><td>${m.sats} %</td><td class="num">${m.n}</td><td class="num">${kr(m.inkl)}</td><td class="num">${kr(m.mva)}</td><td class="num">${kr(m.eks)}</td><td class="num"><b>${kr(m.kost)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Sum</td><td class="num">${t.n}</td><td class="num">${kr(t.inkl)}</td><td class="num">${kr(t.mva)}</td><td class="num">${kr(t.eks)}</td><td class="num">${kr(t.kost)}</td></tr></tfoot></table></div></div>
+        <div class="card"><div class="card-h"><h2>Høgast lagerverdi</h2></div><div class="card-b">${hbars(top.map(v => ({l:v.namn, v:v.kost, act:`open-vare" data-id="${esc(v.k)}`})))}</div></div>
+      </div>`;
+  },
+
+  rapportar(c){
+    const st = UI.st('rapportar');
+    const R = [
+      ['full', 'Fullstendig varetellingsrapport', 'Alle teljelinjer per seksjon med summar, mva og kostverdi.', 'file'],
+      ['okonomi', 'Økonomisk samandrag', 'Lagerverdi per seksjon, område, varegruppe, mva og teljar.', 'coins'],
+      ['seksjon', 'Rapport per seksjon', 'Éin seksjon eller alle, med teljarar og status.', 'grid'],
+      ['tellar', 'Rapport per teljar', 'Kva kvar teljar har registrert.', 'users'],
+      ['grp', 'Rapport per varegruppe', 'Lagerverdi og varer per varegruppe.', 'tag'],
+      ['utanpris', 'Varer utan pris', 'Alle varer som manglar pris, med mengd og stad.', 'alert'],
+      ['avvik', 'Avviksrapport', 'Alle kontrollpunkt, opne og kontrollerte.', 'shield'],
+      ['logg', 'Endringshistorikk', 'Alle registreringar og endringar med gammal og ny verdi.', 'clock']
+    ];
+    return `<div class="card" style="margin-bottom:16px"><div class="card-b"><div class="toolbar" style="margin:0"><b>Filter for rapportane:</b>${sekSel('', st.sek).replace('id=""', 'data-f="rapportar.sek"')}${tellarSel('', st.tellar).replace('id=""', 'data-f="rapportar.tellar"')}${grpSel('', st.grp).replace('id=""', 'data-f="rapportar.grp"')}<span class="small muted">Gjeld alle rapportane under. Summar og datoar kjem med.</span></div></div></div>
+      <div class="tiles">${R.map(([id, t, s, i]) => `<div class="tile" style="cursor:default;--stc:var(--acc)"><div class="tt">${ico(i)}<span class="tn">${t}</span></div><div class="ts" style="white-space:normal">${s}</div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="csv">CSV</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="pdf">PDF</button></div></div>`).join('')}</div>
+      <p class="small muted">Rapporten til revisor med signaturfelt og tellelister for utskrift ligg framleis i teljeappen (Rapport-sida), slik at oppsettet de har brukt blir uendra.</p>`;
+  },
+
+  logg(c){
+    const st = UI.st('logg');
+    let ev = feedEvents(c, true);
+    if (st.type) ev = ev.filter(e => e.kind === st.type);
+    if (st.av) ev = ev.filter(e => e.av === st.av);
+    if (st.sek) ev = ev.filter(e => e.sek === st.sek);
+    if (st.q){ const q = st.q.toLowerCase(); ev = ev.filter(e => (e.tekst + ' ' + (e.sub || '') + ' ' + (e.av || '')).toLowerCase().includes(q)); }
+    const folk = [...new Set(feedEvents(c, true).map(e => e.av).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nb'));
+    const size = 100, p = UI.page.logg || 0;
+    return `<div class="toolbar"><div class="search">${ico('search')}<input class="inp" type="search" data-f="logg.q" value="${esc(st.q || '')}" placeholder="Søk i historikken"></div>
+      <select class="inp" data-f="logg.type"><option value="">Alle hendingar</option>${[['ny','Nye registreringar'],['endra','Endringar'],['sletta','Slettingar'],['ferdig','Seksjonsstatus'],['admin','Admin-endringar']].map(([v, l]) => `<option value="${v}" ${st.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select class="inp" data-f="logg.av"><option value="">Alle personar</option>${folk.map(n => `<option ${st.av === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>${sekSel('', st.sek).replace('id=""', 'data-f="logg.sek"')}
+      <div class="sp"></div><button class="btn" data-act="exp-rapport" data-r="logg" data-fmt="xlsx">${ico('download')}Eksporter</button></div>
+      <div class="card"><div class="card-b"><div class="feed">${ev.slice(p * size, (p + 1) * size).map(feedRad).join('') || '<div class="empty">Ingen hendingar passar filteret</div>'}</div></div></div>${pager('logg', ev.length, size)}
+      <p class="small muted">Hendingar frå teljeappen blir henta frå sjølve registreringane (oppretta, sist endra og av kven). Endringar gjorde i dashboardet blir i tillegg loggførte med gammal og ny verdi.</p>`;
+  },
+
+  ferdig(c){
+    const T = D.T, L = locked();
+    const ikkjeFerdig = c.sekList.filter(S => !S.s.ukjend && !S.ferdig && S.n);
+    const tomme = c.sekList.filter(S => !S.s.ukjend && !S.ferdig && !S.n);
+    const raude = c.avvikOpne.filter(a => a.niva === 'r'), oransje = c.avvikOpne.filter(a => a.niva === 'o');
+    const synk = koTal() === 0 && !D.badFiles.length;
+    const nyeTel = Object.values(c.tel).filter(x => x.aktiv === 'a');
+    const ck = (ok, tittel, tekst, act, warnOnly) => `<div class="ck"><span class="ci ${ok ? 'ok' : warnOnly ? 'no' : 'bad'}">${ok ? '✓' : '!'}</span><div><b>${tittel}</b><div class="small muted">${tekst}</div></div>${act || ''}</div>`;
+    return `${L ? `<div class="banner ok">${ico('lock')}<span><b>Godkjend og låst</b> ${esc(fmtDT(T.avslutta.tid))} av ${esc(T.avslutta.av)}. Teljeappen tek ikkje imot endringar.</span><div class="sp"></div><button class="btn sm" data-act="reopen">${ico('unlock')}Opne att</button></div>` : ''}
+      <div class="grid g-main"><div class="card"><div class="card-h"><h2>Sjekkliste før godkjenning</h2></div><div class="card-b"><div class="checks">
+        ${ck(!ikkjeFerdig.length, 'Alle seksjonar med varer er merka ferdige', ikkjeFerdig.length ? `${ikkjeFerdig.length} pågår: ${ikkjeFerdig.map(S => S.s.id).join(', ')}` : `${c.ferdig} ferdige`, ikkjeFerdig.length ? `<button class="btn sm" data-act="go" data-v="seksjonar" data-f="fase" data-fv="1">Vis</button>` : '')}
+        ${ck(!tomme.length, 'Ingen seksjonar står urørte', tomme.length ? `${tomme.length} utan registreringar: ${tomme.map(S => S.s.id).join(', ')}. Merk dei ferdige om dei er tomme.` : 'Alle seksjonar er starta', tomme.length ? `<button class="btn sm" data-act="go" data-v="seksjonar" data-f="fase" data-fv="0">Vis</button>` : '', true)}
+        ${ck(!c.utanVarer.length, 'Alle varer har pris', c.utanVarer.length ? `${c.utanVarer.length} varer (${qty(c.tot.utanUnits)} einingar) manglar pris og tel 0 kr` : 'Ingen manglar pris', c.utanVarer.length ? `<button class="btn sm" data-act="go" data-v="utanpris">Set prisar</button>` : '')}
+        ${ck(!raude.length, 'Ingen feil i data', raude.length ? `${raude.length} feil må rettast` : 'Ingen ugyldige registreringar', raude.length ? `<button class="btn sm" data-act="go" data-v="avvik">Vis</button>` : '')}
+        ${ck(!oransje.length, 'Alle kontrollpunkt er behandla', oransje.length ? `${oransje.length} avvik er ikkje merka kontrollerte` : 'Alt er kontrollert', oransje.length ? `<button class="btn sm" data-act="go" data-v="avvik">Vis</button>` : '', true)}
+        ${ck(synk, 'Alt er synkronisert', synk ? 'Alle endringar frå dashboardet er lagra' : `${koTal()} endringar ventar${D.badFiles.length ? ', ' + D.badFiles.length + ' filer kan ikkje lesast' : ''}`, '')}
+        ${ck(!nyeTel.length, 'Ingen teljarar er aktive no', nyeTel.length ? `${nyeTel.map(x => x.namn).join(', ')} har registrert siste 15 min` : 'Ingen aktivitet siste 15 min', '', true)}
+      </div></div></div>
+      <div class="card"><div class="card-h"><h2>Endeleg resultat</h2></div><div class="card-b"><dl class="dlist">
+        <dt>Varetelling</dt><dd>${esc(T.meta.namn || '')}</dd><dt>Firma</dt><dd>${esc(T.meta.firma || '')}${T.meta.orgnr ? ' · ' + esc(T.meta.orgnr) : ''}</dd><dt>Verdsett per</dt><dd>${esc(fmtD(T.meta.perDato))}</dd>
+        <dt>Varelinjer</dt><dd>${nf0.format(c.tot.n)}</dd><dt>Unike varer</dt><dd>${nf0.format(c.varer.size)}</dd><dt>Einingar</dt><dd>${qty(c.tot.units)}</dd>
+        <dt>Utsal inkl. mva</dt><dd>${kr(c.tot.inkl)} kr</dd><dt>Lagerverdi</dt><dd style="font-size:18px">${kr(c.tot.kost)} kr</dd></dl>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${L ? '' : `<button class="btn ok" data-act="lock">${ico('lock')}Godkjenn og lås</button>`}<button class="btn" data-act="exp-rapport" data-r="full" data-fmt="pdf">${ico('download')}Sluttrapport (PDF)</button><button class="btn" data-act="exp-rapport" data-r="full" data-fmt="xlsx">Excel</button></div>
+        <p class="small muted" style="margin-bottom:0">Godkjenning låser teljinga i teljeappen òg. Opning krev grunngiving og blir loggført.</p></div></div></div>
+      <div class="card" style="margin-top:16px"><div class="card-h"><h2>Historiske varetellingar</h2></div><div class="card-b" id="hist">${histHTML()}</div></div>`;
+  },
+
+  innstillingar(c){
+    const T = D.T, m = T.meta, cfg = ghCfg();
+    const devs = Object.values(D.devs).sort((a, b) => (b.skrive || '').localeCompare(a.skrive || ''));
+    const tema = lsGet(LSK.theme, 'auto');
+    return `<div class="grid g2">
+      <div class="card"><div class="card-h"><h2>Om teljinga</h2></div><div class="card-b">
+        ${[['namn','Namn på teljinga','text'],['firma','Firma','text'],['orgnr','Org.nr.','text'],['stad','Stad','text'],['perDato','Verdsett per (dato)','date'],['avanse','Avanse for kostverdi (%)','text']].map(([k, l, t]) => `<div class="fld"><label for="m-${k}">${l}</label><input class="inp" id="m-${k}" type="${t}" value="${esc(m[k] ?? '')}" ${locked() ? 'disabled' : ''}></div>`).join('')}
+        <button class="btn pri" data-act="save-meta" ${locked() ? 'disabled' : ''}>Lagre</button><p class="small muted">Endringar her gjeld i teljeappen òg, og blir loggførte.</p></div></div>
+      <div class="grid" style="align-content:start">
+        <div class="card"><div class="card-h"><h2>Deg og visning</h2></div><div class="card-b">
+          <div class="fld"><label for="s-admin">Namnet ditt (står i loggen)</label><input class="inp" id="s-admin" value="${esc(adminNamn())}"></div>
+          <div class="fld"><label for="s-poll">Hent nye data kvar</label><select class="inp" id="s-poll">${[10,20,30,60].map(s => `<option value="${s}" ${POLL.ms === s * 1000 ? 'selected' : ''}>${s}. sekund</option>`).join('')}</select></div>
+          <div class="fld"><label for="s-tema">Tema</label><select class="inp" id="s-tema">${[['auto','Følg maskina'],['light','Lyst'],['dark','Mørkt']].map(([v, l]) => `<option value="${v}" ${tema === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+          <button class="btn pri" data-act="save-pref">Lagre</button></div></div>
+        <div class="card"><div class="card-h"><h2>Tilkopling og tilgang</h2></div><div class="card-b"><dl class="dlist">
+          <dt>Repo</dt><dd class="mono">${esc(cfg.owner)}/${esc(cfg.repo)}</dd><dt>Teljing</dt><dd>${esc(TID())}</dd><dt>Nøkkel</dt><dd>${getToken() ? 'Lagra i denne nettlesaren (same som teljeappen)' : 'Manglar'}</dd>
+          <dt>Denne eininga</dt><dd class="mono">${esc(DEV)}</dd><dt>Ventande</dt><dd>${koTal()} endringar</dd><dt>Sist lagra</dt><dd>${esc(fmtDT(D.sync.saved) || '–')}</dd></dl>
+          <p class="small muted">Berre den som har ein GitHub-nøkkel med skrivetilgang til repoet kan endre noko. Dashboardet skriv berre i eigne filer, så det kan aldri overskrive det teljarane har lagra.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="pull-now">${ico('refresh')}Hent alt på nytt</button>${koTal() ? `<button class="btn" data-act="flush-now">Lagre ventande no</button>` : ''}<button class="btn dng" data-act="logout">Logg ut</button></div></div></div>
+      </div></div>
+      <div class="card" style="margin-top:16px"><div class="card-h"><h2>Einingar som har lagra data</h2></div><div class="card-b"><table class="t"><thead><tr><th>Eining</th><th>Sist lagra av</th><th>Sist lagra</th><th class="num">Filer</th><th>Status</th></tr></thead><tbody>
+        ${devs.map(d => { const m2 = d.skrive ? (Date.now() - new Date(d.skrive).getTime()) / 60000 : 1e9; return `<tr><td class="mono">${esc(d.eining)}${d.dash ? ' <span class="bdg purple">dashboard</span>' : ''}</td><td>${esc(d.av)}</td><td class="small">${esc(fmtDT(d.skrive))} <span class="muted">(${siden(d.skrive)})</span></td><td class="num">${d.filer}</td><td>${m2 < 30 ? '<span class="bdg green">Synka nyleg</span>' : m2 < 24 * 60 ? '<span class="bdg grey">I dag</span>' : '<span class="bdg grey">Eldre</span>'}</td></tr>`; }).join('')}
+      </tbody></table><p class="small muted">Kvar telefon lagrar til GitHub om lag kvart minutt. Ei eining som ikkje har nett, sender det ho har når nettet er tilbake – dashboardet ser ikkje slike ventande registreringar før dei er sende.</p></div></div>`;
+  }
+};
+
+/* ------------------------------ hjelparar for visningane ------------------------------ */
+function tile(S){
+  const tel = Object.keys(S.tellarar);
+  const col = ['var(--grey)','var(--blue)','var(--green)','var(--orange)','var(--red)'][S.state];
+  return `<button class="tile" style="--stc:${col}" data-act="open-sek" data-id="${esc(S.s.id)}"><div class="tt">${codeChip(S.s.id, S.state)}<span class="tn">${esc(S.s.namn)}</span><span style="margin-left:auto">${S.godkjent ? '<span class="bdg green">Godkjend</span>' : stBadge(S.state)}</span></div>
+    <div class="ts">${esc(S.s.stad || omrNamn(S.s.omr))}</div>
+    <div class="tm"><div><b>${nf0.format(S.n)}</b>linjer</div><div><b>${nf0.format(S.keys.size)}</b>unike</div><div><b>${qty(S.units)}</b>einingar</div><div><b>${kr0(S.kost)}</b>kostverdi</div><div><b class="${S.utan ? '' : ''}" style="${S.utan ? 'color:var(--orange)' : ''}">${S.utan}</b>utan pris</div><div><b>${S.avvik.r + S.avvik.o}</b>avvik</div></div>
+    <div class="tf">${tel.length ? ico('users').replace('class=""', 'style="width:13px;height:13px;vertical-align:-2px"') + ' ' + tel.map(esc).join(', ') : 'Ingen har talt her enno'}${S.sist ? ' · ' + siden(S.sist) : ''}</div></button>`;
+}
+function telListe(c, max){
+  const L = Object.values(c.tel).sort((a, b) => (b.akt || '').localeCompare(a.akt || '')).slice(0, max);
+  return L.map(t => `<div class="pp" data-act="open-tel" data-id="${esc(t.namn)}">${avatar(t.namn, t.aktiv)}<div><b>${esc(t.namn)}</b><div class="small muted">${t.sistSek ? esc(t.sistSek + ' ' + sekNamn(t.sistSek)) + ' · ' : ''}${t.akt ? siden(t.akt) : 'ikkje starta'}</div></div><div class="num small"><b>${nf0.format(t.n)}</b> linjer<div class="muted">${kr0(t.kost)} kr</div></div></div>`).join('') || '<div class="empty small">Ingen teljarar</div>';
+}
+function avvikSamandrag(c){
+  const g = {}; c.avvikOpne.forEach(a => g[a.kat] = (g[a.kat] || 0) + 1);
+  return Object.keys(g).map(k => `<div class="ai" data-act="go" data-v="avvik" style="cursor:pointer;padding:8px 0"><div class="at">${ico(AVVIK.KAT[k].ikon).replace('class=""', 'style="width:15px;height:15px;vertical-align:-3px;margin-right:6px"')}${esc(AVVIK.KAT[k].namn)}</div><span class="bdg ${AVVIK.KAT[k].niva === 'r' ? 'red' : 'orange'}">${g[k]}</span></div>`).join('');
+}
+function avvikRad(a){
+  const act = [];
+  if (a.kat === 'pris' && !locked()) act.push(`<button class="btn sm" data-act="go" data-v="utanpris" data-f="q" data-fv="${esc(a.tittel)}">Set pris</button>`);
+  if (a.linjer.length === 1) act.push(`<button class="btn sm" data-act="open-vare" data-id="${esc(grpKey(a.linjer[0]))}">Opne</button>`);
+  else if (a.linjer.length) act.push(`<button class="btn sm" data-act="open-vare" data-id="${esc(grpKey(a.linjer[0]))}">Vis linjer</button>`);
+  if (a.sekar.length && a.kat !== 'pris' && !a.linjer.length) act.push(`<button class="btn sm" data-act="open-sek" data-id="${esc(a.sekar[0])}">Opne seksjon</button>`);
+  if (a.kat === 'synk' && a.id === 'synk:ko') act.push(`<button class="btn sm" data-act="flush-now">Prøv igjen</button>`);
+  if (!locked() && a.niva !== 'i' && a.id !== 'synk:ko'){
+    if (a.ok) act.push(`<button class="btn sm ghost" data-act="unkontroll" data-id="${esc(a.id)}">Angre</button>`);
+    else if (a.kat === 'dobbel') act.push(`<button class="btn sm ok" data-act="ok-dobbel" data-id="${esc(a.id)}">${ico('check')}Godkjenn</button>`);
+    else if (a.kat !== 'pris') act.push(`<button class="btn sm ok" data-act="ok-avvik" data-id="${esc(a.id)}">${ico('check')}Kontrollert</button>`);
+  }
+  return `<div class="ai ${a.ok ? 'ok' : ''}"><div><div class="at"><b>${esc(a.tittel)}</b>${a.ok ? ` <span class="bdg green">Kontrollert${a.kont && a.kont.av ? ' av ' + esc(a.kont.av) : ''}</span>` : ''}</div><div class="as">${esc(a.detalj)}${a.kont && a.kont.notat ? ' · «' + esc(a.kont.notat) + '»' : ''}</div></div><div class="aa">${act.join('')}</div></div>`;
+}
+function feedEvents(c, alle){
+  const T = D.T, ev = [];
+  Object.values(T.linjer).forEach(l => {
+    const n = qty(parseNum(l.antal) || 0) + ' ' + (l.eining || 'stk');
+    if (l.tid) ev.push({tid:l.tid, kind:'ny', av:l.tellar, sek:l.sek, tekst:`${l.tellar || '?'} registrerte «${l.namn}»`, sub:`${n} i ${l.sek} ${sekNamn(l.sek)}${harPris(l) ? ' · ' + kr(parseNum(l.pris)) + ' kr' : ' · utan pris'}`, lid:l.id});
+    const u = l.updatedAt || '';
+    if (l.deleted && u) ev.push({tid:u, kind:'sletta', av:l.endraAv || l.tellar, sek:l.sek, tekst:`${l.endraAv || l.tellar || '?'} sletta «${l.namn}»`, sub:`${n} i ${l.sek}`, lid:l.id});
+    else if (u && l.tid && new Date(u) - new Date(l.tid) > 5000 && !(l.endraAv || '').includes('(admin)')) ev.push({tid:u, kind:'endra', av:l.endraAv || l.tellar, sek:l.sek, tekst:`${l.endraAv || l.tellar || '?'} endra «${l.namn}»`, sub:`no ${n} i ${l.sek}${harPris(l) ? ' · ' + kr(parseNum(l.pris)) + ' kr' : ''}`, lid:l.id});
+  });
+  Object.entries(T.status).forEach(([k, s]) => { if (s && s.tid && !String(s.av || '').includes('(admin)')) ev.push({tid:s.tid, kind:'ferdig', av:s.av, sek:k, tekst:`${s.av || '?'} ${s.ferdig ? 'merka' : 'opna att'} ${k} ${sekNamn(k)}${s.ferdig ? ' som ferdig' : ''}`, sub:''}); });
+  Object.entries(T.dobbel).forEach(([k, s]) => { if (s && s.ok && s.tid && !String(s.av || '').includes('(admin)')) ev.push({tid:s.tid, kind:'ferdig', av:s.av, tekst:`${s.av || '?'} godkjende fleire registreringar av same vare`, sub:''}); });
+  D.logg.forEach(e => ev.push({tid:e.tid, kind:'admin', av:e.av, sek:e.sek || '', tekst:`${e.av}: ${e.tekst}`, sub:(e.gammal !== undefined || e.ny !== undefined ? `Før: ${fmtV(e.felt, e.gammal)} → No: ${fmtV(e.felt, e.ny)}` : '') + (e.grunn ? ` · Grunn: ${e.grunn}` : '') + (e.linjer ? ` · ${e.linjer} linjer` : ''), e}));
+  ev.sort((a, b) => (b.tid || '').localeCompare(a.tid || ''));
+  return ev;
+}
+function fmtV(f, v){ if (v === null || v === undefined || v === '') return '–'; if (f === 'pris') return kr(parseNum(v)) + ' kr'; if (f === 'mva') return v + ' %'; if (f === 'deleted') return v ? 'sletta' : 'aktiv'; if (typeof v === 'number') return qty(v); return String(v); }
+function feedRad(e){
+  const ik = {ny:'plus', endra:'edit', sletta:'trash', ferdig:'check', admin:'shield'}[e.kind] || 'clock';
+  return `<div class="fi"><span class="ic ${e.kind}">${ico(ik)}</span><div><div class="ft">${esc(e.tekst)}</div>${e.sub ? `<div class="fs">${esc(e.sub)}</div>` : ''}</div><div class="fw" title="${esc(fmtDT(e.tid))}">${esc(fmtKl(e.tid))}<div>${esc(fmtD(e.tid))}</div></div></div>`;
+}
+function spark(b){
+  const w = 360, h = 70, max = Math.max(1, ...b), bw = w / b.length;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Registreringar per 10 minutt">${b.map((v, i) => `<rect x="${i * bw + 2}" y="${h - (v / max) * (h - 6)}" width="${bw - 4}" height="${(v / max) * (h - 6)}" rx="3" fill="var(--acc)" opacity="${i === b.length - 1 ? 1 : .55}"><title>${v} registreringar</title></rect>`).join('')}</svg>`;
+}
+function histHTML(){
+  const a = D.arkiv2025; const rows = [];
+  if (a) rows.push(`<tr><td><b>Varetelling 2025</b><div class="tiny muted">${esc(a.merknad || '')}</div></td><td>${esc(fmtD(a.dato))}</td><td class="num">${a.sider} sider</td><td class="num">${kr(a.inkl)}</td><td class="num"><b>${kr(a.kost)}</b></td><td>${a.locked ? '<span class="bdg green">Låst</span>' : ''}</td></tr>`);
+  (D.arkiv || []).filter(x => x !== TID()).forEach(x => rows.push(`<tr><td><b>Varetelling ${esc(x)}</b></td><td colspan="4" class="muted small">Ligg i data/telling-${esc(x)}</td><td><button class="btn sm" data-act="byt-telling" data-id="${esc(x)}">Opne</button></td></tr>`));
+  if (!rows.length) return '<div class="empty small">Ingen tidlegare teljingar funne</div>';
+  return `<table class="t"><thead><tr><th>Teljing</th><th>Per dato</th><th class="num">Omfang</th><th class="num">Utsal inkl. mva</th><th class="num">Kostverdi</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+/* ------------------------------ eksport: Excel, CSV og PDF ------------------------------ */
+const LIBS = {
+  xlsx:['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
+  jspdf:['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],
+  autotable:['https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']
+};
+const _lib = {};
+function loadLib(name){
+  if (_lib[name]) return _lib[name];
+  _lib[name] = (async () => {
+    for (const u of LIBS[name]){
+      try{ await new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return; }catch(e){}
+    }
+    _lib[name] = null; throw new Error('Klarte ikkje laste eksportverktøyet (sjekk nettet)');
+  })();
+  return _lib[name];
+}
+function lastNed(blob, namn){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = namn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+const fNamn = t => `${slug(t)}-${TID()}-${new Date().toISOString().slice(0, 10)}`;
+
+const EXP = {
+  /* ein «rapport» = tittel + liste av tabellar {namn, kol:[[label, type]], rader:[[]], sum:[]} */
+  lineTab(ls, namn = 'Varelinjer'){
+    const c = CALC.get();
+    const rader = sortRows(ls.filter(l => !l.deleted), 'sek', 'asc', LGET).map(l => { const x = c.C.get(l.id) || lineCalc(l); return [l.sek, sekNamn(l.sek), l.namn, l.varenr || '', l.ean || '', grpOf(l), x.antal, l.eining || 'stk', harPris(l) ? parseNum(l.pris) : null, parseNum(l.mva), x.inkl, x.eks, x.kost, x.metode === 'I' ? 'Innkjøpspris' : 'Avanse ' + x.avanse + ' %', l.tellar || '', fmtDT(l.tid), l.merknad || '', harPris(l) ? '' : 'Manglar pris']; });
+    const s = i => round2(rader.reduce((a, r) => a + (r[i] || 0), 0));
+    return {namn, kol:[['Seksjon'],['Seksjonsnamn'],['Vare'],['Varenr.'],['Strekkode'],['Varegruppe'],['Mengd','n3'],['Eining'],['Pris inkl. mva','kr'],['Mva %','n'],['Utsal inkl. mva','kr'],['Utsal eks. mva','kr'],['Kostverdi','kr'],['Kostgrunnlag'],['Talt av'],['Tidspunkt'],['Merknad'],['Merknad pris']],
+      rader, sum:['Sum', rader.length + ' linjer', '', '', '', '', s(6), '', '', '', s(10), s(11), s(12), '', '', '', '', ''], pdfKol:[0,2,6,8,9,10,12,14]};
+  },
+  filtLinjer(f = {}){
+    const st = UI.st('rapportar');
+    let ls = CALC.get().aktive;
+    const sek = f.sek || st.sek, tel = f.tel || st.tellar, grp = st.grp;
+    if (sek) ls = ls.filter(l => l.sek === sek);
+    if (tel) ls = ls.filter(l => (l.tellar || '(ukjend)') === tel);
+    if (grp) ls = ls.filter(l => (grpOf(l) || 'Utan varegruppe') === grp);
+    return {ls, filt:[sek && 'Seksjon ' + sek + ' ' + sekNamn(sek), tel && 'Teljar ' + tel, grp && 'Varegruppe ' + grp].filter(Boolean)};
+  },
+  aggTab(namn, ls, keyFn, label){
+    const c = CALC.get(), m = new Map();
+    ls.forEach(l => { const k = keyFn(l); const x = c.C.get(l.id) || lineCalc(l); const o = m.get(k) || {k, n:0, u:0, inkl:0, eks:0, kost:0, utan:0}; o.n++; o.u += x.antal; o.inkl += x.inkl; o.eks += x.eks; o.kost += x.kost; if (x.manglar) o.utan++; m.set(k, o); });
+    const rader = [...m.values()].sort((a, b) => b.kost - a.kost).map(o => [o.k, o.n, round2(o.u), round2(o.inkl), round2(o.eks), round2(o.kost), o.utan]);
+    const s = i => round2(rader.reduce((a, r) => a + r[i], 0));
+    return {namn, kol:[[label],['Linjer','n'],['Einingar','n3'],['Utsal inkl. mva','kr'],['Utsal eks. mva','kr'],['Kostverdi','kr'],['Utan pris','n']], rader, sum:['Sum', s(1), s(2), s(3), s(4), s(5), s(6)]};
+  },
+  bygg(r, f){
+    const c = CALC.get(), T = D.T;
+    const {ls, filt} = this.filtLinjer(f);
+    const sekL = l => l.sek + ' ' + sekNamn(l.sek);
+    const R = {tittel:'', filt, tab:[]};
+    if (r === 'full'){ R.tittel = 'Fullstendig varetellingsrapport'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'), this.lineTab(ls)); }
+    else if (r === 'okonomi'){ R.tittel = 'Økonomisk samandrag'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'), this.aggTab('Per område', ls, l => omrNamn((sekById(l.sek) || {omr:'X'}).omr), 'Område'), this.aggTab('Per varegruppe', ls, l => grpOf(l) || 'Utan varegruppe', 'Varegruppe'), this.aggTab('Per mva-sats', ls, l => l.mva + ' %', 'Mva'), this.aggTab('Per teljar', ls, l => l.tellar || '(ukjend)', 'Teljar'));
+      const top = [...c.varer.values()].filter(v => !f.sek || v.sek.has(f.sek)).sort((a, b) => b.kost - a.kost).slice(0, 30);
+      R.tab.push({namn:'Høgast lagerverdi', kol:[['Vare'],['Varenr.'],['Mengd','n3'],['Kostverdi','kr']], rader:top.map(v => [v.namn, v.varenr, round2(v.units), round2(v.kost)])}); }
+    else if (r === 'seksjon'){ R.tittel = f.sek ? `Seksjon ${f.sek} ${sekNamn(f.sek)}` : 'Rapport per seksjon'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'));
+      const sek = [...new Set(ls.map(l => l.sek))].sort(); sek.forEach(s => { const t = this.lineTab(ls.filter(l => l.sek === s), s + ' ' + sekNamn(s)); const st = T.status[s]; t.under = `Status: ${st && st.ferdig ? (st.godkjent ? 'Godkjend' : 'Ferdig') + ' ' + fmtDT(st.tid) + ' (' + (st.av || '') + ')' : 'Ikkje ferdig'} · Teljarar: ${[...new Set(ls.filter(l => l.sek === s).map(l => l.tellar))].join(', ')}`; R.tab.push(t); }); }
+    else if (r === 'tellar'){ R.tittel = f.tel ? `Teljar: ${f.tel}` : 'Rapport per teljar'; R.tab.push(this.aggTab('Per teljar', ls, l => l.tellar || '(ukjend)', 'Teljar')); [...new Set(ls.map(l => l.tellar || '(ukjend)'))].sort().forEach(n => R.tab.push(this.lineTab(ls.filter(l => (l.tellar || '(ukjend)') === n), n))); }
+    else if (r === 'grp'){ R.tittel = 'Rapport per varegruppe'; R.tab.push(this.aggTab('Per varegruppe', ls, l => grpOf(l) || 'Utan varegruppe', 'Varegruppe')); }
+    else if (r === 'utanpris'){ R.tittel = 'Varer utan pris'; const vs = [...c.varer.values()].filter(v => v.linjer.some(l => !harPris(l) && ls.includes(l))); R.tab.push({namn:'Varer utan pris', kol:[['Vare'],['Varenr.'],['Strekkode'],['Mengd','n3'],['Eining'],['Seksjonar'],['Talt av'],['Pris i varelista','kr']], rader:vs.map(v => { const it = v.key && D.catAll[v.key]; const L = v.linjer.filter(l => !harPris(l)); return [v.namn, v.varenr, v.ean, round2(L.reduce((a, l) => a + (parseNum(l.antal) || 0), 0)), v.eining, [...new Set(L.map(l => l.sek))].join(', '), [...new Set(L.map(l => l.tellar))].join(', '), it && harPris(it) ? parseNum(it.pris) : null]; })}); }
+    else if (r === 'avvik'){ R.tittel = 'Avviksrapport'; R.tab.push({namn:'Avvik og kontrollpunkt', kol:[['Type'],['Nivå'],['Vare / seksjon'],['Detaljar'],['Status'],['Kontrollert av'],['Tidspunkt'],['Notat']], rader:c.avvik.filter(a => a.niva !== 'i' && (!f.sek || a.sekar.includes(f.sek))).map(a => [AVVIK.KAT[a.kat].namn, a.niva === 'r' ? 'Feil' : 'Kontroll', a.tittel, a.detalj, a.ok ? 'Kontrollert' : 'Open', a.kont && a.ok ? a.kont.av || '' : '', a.kont && a.ok ? fmtDT(a.kont.tid) : '', a.kont && a.ok ? a.kont.notat || '' : ''])}); }
+    else if (r === 'logg'){ R.tittel = 'Endringshistorikk'; const ev = feedEvents(c, true).filter(e => (!f.sek || e.sek === f.sek)); R.tab.push({namn:'Hendingar', kol:[['Tidspunkt'],['Type'],['Person'],['Seksjon'],['Hending'],['Detaljar']], rader:ev.map(e => [fmtDT(e.tid), {ny:'Ny registrering', endra:'Endring', sletta:'Sletting', ferdig:'Status', admin:'Admin'}[e.kind] || e.kind, e.av || '', e.sek || '', e.tekst, e.sub || ''])}); }
+    return R;
+  },
+  async rapport(r, fmt, f = {}){
+    try{
+      const R = this.bygg(r, f);
+      if (!R.tab.length || !R.tab.some(t => t.rader.length)) return UI.toast('Rapporten har ingen rader med dette filteret', 'err');
+      await this.ut(R, fmt);
+    }catch(e){ UI.toast(e.message, 'err'); }
+  },
+  async lines(ls, fmt, t){ const R = {tittel:t, filt:[], tab:[this.lineTab(ls)]}; try{ await this.ut(R, fmt); }catch(e){ UI.toast(e.message, 'err'); } },
+  head(){ const T = D.T, c = CALC.get(); return [[T.meta.firma || 'Krambua'], [`${T.meta.namn || 'Varetelling'} · verdsett per ${fmtD(T.meta.perDato)}`], [`Laga ${fmtDT(nowISO())} av ${adminNamn()} · lagerverdi ${kr(c.tot.kost)} kr`], [verdiGrunn()]]; },
+  async ut(R, fmt){
+    const fn = fNamn(R.tittel);
+    if (fmt === 'csv'){
+      const out = [];
+      this.head().forEach(h => out.push(h[0])); out.push(R.tittel + (R.filt.length ? ' – ' + R.filt.join(', ') : '')); out.push('');
+      const cell = (v, t) => { if (v == null) return ''; if (typeof v === 'number') return (t === 'kr' ? v.toFixed(2) : String(v)).replace('.', ','); const s = String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      R.tab.forEach(t => { out.push(t.namn); if (t.under) out.push(t.under); out.push(t.kol.map(k => k[0]).join(';')); t.rader.forEach(r => out.push(r.map((v, i) => cell(v, t.kol[i][1])).join(';'))); if (t.sum) out.push(t.sum.map((v, i) => cell(v, t.kol[i][1])).join(';')); out.push(''); });
+      lastNed(new Blob(['﻿' + out.join('\r\n')], {type:'text/csv;charset=utf-8'}), fn + '.csv'); UI.toast('CSV lasta ned', 'ok'); return;
+    }
+    if (fmt === 'xlsx'){
+      await loadLib('xlsx');
+      const wb = XLSX.utils.book_new(); const used = new Set();
+      R.tab.forEach((t, ti) => {
+        const aoa = [...this.head(), [R.tittel + (R.filt.length ? ' – ' + R.filt.join(', ') : '')], t.under ? [t.under] : [], [], t.kol.map(k => k[0]), ...t.rader, ...(t.sum ? [t.sum] : [])];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const h0 = aoa.length - t.rader.length - (t.sum ? 1 : 0);
+        for (let r = h0; r < aoa.length; r++) t.kol.forEach((k, ci) => { const ref = XLSX.utils.encode_cell({r, c:ci}); const cel = ws[ref]; if (cel && cel.t === 'n') cel.z = k[1] === 'kr' ? '#,##0.00' : k[1] === 'n3' ? '#,##0.###' : '0'; });
+        ws['!cols'] = t.kol.map((k, i) => ({wch:Math.min(48, Math.max(k[0].length + 2, ...t.rader.slice(0, 300).map(r => String(r[i] ?? '').length + 1)))}));
+        let nm = (t.namn || 'Ark').replace(/[\\/?*[\]:]/g, ' ').slice(0, 28) || 'Ark'; while (used.has(nm)) nm = nm.slice(0, 25) + ' ' + ti; used.add(nm);
+        XLSX.utils.book_append_sheet(wb, ws, nm);
+      });
+      XLSX.writeFile(wb, fn + '.xlsx'); UI.toast('Excel-fil lasta ned', 'ok'); return;
+    }
+    if (fmt === 'pdf'){
+      await loadLib('jspdf'); await loadLib('autotable');
+      const {jsPDF} = window.jspdf; const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+      const W = doc.internal.pageSize.getWidth();
+      const san = x => String(x).replace(/\u2212/g, '-').replace(/\u2192/g, '->').replace(/[\u202f\u2009]/g, ' ').replace(/[\u201c\u201d]/g, '"').replace(/[^\x00-\xff\u2013\u2014\u2018\u2019\u201a\u201e\u2022\u2026\u20ac]/g, '?');
+      const T = D.T;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(san(R.tittel), 14, 18);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(100);
+      const h = this.head(); doc.text([h[0][0] + (T.meta.orgnr ? ' · org.nr. ' + T.meta.orgnr : ''), h[1][0], h[2][0]].concat(R.filt.length ? ['Filter: ' + R.filt.join(', ')] : []).map(san), 14, 25);
+      doc.setFontSize(8); doc.text(doc.splitTextToSize(san(h[3][0]), W - 28), 14, 25 + (R.filt.length ? 16 : 12.5));
+      doc.setTextColor(0);
+      let y = 25 + (R.filt.length ? 16 : 12.5) + 9;
+      const fmtC = (v, t) => san(v == null ? '' : typeof v === 'number' ? (t === 'kr' ? kr(v) : t === 'n3' ? qty(v) : nf0.format(v)) : String(v));
+      R.tab.forEach(t => {
+        const idx = t.pdfKol || t.kol.map((_, i) => i);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
+        if (y > 180){ doc.addPage(); y = 16; }
+        doc.text(san(t.namn), 14, y); y += 2;
+        if (t.under){ doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(san(t.under), 14, y + 3.5); y += 4; }
+        doc.autoTable({startY:y + 2, head:[idx.map(i => san(t.kol[i][0]))], body:t.rader.map(r => idx.map(i => fmtC(r[i], t.kol[i][1]))), foot:t.sum ? [idx.map(i => fmtC(t.sum[i], t.kol[i][1]))] : undefined,
+          styles:{fontSize:8, cellPadding:1.6, overflow:'linebreak'}, headStyles:{fillColor:[255,255,255], textColor:[110,110,115], fontStyle:'bold', lineWidth:{bottom:.4}, lineColor:[28,28,30]},
+          footStyles:{fillColor:[255,255,255], textColor:[28,28,30], fontStyle:'bold', lineWidth:{top:.4}, lineColor:[28,28,30]}, alternateRowStyles:{fillColor:[246,246,248]},
+          columnStyles:Object.fromEntries(idx.map((i, j) => [j, ['kr','n','n3'].includes(t.kol[i][1]) ? {halign:'right'} : {}])), margin:{left:14, right:14},
+          didDrawPage:() => { const p = doc.internal.getNumberOfPages(); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(san(`${T.meta.firma || ''} – ${R.tittel}`), 14, 204); doc.text('Side ' + p, W - 14, 204, {align:'right'}); doc.setTextColor(0); }});
+        y = doc.lastAutoTable.finalY + 10;
+      });
+      doc.save(fn + '.pdf'); UI.toast('PDF lasta ned', 'ok'); return;
+    }
+  }
+};
+
+/* ------------------------------ skuffer (detaljvisingar) ------------------------------ */
+const DR = {
+  sek(id, c){
+    const S = c.sek[id]; if (!S) return `<div class="dr-h"><h2>${esc(id)}</h2><button class="btn ghost sm" data-act="close-drawer">${ico('x')}</button></div><div class="dr-b"><div class="empty">Fann ikkje seksjonen</div></div>`;
+    const st = UI.st('dr-sek'); st.sort = st.sort || 'tid'; st.dir = st.dir || 'desc';
+    const ls = Object.values(D.T.linjer).filter(l => l.sek === id && (st.visSletta || !l.deleted));
+    const s = S.st; const L = locked();
+    const hist = feedEvents(c, true).filter(e => e.sek === id).slice(0, 40);
+    return `<div class="dr-h">${codeChip(S.s.id, S.state)}<h2>${esc(S.s.namn)}</h2>${S.godkjent ? '<span class="bdg green">Godkjend</span>' : stBadge(S.state)}<button class="btn ghost sm" data-act="close-drawer" aria-label="Lukk">${ico('x')}</button></div>
+    <div class="dr-b">
+      <div class="kpis" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
+        ${kpi('Kostverdi', kr0(S.kost) + '<small>kr</small>', `${kr0(S.inkl)} kr inkl. mva`, 'noop')}${kpi('Linjer', S.n, `${S.keys.size} unike varer`, 'noop')}${kpi('Einingar', qty(S.units), '', 'noop')}${kpi('Utan pris', S.utan, '', 'noop', S.utan ? 'warn' : '')}${kpi('Avvik', S.avvik.r + S.avvik.o, '', 'noop', S.avvik.r ? 'err' : S.avvik.o ? 'warn' : '')}
+      </div>
+      <div class="card" style="margin-bottom:14px"><div class="card-b" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <dl class="dlist" style="flex:1;min-width:260px"><dt>Stad</dt><dd>${esc(S.s.stad || '')} · ${esc(omrNamn(S.s.omr))}</dd><dt>Teljarar</dt><dd>${Object.entries(S.tellarar).map(([n, k]) => `<span class="link" data-act="open-tel" data-id="${esc(n)}">${esc(n)}</span> (${k})`).join(', ') || '–'}</dd>
+          <dt>Starta</dt><dd>${esc(fmtDT(S.forst) || '–')}</dd><dt>Siste aktivitet</dt><dd>${S.sist ? esc(fmtDT(S.sist)) + ' (' + siden(S.sist) + ')' : '–'}</dd>
+          <dt>Status</dt><dd>${s ? `${s.ferdig ? (s.godkjent ? 'Godkjend' : 'Ferdig') : 'Opna att'} ${esc(fmtDT(s.tid))} av ${esc(s.av || '')}` : 'Ikkje merka ferdig'}</dd></dl>
+        ${L ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap">${S.ferdig ? `${S.godkjent ? '' : `<button class="btn ok" data-act="sek-godkjenn" data-id="${id}">${ico('check')}Godkjenn</button>`}<button class="btn" data-act="sek-opne" data-id="${id}">${ico('unlock')}Opne att</button>` : `<button class="btn ok" data-act="sek-godkjenn" data-id="${id}">${ico('check')}Merk ferdig og godkjenn</button>`}</div>`}
+      </div></div>
+      <div class="toolbar"><b>Registrerte varer</b><div class="sp"></div><label class="small"><input type="checkbox" data-act="tog-chk" data-k="dr-sek.visSletta" ${st.visSletta ? 'checked' : ''}> Vis sletta</label><button class="btn sm" data-act="exp-rapport" data-r="seksjon" data-sek="${id}" data-fmt="xlsx">${ico('download')}Excel</button><button class="btn sm" data-act="exp-rapport" data-r="seksjon" data-sek="${id}" data-fmt="pdf">PDF</button></div>
+      ${linjeTabell(ls, {st, cols:['namn','varenr','antal','eining','pris','mva','kost','tellar','tid','status'], tab:'dr-sek', tom:'Ingen registreringar i denne seksjonen'})}
+      <h3 style="margin:22px 0 8px;font-size:15px">Historikk</h3><div class="card"><div class="card-b"><div class="feed">${hist.map(feedRad).join('') || '<div class="empty small">Ingen hendingar</div>'}</div></div></div>
+    </div>`;
+  },
+  tel(namn, c){
+    const t = c.tel[namn]; if (!t) return `<div class="dr-h"><h2>${esc(namn)}</h2><button class="btn ghost sm" data-act="close-drawer">${ico('x')}</button></div><div class="dr-b"><div class="empty">Ingen data</div></div>`;
+    const st = UI.st('dr-tel'); st.sort = st.sort || 'tid'; st.dir = st.dir || 'desc';
+    const ls = c.aktive.filter(l => (l.tellar || '(ukjend)') === namn);
+    return `<div class="dr-h">${avatar(namn, t.aktiv)}<h2>${esc(namn)}</h2>${t.aktiv === 'a' ? '<span class="bdg green">Aktiv no</span>' : t.aktiv === 'n' ? '<span class="bdg orange">Nyleg aktiv</span>' : ''}<button class="btn ghost sm" data-act="close-drawer" aria-label="Lukk">${ico('x')}</button></div>
+    <div class="dr-b"><div class="kpis" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${kpi('Linjer', t.n, `${t.keys.size} unike varer`, 'noop')}${kpi('Einingar', qty(t.units), '', 'noop')}${kpi('Kostverdi', kr0(t.kost) + '<small>kr</small>', `${kr0(t.inkl)} kr inkl. mva`, 'noop')}${kpi('Starta', t.forst ? fmtKl(t.forst) : '–', fmtD(t.forst), 'noop')}${kpi('Siste', t.sist ? fmtKl(t.sist) : '–', siden(t.akt), 'noop')}</div>
+      <div class="card" style="margin-bottom:14px"><div class="card-b"><b>Seksjonar</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${Object.entries(t.sek).map(([s, n]) => `<button class="chip" data-act="open-sek" data-id="${esc(s)}">${codeChip(s, (c.sek[s] || {}).state)} ${esc(sekNamn(s))} · ${n}</button>`).join('') || '<span class="muted">Ingen enno</span>'}</div>${t.sistSek ? `<p class="small muted" style="margin:10px 0 0">Tel no i ${esc(t.sistSek)} ${esc(sekNamn(t.sistSek))} (${esc((sekById(t.sistSek) || {}).stad || '')}) – sist «${esc(t.sistVare)}».</p>` : ''}</div></div>
+      <div class="toolbar"><b>Registreringar</b><div class="sp"></div><button class="btn sm" data-act="exp-rapport" data-r="tellar" data-tel="${esc(namn)}" data-fmt="xlsx">${ico('download')}Excel</button><button class="btn sm" data-act="exp-rapport" data-r="tellar" data-tel="${esc(namn)}" data-fmt="pdf">PDF</button></div>
+      ${linjeTabell(ls, {st, cols:['sek','namn','antal','eining','pris','kost','tid','status'], tab:'dr-tel', tom:'Ingen registreringar'})}</div>`;
+  },
+  vare(k, c){
+    const v = c.varer.get(k);
+    const alle = Object.values(D.T.linjer).filter(l => grpKey(l) === k);
+    if (!v && !alle.length) return `<div class="dr-h"><h2>Vare</h2><button class="btn ghost sm" data-act="close-drawer">${ico('x')}</button></div><div class="dr-b"><div class="empty">Vara har ingen aktive linjer</div></div>`;
+    const f = v || {namn:alle[0].namn, varenr:alle[0].varenr, ean:alle[0].ean, linjer:[], units:0, kost:0, inkl:0, sek:new Set(), tellarar:new Set(), eining:alle[0].eining, key:alle[0].key};
+    const it = f.key && D.catAll[f.key];
+    const st = UI.st('dr-vare'); st.sort = st.sort || 'sek'; st.dir = st.dir || 'asc';
+    const av = c.avvik.filter(a => a.linjer.some(l => grpKey(l) === k) && a.niva !== 'i');
+    return `<div class="dr-h"><h2>${esc(f.namn)}</h2><button class="btn ghost sm" data-act="close-drawer" aria-label="Lukk">${ico('x')}</button></div>
+    <div class="dr-b"><div class="kpis" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${kpi('Talt i alt', qty(f.units) + '<small>' + esc(f.eining || 'stk') + '</small>', `${f.linjer.length} linjer`, 'noop')}${kpi('Kostverdi', kr0(f.kost) + '<small>kr</small>', `${kr0(f.inkl)} kr inkl. mva`, 'noop')}${kpi('Seksjonar', f.sek.size, [...f.sek].join(', '), 'noop')}${kpi('Teljarar', f.tellarar.size, [...f.tellarar].join(', '), 'noop')}</div>
+      <div class="card" style="margin-bottom:14px"><div class="card-b" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end"><dl class="dlist" style="flex:1;min-width:240px"><dt>Varenr.</dt><dd class="mono">${esc(f.varenr || '–')}</dd><dt>Strekkode</dt><dd class="mono">${esc(f.ean || '–')}</dd><dt>Varegruppe</dt><dd>${esc((it && it.grp) || '–')}</dd><dt>I varelista</dt><dd>${it ? `${harPris(it) ? kr(parseNum(it.pris)) + ' kr' : 'utan pris'} · ${esc(it.mva)} % mva${it.manuell ? ' · lagt til under teljinga' : ''}` : 'Ikkje i varelista'}</dd></dl>
+        ${locked() ? '' : `<div class="fld" style="margin:0"><label for="v-pris">Pris inkl. mva for alle linjene</label><div style="display:flex;gap:6px"><input class="inp" id="v-pris" inputmode="decimal" style="width:130px;text-align:right" value="${esc(f.linjer[0] && harPris(f.linjer[0]) ? String(f.linjer[0].pris).replace('.', ',') : '')}" placeholder="0,00"><button class="btn pri" data-act="vare-pris" data-k="${esc(k)}">Lagre pris</button></div></div>`}</div></div>
+      ${av.length ? `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Kontrollpunkt</h3></div><div class="card-b" style="padding:0">${av.map(avvikRad).join('')}</div></div>` : ''}
+      <div class="toolbar"><b>Alle registreringar av vara</b></div>
+      ${linjeTabell(alle, {st, cols:['sek','antal','eining','pris','mva','kost','tellar','tid','status','merknad'], tab:'dr-vare'})}</div>`;
+  }
+};
+
+/* ------------------------------ masseendring og dialogar ------------------------------ */
+function linjerValde(){ return [...UI.sel].map(id => D.T.linjer[id]).filter(Boolean); }
+const MASS = {
+  mva(){ UI._cb = () => { const v = +$('#m-v').value; const ls = linjerValde(); let n = 0; ls.forEach(l => { if (OPS.endreLinje(l, 'mva', v)) n++; }); done(`Mva sett til ${v} % på ${n} linjer`); }; UI.modal(`<div class="mh">Sett mva på ${UI.sel.size} linjer</div><div class="mb"><div class="fld"><label>Mva-sats</label>${mvaSel('m-v', 25, false)}</div></div><div class="mf"><button class="btn" data-act="close-modal">Avbryt</button><button class="btn pri" data-act="modal-ok">Lagre</button></div>`); },
+  grp(){
+    const grupper = [...new Set(Object.values(D.catAll).map(i => i.grp).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nb'));
+    UI._cb = () => { const g = $('#m-v').value.trim(); if (!g) return UI.toast('Skriv ei varegruppe', 'err'); const keys = [...new Set(linjerValde().map(l => l.key).filter(k => k && D.catAll[k]))]; const n = OPS.settGrp(keys, g); done(`Varegruppe sett på ${n} varer`); };
+    UI.modal(`<div class="mh">Sett varegruppe</div><div class="mb"><p class="small muted">Gjeld vara i varelista, så ho følgjer med i alle teljingar og rapportar. Linjer utan vare i varelista blir ikkje endra.</p><div class="fld"><label>Varegruppe</label><input class="inp" id="m-v" list="m-grl" placeholder="t.d. Jernvarer"><datalist id="m-grl">${grupper.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div></div><div class="mf"><button class="btn" data-act="close-modal">Avbryt</button><button class="btn pri" data-act="modal-ok">Lagre</button></div>`);
+  },
+  sek(){ UI._cb = () => { const s = $('#m-v').value; if (!s) return; let n = 0; linjerValde().forEach(l => { if (OPS.endreLinje(l, 'sek', s)) n++; }); done(`${n} linjer flytta til ${s}`); }; UI.modal(`<div class="mh">Flytt ${UI.sel.size} linjer</div><div class="mb"><div class="fld"><label>Til seksjon</label>${sekSel('m-v', '', 'Vel seksjon')}</div></div><div class="mf"><button class="btn" data-act="close-modal">Avbryt</button><button class="btn pri" data-act="modal-ok">Flytt</button></div>`); },
+  del(){ UI.confirm(`Slette ${UI.sel.size} linjer?`, 'Linjene blir markerte som sletta (same som i teljeappen) og kan gjenopprettast. Endringa blir loggført.', 'Slett', () => { const g = ($('#m-grunn') || {}).value || ''; let n = 0; linjerValde().forEach(l => { if (OPS.endreLinje(l, 'deleted', true, g)) n++; }); UI.sel.clear(); done(`${n} linjer sletta`); }, {dng:true, grunn:true, grunnPh:'t.d. talt dobbelt'}); },
+  exp(){ EXP.lines(linjerValde(), 'xlsx', 'Utval'); }
+};
+function done(msg){ UI.closeModal(); saveKO(); rebuild(); UI.render(); UI.toast(msg, 'ok'); scheduleFlush(); }
+
+/* inline redigering i tabellar */
+function startEdit(td){
+  if (locked() || td.querySelector('input')) return;
+  const l = D.T.linjer[td.dataset.lid], f = td.dataset.f; if (!l) return;
+  const v = f === 'pris' ? (harPris(l) ? String(l.pris).replace('.', ',') : '') : f === 'antal' ? String(l.antal ?? '').replace('.', ',') : f === 'mva' ? String(l.mva) : (l[f] ?? '');
+  td.innerHTML = `<input class="cell" value="${esc(v)}" ${f === 'merknad' ? 'style="text-align:left;min-width:160px"' : 'inputmode="decimal"'} aria-label="${esc(FELTNAMN[f])}">`;
+  const i = td.querySelector('input'); i.focus(); i.select();
+  let ferdig = false;
+  const commit = (move) => {
+    if (ferdig) return; ferdig = true;
+    const raw = i.value.trim(); let val;
+    if (f === 'merknad') val = raw;
+    else if (f === 'pris'){ if (raw === ''){ val = null; } else { val = parseNum(raw); if (isNaN(val) || val < 0){ UI.toast('Ugyldig pris', 'err'); ferdig = false; i.focus(); return; } val = round2(val); } }
+    else if (f === 'antal'){ val = parseNum(raw); if (isNaN(val) || val < 0){ UI.toast('Ugyldig mengd', 'err'); ferdig = false; i.focus(); return; } val = Math.round(val * 1000) / 1000; }
+    else if (f === 'mva'){ val = parseNum(raw); if (!MVA_SATSAR.includes(val)){ UI.toast('Mva må vere 25, 15, 12 eller 0', 'err'); ferdig = false; i.focus(); return; } }
+    const ch = OPS.endreLinje(l, f, val);
+    if (ch){ saveKO(); rebuild(); scheduleFlush(); }
+    UI.pendingRefresh = false; UI.render();
+    if (move){ const cells = $$(`td.ed[data-f="${f}"]`); const ix = cells.findIndex(c => c.dataset.lid === l.id); const nx = cells[ix + (move > 0 ? 1 : -1)]; if (nx) startEdit(nx); }
+  };
+  i.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commit(1); } else if (e.key === 'Escape'){ ferdig = true; UI.render(); } else if (e.key === 'Tab'){ e.preventDefault(); commit(e.shiftKey ? -1 : 1); } });
+  i.addEventListener('blur', () => setTimeout(() => commit(0), 60));
+}
+/* pris-arbeidsflate */
+function prisVerknad(k, raw){
+  const c = CALC.get(), v = c.varer.get(k); if (!v) return '';
+  const p = parseNum(raw); if (raw.trim() === '' || isNaN(p) || p < 0) return '';
+  const modus = UI.st('utanpris').modus;
+  let d = 0; v.linjer.forEach(l => { if (modus === 'utan' && harPris(l)) return; const a = lineCalc(l).kost, b = lineCalc({...l, pris:p}).kost; d += b - a; });
+  return `<span class="${d >= 0 ? 'up' : ''}">${d >= 0 ? '+' : '−'}${kr(Math.abs(d))} kr</span><div class="tiny muted">→ ${kr0(c.tot.kost + d)} kr totalt</div>`;
+}
+function lagrePris(inp){
+  const k = inp.dataset.k, raw = inp.value.trim(); if (raw === '') return false;
+  const p = parseNum(raw); if (isNaN(p) || p < 0){ UI.toast('Ugyldig pris', 'err'); return false; }
+  const v = CALC.get().varer.get(k); if (!v) return false;
+  const alle = UI.st('utanpris').modus !== 'utan';
+  const n = OPS.settPris(v.key, v.linjer, round2(p), alle);
+  saveKO(); rebuild(); scheduleFlush();
+  UI.toast(`Pris ${kr(p)} kr sett på «${v.namn}»${n ? ` (${n} linjer)` : ''}`, 'ok');
+  return true;
+}
+
+/* ------------------------------ hendingar ------------------------------ */
+function setF(path, val){ const [v, k] = path.split('.'); UI.st(v)[k] = val; UI.page[v] = 0; if (v === 'varer') UI.page.varerv = 0; }
+const ACT = {
+  menu:() => $('.side').classList.toggle('on'),
+  go:el => { const f = el.dataset.f ? {[el.dataset.f]:el.dataset.fv} : null; UI.closeDrawer(); UI.go(el.dataset.v, f); },
+  'go-varer-grp':el => UI.go('varer', {grp:el.dataset.id, modus:'varer'}),
+  noop:() => {},
+  'pull-now':() => POLL.now(true),
+  'flush-now':() => flush().then(() => UI.toast('Lagra', 'ok')).catch(e => UI.toast(e.message, 'err')),
+  tema:() => { const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; lsSet(LSK.theme, cur); applyTheme(); },
+  'open-sek':el => UI.open('sek', el.dataset.id), 'open-tel':el => UI.open('tel', el.dataset.id), 'open-vare':el => UI.open('vare', el.dataset.id),
+  'close-drawer':() => UI.closeDrawer(), 'close-modal':() => UI.closeModal(),
+  'modal-ok':() => { const cb = UI._cb; if (cb) cb(); },
+  setf:el => { setF(el.dataset.k, el.dataset.v); UI.sel.clear(); UI.render(); },
+  tog:el => { const [v, k] = el.dataset.k.split('.'); UI.st(v)[k] = el.dataset.cur !== '1'; UI.render(); },
+  'tog-chk':el => { const [v, k] = el.dataset.k.split('.'); UI.st(v)[k] = el.checked; UI.refresh(); UI.drawerRender(); },
+  'clear-f':el => { const m = UI.st(el.dataset.v).modus; UI.f[el.dataset.v] = {modus:m}; UI.render(); },
+  sort:el => { const tab = el.closest('table').dataset.tab || UI.v; const st = UI.st(tab); if (st.sort === el.dataset.k) st.dir = st.dir === 'desc' ? 'asc' : 'desc'; else { st.sort = el.dataset.k; st.dir = ['antal','pris','inkl','kost','tid'].includes(el.dataset.k) ? 'desc' : 'asc'; } UI.drawer && tab.startsWith('dr-') ? UI.drawerRender() : UI.render(); },
+  vsort:el => { const st = UI.st('varer'); if (st.vsort === el.dataset.k) st.vdir = st.vdir === 'desc' ? 'asc' : 'desc'; else { st.vsort = el.dataset.k; st.vdir = ['n','u','pris','i','ko'].includes(el.dataset.k) ? 'desc' : 'asc'; } UI.render(); },
+  page:el => { UI.page[el.dataset.v] = +el.dataset.p; UI.render(); window.scrollTo(0, 0); },
+  cols:() => { const s = UI.st('varer'); s.colmenu = !s.colmenu; UI.render(); },
+  col:el => { const cur = (lsGet(LSK.cols, null) || LCOLS.filter(x => x[2]).map(x => x[0])); const k = el.dataset.k; const n = el.checked ? LCOLS.map(x => x[0]).filter(x => cur.includes(x) || x === k) : cur.filter(x => x !== k); lsSet(LSK.cols, n.length ? n : ['namn']); UI.render(); },
+  sel:el => { const id = el.dataset.lid; el.checked ? UI.sel.add(id) : UI.sel.delete(id); UI.render(); },
+  'sel-all':el => { const ls = UI._varerFilter || []; if (el.checked) ls.forEach(l => UI.sel.add(l.id)); else UI.sel.clear(); UI.render(); },
+  'sel-none':() => { UI.sel.clear(); UI.render(); },
+  mass:el => MASS[el.dataset.op](),
+  edit:el => startEdit(el),
+  'del-line':el => { const l = D.T.linjer[el.dataset.lid]; UI.confirm('Slette linja?', `«${esc(l.namn)}» – ${qty(parseNum(l.antal))} ${esc(l.eining || 'stk')} i ${esc(l.sek)}, talt av ${esc(l.tellar || '?')}. Linja kan gjenopprettast.`, 'Slett', () => { OPS.endreLinje(l, 'deleted', true, ($('#m-grunn') || {}).value || ''); done('Linja er sletta'); UI.drawerRender(); }, {dng:true, grunn:true}); },
+  undel:el => { const l = D.T.linjer[el.dataset.lid]; OPS.endreLinje(l, 'deleted', false); done('Linja er gjenoppretta'); UI.drawerRender(); },
+  'vare-pris':el => { const v = CALC.get().varer.get(el.dataset.k); const raw = $('#v-pris').value.trim(); const p = parseNum(raw); if (!v) return; if (raw === '' || isNaN(p) || p < 0) return UI.toast('Skriv ein gyldig pris (0 eller meir)', 'err'); const n = OPS.settPris(v.key, v.linjer, round2(p), true); done(`Pris lagra på ${n} linjer`); UI.drawerRender(); },
+  'sek-godkjenn':el => { const id = el.dataset.id, S = CALC.get().sek[id]; const w = S.utan ? ` ${S.utan} linjer manglar pris.` : ''; UI.confirm(`Godkjenne ${id} ${S.s.namn}?`, `Seksjonen blir merka ferdig og godkjend. Det synest i teljeappen.${w}`, 'Godkjenn', () => { OPS.settStatus(id, true, true); done(`${id} er godkjend`); UI.drawerRender(); }); },
+  'sek-opne':el => { const id = el.dataset.id; UI.confirm(`Opne ${id} att?`, 'Seksjonen blir sett tilbake til «pågår», så teljarane kan halde fram.', 'Opne att', () => { OPS.settStatus(id, false, false); const g = ($('#m-grunn') || {}).value; if (g) KO.logg[KO.logg.length - 1].grunn = g; done(`${id} er opna att`); UI.drawerRender(); }, {grunn:true}); },
+  'ok-dobbel':el => { const a = CALC.get().avvik.find(x => x.id === el.dataset.id); if (!a) return; OPS.godkjennDobbel(a.dobbel); done('Godkjent'); UI.drawerRender(); },
+  'ok-avvik':el => { const a = CALC.get().avvik.find(x => x.id === el.dataset.id); if (!a) return; UI.confirm('Merke som kontrollert?', `<b>${esc(a.tittel)}</b><br><span class="small muted">${esc(a.detalj)}</span>`, 'Kontrollert', () => { OPS.kontrollert(a, ($('#m-grunn') || {}).value || ''); done('Merka som kontrollert'); UI.drawerRender(); }, {grunn:true, grunnPh:'Valfritt notat'}); },
+  unkontroll:el => { if (el.dataset.id.startsWith('dobbel:')){ const k = el.dataset.id.slice(7); const d = D.T.dobbel[k]; if (d){ KO.dobbel[k] = {...d, ok:false, updatedAt:nowISO()}; logg('kontroll', 'Oppheva godkjenning av fleire registreringar', {felt:'dobbel', ny:'ikkje godkjent'}); } } else OPS.angreKontroll(el.dataset.id); done('Oppheva'); },
+  lock:() => { const c = CALC.get(); const w = []; if (c.utanVarer.length) w.push(`${c.utanVarer.length} varer manglar pris`); if (c.avvikOpne.length) w.push(`${c.avvikOpne.length} avvik er opne`); const ik = c.sekList.filter(S => !S.ferdig && S.n).length; if (ik) w.push(`${ik} seksjonar er ikkje ferdige`); UI.confirm('Godkjenne og låse varetellinga?', `Endeleg lagerverdi: <b>${kr(c.tot.kost)} kr</b>.${w.length ? '<br><br><span style="color:var(--orange)">Merk: ' + w.join(', ') + '.</span>' : ''}<br><br>Teljeappen vil ikkje ta imot fleire endringar.`, 'Godkjenn og lås', () => { OPS.laas(true, ($('#m-grunn') || {}).value || ''); done('Varetellinga er godkjend og låst'); }, {grunn:!!w.length, grunnPh:'Kvifor godkjenne trass i merknadene?'}); },
+  reopen:() => UI.confirm('Opne varetellinga att?', 'Teljeappen tek imot endringar igjen. Krev grunngiving.', 'Opne att', () => { const g = ($('#m-grunn') || {}).value.trim(); if (!g) return UI.toast('Skriv ei grunngiving', 'err'); OPS.laas(false, g); done('Varetellinga er opna att'); }, {grunn:true, dng:true}),
+  'save-meta':() => { const T = D.T, p = {}; ['namn','firma','orgnr','stad','perDato'].forEach(k => { const v = $('#m-' + k).value.trim(); if (v !== String(T.meta[k] ?? '')) p[k] = v; }); const a = parseNum($('#m-avanse').value); if (isNaN(a) || a < 0 || a >= 100) return UI.toast('Avanse må vere mellom 0 og 99 %', 'err'); if (a !== parseNum(T.meta.avanse)) p.avanse = a; if (!Object.keys(p).length) return UI.toast('Ingen endringar'); OPS.settMeta(p); done('Lagra – verdiane er rekna om'); },
+  'save-pref':() => { lsSet(LSK.admin, $('#s-admin').value.trim()); lsSet(LSK.poll, +$('#s-poll').value); lsSet(LSK.theme, $('#s-tema').value); POLL.ms = +$('#s-poll').value * 1000; POLL.start(); applyTheme(); UI.render(); UI.toast('Lagra', 'ok'); },
+  logout:() => UI.confirm('Logge ut?', 'Nøkkelen blir fjerna frå denne nettlesaren – òg for teljeappen på denne maskina.', 'Logg ut', () => { setToken(''); location.reload(); }, {dng:true}),
+  'byt-telling':el => { lsSet(LSK.tid, el.dataset.id); location.reload(); },
+  'exp-varer':el => EXP.lines(UI._varerFilter || [], el.dataset.fmt, 'Varer'),
+  'exp-rapport':el => EXP.rapport(el.dataset.r, el.dataset.fmt, {sek:el.dataset.sek, tel:el.dataset.tel}),
+  login:() => { const t = $('#tok').value.trim(); if (!t) return; setToken(t); location.reload(); }
+};
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]'); if (nav){ e.preventDefault(); UI.closeDrawer(); UI.go(nav.dataset.nav); return; }
+  const el = e.target.closest('[data-act]'); if (!el) { if (UI.st('varer').colmenu && !e.target.closest('.colmenu')){ UI.st('varer').colmenu = false; UI.render(); } return; }
+  const a = el.dataset.act;
+  if (a === 'sel' || a === 'sel-all' || a === 'col' || a === 'tog-chk'){ ACT[a](el); return; }
+  if (el.closest('tr[data-act]') && el !== el.closest('tr[data-act]') && el.closest('[data-act]') !== el.closest('tr[data-act]')){ /* knapp inne i klikkbar rad */ }
+  if (ACT[a]){ e.preventDefault(); e.stopPropagation(); ACT[a](el); }
+});
+let qT = null;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f){ clearTimeout(qT); const d = t.type === 'search' ? 220 : 0; qT = setTimeout(() => { const pos = t.selectionStart; setF(t.dataset.f, t.value); UI.sel.clear(); UI.pendingRefresh = false; UI.render(); const n = $(`[data-f="${t.dataset.f}"]`); if (n && n.type === 'search'){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } }, d); return; }
+  if (t.classList.contains('pin')){ const c = $(`[data-imp="${CSS.escape(t.dataset.k)}"]`); if (c) c.innerHTML = prisVerknad(t.dataset.k, t.value); }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.f && t.tagName === 'SELECT'){ setF(t.dataset.f, t.value); UI.sel.clear(); UI.pendingRefresh = false; UI.render(); } });
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.classList && t.classList.contains('pin')){
+    const all = $$('input.pin'); const i = all.indexOf(t);
+    if (e.key === 'Enter'){ e.preventDefault(); const nextK = all[i + 1] && all[i + 1].dataset.k; if (lagrePris(t)){ UI.pendingRefresh = false; UI.render(); const n = nextK ? $(`input.pin[data-k="${CSS.escape(nextK)}"]`) : $('input.pin'); if (n) n.focus(); } else if (all[i + 1]) all[i + 1].focus(); }
+    else if (e.key === 'ArrowDown' && all[i + 1]){ e.preventDefault(); all[i + 1].focus(); }
+    else if (e.key === 'ArrowUp' && all[i - 1]){ e.preventDefault(); all[i - 1].focus(); }
+    return;
+  }
+  if (e.key === 'Escape'){ if ($('#modal').classList.contains('on')) UI.closeModal(); else if (UI.drawer) UI.closeDrawer(); }
+  if (e.key === 'Enter' && $('#modal').classList.contains('on') && t.tagName !== 'TEXTAREA'){ e.preventDefault(); ACT['modal-ok'](); }
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName)){ const s = $('#main input[type=search]'); if (s){ e.preventDefault(); s.focus(); } }
+});
+document.addEventListener('focusout', () => setTimeout(() => { if (UI.pendingRefresh && !document.activeElement.matches('input,select,textarea')) UI.refresh(); }, 120));
+window.addEventListener('hashchange', () => { const v = location.hash.replace(/^#\/?/, '').split('?')[0]; if (v && v !== UI.v && V[v]){ UI.v = v; UI.render(); } });
+window.addEventListener('online', () => { UI.render(); POLL.now(); if (koTal()) scheduleFlush(100); });
+window.addEventListener('offline', () => UI.render());
+window.addEventListener('beforeunload', e => { if (koTal()){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ------------------------------ henting med jamne mellomrom ------------------------------ */
+const POLL = {
+  ms:(lsGet(LSK.poll, 20) || 20) * 1000, t:null, busy:false,
+  start(){ clearInterval(this.t); this.t = setInterval(() => { if (!document.hidden) this.now(); }, window.KRB_TEST_FAST ? 1500 : this.ms); },
+  async now(force){
+    if (this.busy) return; this.busy = true; D.sync.busy = true; UI.syncPill();
+    try{
+      const ch = await pull(!!force);
+      D.sync.last = nowISO(); if (D.sync.state !== 'feil' || !koTal()) { D.sync.state = 'ok'; D.sync.err = ''; }
+      if (!D.arkiv2025Lasta){ D.arkiv2025Lasta = true; lastArkiv(); }
+      if (koTal()) scheduleFlush(200);
+      if (ch || force) UI.refresh(); else UI.syncPill();
+    }catch(e){ D.sync.state = e.net ? 'offline' : 'feil'; D.sync.err = e.message; if (e.status === 401) return visLogin('Nøkkelen er ugyldig eller utgått.'); UI.syncPill(); if (!D.T) UI.render(); }
+    finally{ this.busy = false; D.sync.busy = false; UI.syncPill(); }
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) POLL.now(); });
+async function lastArkiv(){
+  try{
+    const g = await ghGetJson(`${ghCfg().dir}/arkiv/2025.json`); const a = g.json; if (!a || !Array.isArray(a.pages)) return;
+    let inkl = 0, eks = 0; a.pages.forEach(p => { const s = parseNum(p.sum) || 0; inkl += s; eks += s / (1 + (parseNum(p.rate) || 0)); });
+    const av = parseNum(a.avanse); const avF = av > 1 ? av / 100 : av;
+    D.arkiv2025 = {dato:a.dato, merknad:a.merknad, sider:a.pages.length, inkl:round2(inkl), eks:round2(eks), kost:round2(eks * (1 - (avF || 0))), locked:a.locked};
+    if (UI.v === 'okonomi' || UI.v === 'ferdig') UI.refresh();
+  }catch(e){}
+}
+function applyTheme(){ const t = lsGet(LSK.theme, 'auto'); const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }
+function visLogin(msg){
+  document.body.innerHTML = `<div class="login card"><div style="display:flex;gap:12px;align-items:center"><img src="../logo.png" alt="" style="height:38px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Varetelling – kontrollsenter</h1><div class="muted">Krambua Bensin &amp; Storkiosk</div></div></div>
+    ${msg ? `<div class="banner err" style="margin-top:16px">${ico('alert')}<span>${esc(msg)}</span></div>` : ''}
+    <p>Dashboardet brukar same GitHub-nøkkel som teljeappen. Har du kopla til teljeappen i denne nettlesaren, blir du logga inn automatisk.</p>
+    <div class="fld"><label for="tok">GitHub-nøkkel (token)</label><input class="inp" id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <button class="btn pri" data-act="login">Logg inn</button> <a class="btn ghost" href="../telling/">Til teljeappen</a>
+    <p class="small muted" style="margin-bottom:0">Nøkkelen blir berre lagra i denne nettlesaren.</p></div><div class="toast-w" id="toasts"></div>`;
+}
+async function init(){
+  applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  if (!getToken()) return visLogin('');
+  UI.shell();
+  const h = location.hash.replace(/^#\/?/, '').split('?')[0]; if (V[h]) UI.v = h;
+  UI.render();
+  if (koTal()) rebuild();
+  await POLL.now(true);
+  UI.render();
+  POLL.start();
+}
+window.addEventListener('DOMContentLoaded', init);
+
+
+</script>
+</body>
+</html>

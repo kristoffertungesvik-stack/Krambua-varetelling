@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Byggjer dashboard/index.html frå src/. Seksjonar og område blir henta frå teljeappen, så dei alltid er like."""
+import re, os
+H = os.path.dirname(os.path.abspath(__file__))
+app = open(os.path.join(H, '..', 'telling', 'index.html'), encoding='utf-8').read()
+def blokk(namn):
+    m = re.search(r'^const ' + namn + r' = .*?;\n(?=const |/\*|function |let )', app, re.S | re.M)
+    assert m, namn
+    return m.group(0)
+konst = '/* Henta frå telling/index.html ved bygging */\n' + blokk('OMRADE') + blokk('SEKSJONAR')
+js = ''.join(open(os.path.join(H, 'src', f), encoding='utf-8').read() + '\n' for f in ['core.js', 'calc.js', 'ui.js', 'views.js', 'export.js', 'app.js'])
+js = js.replace('/*@@APPKONST@@*/', konst)
+css = open(os.path.join(H, 'src', 'style.css'), encoding='utf-8').read()
+html = f'''<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#DE1E2A">
+<title>Varetelling – kontrollsenter</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+{css}
+</style>
+</head>
+<body>
+<noscript>Dashboardet krev JavaScript.</noscript>
+<script>
+{js}
+</script>
+</body>
+</html>
+'''
+open(os.path.join(H, 'index.html'), 'w', encoding='utf-8').write(html)
+print('ok', len(html))
