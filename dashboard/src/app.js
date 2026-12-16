@@ -150,6 +150,7 @@ const ACT = {
   'byt-telling':el => { lsSet(LSK.tid, el.dataset.id); location.reload(); },
   'exp-varer':el => EXP.lines(UI._varerFilter || [], el.dataset.fmt, 'Varer'),
   'exp-rapport':el => EXP.rapport(el.dataset.r, el.dataset.fmt, {sek:el.dataset.sek, tel:el.dataset.tel}),
+  installer:async () => { if (!INSTALL) return; INSTALL.prompt(); const r = await INSTALL.userChoice; INSTALL = null; UI.render(); if (r.outcome === 'accepted') UI.toast('Installerer …', 'ok'); },
   login:() => { const t = $('#tok').value.trim(); if (!t) return; setToken(t); location.reload(); }
 };
 document.addEventListener('click', e => {
@@ -232,4 +233,10 @@ async function init(){
   UI.render();
   POLL.start();
 }
+/* installerbar app */
+let INSTALL = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.v === 'innstillingar') UI.refresh(); });
+window.addEventListener('appinstalled', () => { INSTALL = null; UI.toast('Kontrollsenteret er installert', 'ok'); });
+const erInstallert = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(() => {}));
 window.addEventListener('DOMContentLoaded', init);

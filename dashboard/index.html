@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#DE1E2A">
-<title>Varetelling – kontrollsenter</title>
-<link rel="icon" href="../icon-192.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#1C1C1E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kontrollsenter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Krambua Kontrollsenter</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
   --bg:#F5F5F7;--panel:#FFFFFF;--panel2:#FAFAFC;--line:#E5E5EA;--line2:#D1D1D6;
@@ -1318,6 +1324,7 @@ const V = {
           <div class="fld"><label for="s-poll">Hent nye data kvar</label><select class="inp" id="s-poll">${[10,20,30,60].map(s => `<option value="${s}" ${POLL.ms === s * 1000 ? 'selected' : ''}>${s}. sekund</option>`).join('')}</select></div>
           <div class="fld"><label for="s-tema">Tema</label><select class="inp" id="s-tema">${[['auto','Følg maskina'],['light','Lyst'],['dark','Mørkt']].map(([v, l]) => `<option value="${v}" ${tema === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
           <button class="btn pri" data-act="save-pref">Lagre</button></div></div>
+        <div class="card"><div class="card-h"><h2>Installer som app</h2></div><div class="card-b" style="display:flex;gap:14px;align-items:center"><img src="icon-192.png" alt="" style="width:56px;height:56px;border-radius:13px;flex:none"><div style="flex:1">${erInstallert() ? '<b>Installert</b><div class="small muted">Du brukar kontrollsenteret som eigen app.</div>' : INSTALL ? '<b>Krambua Kontrollsenter</b><div class="small muted">Eiga app med eige ikon, utan nettlesarlinja.</div>' : /iphone|ipad|ipod/i.test(navigator.userAgent) ? '<b>På iPhone/iPad</b><div class="small muted">Trykk Del-knappen i Safari og vel «Legg til på Hjem-skjerm».</div>' : '<b>Krambua Kontrollsenter</b><div class="small muted">Bruk installer-ikonet i adresselinja (Chrome/Edge), eller menyen → «Installer appen» / «Legg til på startskjermen».</div>'}</div>${INSTALL && !erInstallert() ? '<button class="btn pri" data-act="installer">Installer</button>' : ''}</div></div>
         <div class="card"><div class="card-h"><h2>Tilkopling og tilgang</h2></div><div class="card-b"><dl class="dlist">
           <dt>Repo</dt><dd class="mono">${esc(cfg.owner)}/${esc(cfg.repo)}</dd><dt>Teljing</dt><dd>${esc(TID())}</dd><dt>Nøkkel</dt><dd>${getToken() ? 'Lagra i denne nettlesaren (same som teljeappen)' : 'Manglar'}</dd>
           <dt>Denne eininga</dt><dd class="mono">${esc(DEV)}</dd><dt>Ventande</dt><dd>${koTal()} endringar</dd><dt>Sist lagra</dt><dd>${esc(fmtDT(D.sync.saved) || '–')}</dd></dl>
@@ -1671,6 +1678,7 @@ const ACT = {
   'byt-telling':el => { lsSet(LSK.tid, el.dataset.id); location.reload(); },
   'exp-varer':el => EXP.lines(UI._varerFilter || [], el.dataset.fmt, 'Varer'),
   'exp-rapport':el => EXP.rapport(el.dataset.r, el.dataset.fmt, {sek:el.dataset.sek, tel:el.dataset.tel}),
+  installer:async () => { if (!INSTALL) return; INSTALL.prompt(); const r = await INSTALL.userChoice; INSTALL = null; UI.render(); if (r.outcome === 'accepted') UI.toast('Installerer …', 'ok'); },
   login:() => { const t = $('#tok').value.trim(); if (!t) return; setToken(t); location.reload(); }
 };
 document.addEventListener('click', e => {
@@ -1753,6 +1761,12 @@ async function init(){
   UI.render();
   POLL.start();
 }
+/* installerbar app */
+let INSTALL = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.v === 'innstillingar') UI.refresh(); });
+window.addEventListener('appinstalled', () => { INSTALL = null; UI.toast('Kontrollsenteret er installert', 'ok'); });
+const erInstallert = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(() => {}));
 window.addEventListener('DOMContentLoaded', init);
 
 
