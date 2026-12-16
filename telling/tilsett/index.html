@@ -176,6 +176,14 @@ table.t tr.sum td{font-weight:800;border-top:2px solid var(--slate);border-botto
 .namelist .btn.on{background:var(--slate);color:#fff}
 #scanner{position:fixed;inset:0;background:#000;z-index:95}
 #scanner[hidden]{display:none}
+#scan-velg{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:3;background:rgba(255,255,255,.97);border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto}
+#scan-velg[hidden]{display:none}
+#scan-velg .sv-t{font-weight:700;font-size:15px;color:#1C1C1E;text-align:center;padding:2px 0 4px}
+#scan-velg .sv-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid #D1D1D6;background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;color:#1C1C1E;cursor:pointer}
+#scan-velg .sv-b span{font-size:13px;color:#6E6E73}
+#scan-velg .sv-b:active{background:#F2F2F7}
+#scan-velg .sv-x{align-items:center;color:#DE1E2A;font-weight:600;background:#F9F9FB}
+
 #scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #scanner .frame{position:absolute;left:8%;right:8%;top:32%;height:28%;border:3px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
 #scanner .frame::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:#FF4D4D;box-shadow:0 0 8px #FF4D4D}
@@ -555,7 +563,7 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 <div id="scanner" hidden>
   <video id="scan-video" playsinline muted autoplay></video>
   <div class="frame"></div>
-  <div class="top"><div id="scan-msg">Rett kameraet mot strekkoden</div><div id="scan-info"></div></div>
+  <div class="top"><div id="scan-msg">Hald strekkoden inne i ramma</div><div id="scan-info"></div></div>
   <div id="hurtig-panel"></div>
   <div class="bot"><button class="btn" id="scan-torch" data-act="scan-torch">Lys</button><button class="btn" id="scan-cam" data-act="scan-cam">Byt kamera</button><button class="btn" data-act="scan-manual">Skriv inn</button><button class="btn primary" data-act="scan-close">Lukk</button></div>
 </div>
@@ -1457,7 +1465,7 @@ const Scanner = {
     try{
       const [det] = await Promise.all([this.getDetector(), this.startCam()]);
       if (!this.active || my !== this.seq) return;
-      this.setTop('Rett kameraet mot strekkoden');
+      this.setTop('Hald strekkoden inne i ramma');
       this.loop(my);
       clearTimeout(this.hintTimer);
       this.hintTimer = setTimeout(() => { if (this.active && my === this.seq) this.setTop('Les han ikkje? Hald telefonen 15–25 cm unna, ha godt lys' + (this.cams.length > 1 ? ', eller trykk «Byt kamera»' : '') + '.'); }, 9000);
@@ -1513,29 +1521,29 @@ const Scanner = {
     const nx = this.cams[(i + 1) % this.cams.length];
     lsSet(LS_CAM, nx.deviceId);
     this.setTop('Byter kamera …');
-    try{ await this.startCam(nx.deviceId); this.setTop('Rett kameraet mot strekkoden'); }
+    try{ await this.startCam(nx.deviceId); this.setTop('Hald strekkoden inne i ramma'); }
     catch(e){ lsSet(LS_CAM, null); this.setTop('Klarte ikkje byte kamera'); try{ await this.startCam(); }catch(e2){} }
   },
   loop(my){
     const video = $('#scan-video');
     const step = async () => {
       if (!this.active || my !== this.seq) return;
-      if (!this.busy && !(this.hurtig && Hurtig.pause) && video.readyState >= 2 && video.videoWidth){
+      if (!this.busy && !this.velgOpen && !(this.hurtig && Hurtig.pause) && video.readyState >= 2 && video.videoWidth){
         this.busy = true;
         try{
-          let src = video;
-          if (this.engine !== 'innebygd'){
-            const max = this.engine === 'zxing-js' ? 960 : 1280;
-            const k = Math.min(1, max / video.videoWidth);
-            const c = this.canvas || (this.canvas = document.createElement('canvas'));
-            c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
-            c.getContext('2d', {willReadFrequently:true}).drawImage(video, 0, 0, c.width, c.height);
-            src = c;
-          }
-          const r = await this.det.detect(src);
-          const hits = (r || []).map(x => x && x.rawValue ? String(x.rawValue).trim() : '').filter(Boolean);
-          if (this.hurtig){ if (this.active && my === this.seq) Hurtig.frame(hits); }
-          else if (hits.length && this.active && my === this.seq){ this.busy = false; return this.found(hits[0]); }
+          // Les berre det som er inne i sikteramma (med litt slark), så kodar ved sida av blir ignorerte
+          const cr = this.cropRect(video);
+          const max = this.engine === 'zxing-js' ? 960 : 1280;
+          const k = Math.min(1, max / cr.w);
+          const c = this.canvas || (this.canvas = document.createElement('canvas'));
+          c.width = Math.max(1, Math.round(cr.w * k)); c.height = Math.max(1, Math.round(cr.h * k));
+          c.getContext('2d', {willReadFrequently:true}).drawImage(video, cr.x, cr.y, cr.w, cr.h, 0, 0, c.width, c.height);
+          const r = await this.det.detect(c);
+          const val = this.pick(r, c.width, c.height);
+          if (!this.active || my !== this.seq || this.velgOpen){ /* avbrote */ }
+          else if (val.velg){ this.visVelg(val.velg); }
+          else if (this.hurtig){ Hurtig.frame(val.codes); }
+          else if (val.codes.length){ this.busy = false; return this.found(val.codes[0]); }
         }catch(e){}
         this.busy = false;
         this.setInfo('Lesar: ' + this.engine + (this.camInfo ? ' · ' + this.camInfo : ''));
@@ -1544,10 +1552,64 @@ const Scanner = {
     };
     step();
   },
+  /* Sikteramma (.frame) omrekna til pikslar i videoen (object-fit:cover), med 12 % slark */
+  cropRect(video){
+    const vw = video.videoWidth, vh = video.videoHeight;
+    try{
+      const f = $('#scanner .frame'), vr = video.getBoundingClientRect(), fr = f.getBoundingClientRect();
+      if (!fr.width || !vr.width) throw 0;
+      const s = Math.max(vr.width / vw, vr.height / vh);
+      const ox = (vr.width - vw * s) / 2, oy = (vr.height - vh * s) / 2;
+      const px = fr.width * 0.2, py = fr.height * 0.15;
+      let x = (fr.left - px - vr.left - ox) / s, y = (fr.top - py - vr.top - oy) / s;
+      let w = (fr.width + 2 * px) / s, h = (fr.height + 2 * py) / s;
+      x = Math.max(0, x); y = Math.max(0, y); w = Math.min(vw - x, w); h = Math.min(vh - y, h);
+      if (w < 40 || h < 40) throw 0;
+      return {x, y, w, h};
+    }catch(e){ return {x:0, y:0, w:vw, h:vh}; }
+  },
+  /* Vel koden nærast midten. Er fleire like nære, eller manglar posisjon, får brukaren velje sjølv. */
+  pick(r, w, h){
+    const m = new Map();
+    (r || []).forEach(x => {
+      const code = x && x.rawValue ? String(x.rawValue).trim() : ''; if (!code) return;
+      let d = null; const b = x.boundingBox;
+      if (b && isFinite(b.x) && b.width) d = Math.hypot((b.x + b.width / 2 - w / 2) / w, (b.y + b.height / 2 - h / 2) / h);
+      else if (x.cornerPoints && x.cornerPoints.length){ const p = x.cornerPoints; const cx = p.reduce((a, q) => a + q.x, 0) / p.length, cy = p.reduce((a, q) => a + q.y, 0) / p.length; d = Math.hypot((cx - w / 2) / w, (cy - h / 2) / h); }
+      if (!m.has(code) || (d != null && (m.get(code) == null || d < m.get(code)))) m.set(code, d);
+    });
+    const l = [...m.entries()].map(([code, d]) => ({code, d}));
+    if (l.length <= 1) return {codes:l.map(x => x.code)};
+    if (l.every(x => x.d != null)){
+      l.sort((a, b) => a.d - b.d);
+      if (l[0].d < l[1].d * 0.6) return {codes:[l[0].code]};
+    }
+    return {codes:[], velg:l.map(x => x.code).slice(0, 5)};
+  },
+  visVelg(codes){
+    this.velgOpen = true;
+    let el = $('#scan-velg');
+    if (!el){ el = document.createElement('div'); el.id = 'scan-velg'; $('#scanner').appendChild(el); }
+    el.innerHTML = '<div class="sv-t">Fleire strekkodar i ramma – trykk på den rette</div>' + codes.map(c => {
+      const it = (typeof lookupCode === 'function') ? lookupCode(c) : null;
+      const re = /^KRB-/i.test(c);
+      return '<button type="button" class="sv-b" data-act="scan-velg" data-code="' + esc(c) + '"><b>' + esc(it ? it.namn : (re ? 'Reol ' + c.slice(4) : 'Ukjend vare')) + '</b><span>' + esc(c) + (it && it.pris ? ' · ' + esc(String(it.pris)) + ' kr' : '') + '</span></button>';
+    }).join('') + '<button type="button" class="sv-b sv-x" data-act="scan-velg-x">Ingen av desse – skann på nytt</button>';
+    el.hidden = false;
+    try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+  },
+  velgKode(code){
+    const el = $('#scan-velg'); if (el) el.hidden = true;
+    this.velgOpen = false;
+    if (code == null) return;
+    if (this.hurtig){ Hurtig.vent = code; Hurtig.ventT = Date.now(); beep(); Hurtig.kode(code); }
+    else this.found(code);
+  },
   fail(msg){ openModal(`<h2>Kamera</h2><p>${esc(msg)}</p><p class="muted small">Du kan òg bruke ein handskannar (Bluetooth/USB) eller skrive inn strekkoden i søkefeltet.</p><div class="btnrow"><button class="btn primary" data-act="modal-close">OK</button></div>`); },
   found(code){ beep(); const cb = this.cb; this.close(); if (cb) cb(String(code).trim()); },
   stopStream(){ const v = $('#scan-video'); const s = this.stream || (v && v.srcObject); if (s && s.getTracks) s.getTracks().forEach(t => t.stop()); this.stream = null; try{ if (v) v.srcObject = null; }catch(e){} },
   close(){
+    this.velgOpen = false; { const sv = $('#scan-velg'); if (sv) sv.hidden = true; }
     this.active = false; this.seq++; clearTimeout(this.timer); clearTimeout(this.hintTimer); this.busy = false;
     if (this.hurtig){ this.hurtig = false; Hurtig.stopp(); }
     this.stopStream();
@@ -3655,6 +3717,8 @@ const ACT = {
   'scan-reol':() => Scanner.open(code => handleCode(code)),
   'scan-vare':() => Scanner.open(code => handleCode(code), '#kode'),
   'scan-close':() => Scanner.close(),
+  'scan-velg':(el) => Scanner.velgKode(el.dataset.code),
+  'scan-velg-x':() => Scanner.velgKode(null),
   'hurtig':() => Hurtig.start(),
   'hurtig-modus':el => Hurtig.setModus(el.dataset.v),
   'hurtig-ok':() => Hurtig.lagre(),
