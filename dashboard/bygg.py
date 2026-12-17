@@ -7,7 +7,7 @@ def blokk(namn):
     m = re.search(r'^const ' + namn + r' = .*?;\n(?=const |/\*|function |let )', app, re.S | re.M)
     assert m, namn
     return m.group(0)
-konst = '/* Henta frå telling/index.html ved bygging */\n' + blokk('OMRADE') + blokk('SEKSJONAR')
+konst = '/* Henta frå telling/index.html ved bygging */\n' + blokk('OMRADE') + blokk('SEKSJONAR') + re.search(r'^const EININGAR = .*?;\n', app, re.M).group(0)
 js = ''.join(open(os.path.join(H, 'src', f), encoding='utf-8').read() + '\n' for f in ['core.js', 'calc.js', 'ui.js', 'views.js', 'export.js', 'app.js'])
 js = js.replace('/*@@APPKONST@@*/', konst)
 css = open(os.path.join(H, 'src', 'style.css'), encoding='utf-8').read()

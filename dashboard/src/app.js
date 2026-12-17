@@ -65,6 +65,61 @@ const MASS = {
 };
 function done(msg){ UI.closeModal(); saveKO(); rebuild(); UI.render(); UI.toast(msg, 'ok'); scheduleFlush(); }
 
+/* full redigering av éi linje */
+function redigerLinje(lid){
+  const l = D.T.linjer[lid]; if (!l || locked()) return;
+  const harPk = !!l.pakke;
+  const fi = v => esc(v == null ? '' : String(v).replace('.', ','));
+  UI._edit = {lid, pk:harPk};
+  UI._cb = () => lagreLinje();
+  UI.modal(`<div class="mh">Rediger linje</div><div class="mb">
+    <p class="small muted" style="margin-top:0">Talt av ${esc(l.tellar || '?')} ${esc(fmtDT(l.tid))}${l.endraAv ? ' · sist endra av ' + esc(l.endraAv) : ''}</p>
+    <div class="fld"><label for="e-namn">Varenamn</label><input class="inp" id="e-namn" value="${esc(l.namn || '')}"></div>
+    <div class="seg" style="margin-bottom:12px"><button type="button" class="${harPk ? '' : 'on'}" data-act="e-modus" data-v="stk">Mengd</button><button type="button" class="${harPk ? 'on' : ''}" data-act="e-modus" data-v="pakke">Pakkar + rest</button></div>
+    <div id="e-stk" class="${harPk ? 'hide' : ''}"><div class="fld"><label for="e-antal">Mengd</label><input class="inp" id="e-antal" inputmode="decimal" value="${fi(l.antal)}"></div></div>
+    <div id="e-pk" class="${harPk ? '' : 'hide'}"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end">
+      <div class="fld"><label for="e-ptal">Pakkar</label><input class="inp" id="e-ptal" inputmode="decimal" value="${fi(l.pakke ? l.pakke.tal : '')}"></div>
+      <div class="fld"><label for="e-pper">I kvar pakke</label><input class="inp" id="e-pper" inputmode="decimal" value="${fi(l.pakke ? l.pakke.per : ((itemOf(l) || {}).perPakke || ''))}"></div>
+      <div class="fld"><label for="e-prest">+ Rest</label><input class="inp" id="e-prest" inputmode="decimal" value="${fi(l.pakke ? l.pakke.rest : '')}"></div></div></div>
+    <div id="e-sum" class="small" style="margin:-4px 0 12px;font-weight:650"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld"><label for="e-eining">Eining</label><select class="inp" id="e-eining">${[...new Set([...EININGAR, l.eining || 'stk'])].map(e => `<option ${e === (l.eining || 'stk') ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></div>
+      <div class="fld"><label for="e-pris">Pris inkl. mva (tom = manglar)</label><input class="inp" id="e-pris" inputmode="decimal" value="${harPris(l) ? fi(l.pris) : ''}"></div>
+      <div class="fld"><label for="e-mva">Mva</label>${mvaSel('e-mva', l.mva, false)}</div>
+      <div class="fld"><label for="e-sek">Seksjon</label>${sekSel('e-sek', l.sek, 'Vel seksjon')}</div></div>
+    <div class="fld"><label for="e-merknad">Merknad</label><input class="inp" id="e-merknad" value="${esc(l.merknad || '')}"></div>
+    <div class="fld"><label for="m-grunn">Grunngiving (valfritt, blir loggført)</label><input class="inp" id="m-grunn"></div>
+  </div><div class="mf"><button class="btn" data-act="close-modal">Avbryt</button><button class="btn pri" data-act="modal-ok">Lagre</button></div>`);
+  eSum();
+}
+function eVals(){
+  const pk = UI._edit.pk;
+  const tal = parseNum($('#e-ptal').value) || 0, per = parseNum($('#e-pper').value) || 0, rest = parseNum($('#e-prest').value) || 0;
+  const antal = pk ? round2(tal * per + rest) : parseNum($('#e-antal').value);
+  return {pk, tal, per, rest, antal};
+}
+function eSum(){
+  const el = $('#e-sum'); if (!el) return; const v = eVals(); const eining = $('#e-eining').value;
+  if (v.pk) el.innerHTML = v.tal > 0 && !(v.per > 0) ? '<span style="color:var(--red)">Skriv kor mange det er i kvar pakke</span>' : `${qty(v.tal)} × ${qty(v.per)}${v.rest ? ' + ' + qty(v.rest) : ''} = ${qty(v.antal)} ${esc(eining)}`;
+  else el.innerHTML = '';
+}
+function lagreLinje(){
+  const l = D.T.linjer[UI._edit.lid]; if (!l) return UI.closeModal();
+  const v = eVals();
+  const namn = $('#e-namn').value.trim(); if (!namn) return UI.toast('Varenamn kan ikkje vere tomt', 'err');
+  if (v.pk && v.tal > 0 && !(v.per > 0)) return UI.toast('Skriv kor mange det er i kvar pakke', 'err');
+  if (isNaN(v.antal) || v.antal <= 0) return UI.toast('Mengda må vere større enn 0', 'err');
+  const prisRaw = $('#e-pris').value.trim(); const pris = prisRaw === '' ? null : parseNum(prisRaw);
+  if (pris !== null && (isNaN(pris) || pris < 0)) return UI.toast('Ugyldig pris', 'err');
+  const sek = $('#e-sek').value; if (!sek) return UI.toast('Vel seksjon', 'err');
+  const patch = {namn, antal:Math.round(v.antal * 1000) / 1000, eining:$('#e-eining').value, pris:pris === null ? null : round2(pris), mva:+$('#e-mva').value, sek, merknad:$('#e-merknad').value.trim()};
+  if (v.pk){ patch.pakke = {tal:v.tal, per:v.per, rest:v.rest}; patch.modus = 'pakke'; if (l.vekt) patch.vekt = null; }
+  else if (l.pakke){ patch.pakke = null; patch.modus = 'stk'; }
+  const ch = OPS.endreFelt(l, patch, ($('#m-grunn') || {}).value || '');
+  if (!ch){ UI.closeModal(); return UI.toast('Ingen endringar'); }
+  done('Linja er endra'); UI.drawerRender();
+}
+
 /* inline redigering i tabellar */
 function startEdit(td){
   if (locked() || td.querySelector('input')) return;
@@ -134,6 +189,8 @@ const ACT = {
   'sel-none':() => { UI.sel.clear(); UI.render(); },
   mass:el => MASS[el.dataset.op](),
   edit:el => startEdit(el),
+  'edit-line':el => redigerLinje(el.dataset.lid),
+  'e-modus':el => { UI._edit.pk = el.dataset.v === 'pakke'; $$('#modal .seg button').forEach(b => b.classList.toggle('on', b === el)); $('#e-stk').classList.toggle('hide', UI._edit.pk); $('#e-pk').classList.toggle('hide', !UI._edit.pk); if (UI._edit.pk && !$('#e-ptal').value && !$('#e-prest').value) $('#e-prest').value = $('#e-antal').value; if (!UI._edit.pk && eVals && $('#e-ptal').value){ const t = parseNum($('#e-ptal').value) || 0, p = parseNum($('#e-pper').value) || 0, r = parseNum($('#e-prest').value) || 0; if (t * p + r > 0) $('#e-antal').value = String(round2(t * p + r)).replace('.', ','); } eSum(); },
   'del-line':el => { const l = D.T.linjer[el.dataset.lid]; UI.confirm('Slette linja?', `«${esc(l.namn)}» – ${qty(parseNum(l.antal))} ${esc(l.eining || 'stk')} i ${esc(l.sek)}, talt av ${esc(l.tellar || '?')}. Linja kan gjenopprettast.`, 'Slett', () => { OPS.endreLinje(l, 'deleted', true, ($('#m-grunn') || {}).value || ''); done('Linja er sletta'); UI.drawerRender(); }, {dng:true, grunn:true}); },
   undel:el => { const l = D.T.linjer[el.dataset.lid]; OPS.endreLinje(l, 'deleted', false); done('Linja er gjenoppretta'); UI.drawerRender(); },
   'vare-pris':el => { const v = CALC.get().varer.get(el.dataset.k); const raw = $('#v-pris').value.trim(); const p = parseNum(raw); if (!v) return; if (raw === '' || isNaN(p) || p < 0) return UI.toast('Skriv ein gyldig pris (0 eller meir)', 'err'); const n = OPS.settPris(v.key, v.linjer, round2(p), true); done(`Pris lagra på ${n} linjer`); UI.drawerRender(); },
@@ -165,6 +222,7 @@ let qT = null;
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f){ clearTimeout(qT); const d = t.type === 'search' ? 220 : 0; qT = setTimeout(() => { const pos = t.selectionStart; setF(t.dataset.f, t.value); UI.sel.clear(); UI.pendingRefresh = false; UI.render(); const n = $(`[data-f="${t.dataset.f}"]`); if (n && n.type === 'search'){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } }, d); return; }
+  if (t.closest && t.closest('#modal') && /^e-(ptal|pper|prest|antal|eining)$/.test(t.id)){ eSum(); return; }
   if (t.classList.contains('pin')){ const c = $(`[data-imp="${CSS.escape(t.dataset.k)}"]`); if (c) c.innerHTML = prisVerknad(t.dataset.k, t.value); }
 });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.f && t.tagName === 'SELECT'){ setF(t.dataset.f, t.value); UI.sel.clear(); UI.pendingRefresh = false; UI.render(); } });

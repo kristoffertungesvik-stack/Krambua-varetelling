@@ -328,6 +328,15 @@ const OPS = {
     logg('linje', `${felt === 'deleted' ? (verdi ? 'Sletta' : 'Gjenoppretta') : 'Endra ' + FELTNAMN[felt]} på «${l.namn}» i ${l.sek}`, {sek:l.sek, linje:l.id, felt, gammal, ny:verdi, grunn:grunn || ''});
     return true;
   },
+  endreFelt(l, patch, grunn){
+    /* fleire felt i éi endring (éin ny versjon av linja), kvart felt loggført */
+    const endra = Object.keys(patch).filter(f => stable(l[f]) !== stable(patch[f]));
+    if (!endra.length) return false;
+    KO.linjer[l.id] = {...l, ...patch, updatedAt:nowISO(), endraAv:adminNamn() + ' (admin)'};
+    endra.forEach(f => { if (f === 'pakke' || f === 'modus' || f === 'vekt') return; logg('linje', `Endra ${FELTNAMN[f] || f} på «${l.namn}» i ${l.sek}`, {sek:l.sek, linje:l.id, felt:f, gammal:l[f] ?? null, ny:patch[f], grunn:grunn || ''}); });
+    if (endra.includes('pakke')) logg('linje', `Endra pakkar på «${l.namn}» i ${l.sek}`, {sek:l.sek, linje:l.id, felt:'pakke', gammal:l.pakke ? pkTxt(l.pakke) : 'ingen', ny:patch.pakke ? pkTxt(patch.pakke) : 'ingen', grunn:grunn || ''});
+    return true;
+  },
   settPris(key, linjer, pris, alleLinjer){
     /* pris på vara: alle aktive linjer for vara (eller berre dei utan pris) + varelista */
     const t = nowISO(); let n = 0;
@@ -377,5 +386,6 @@ const OPS = {
     logg('avslutning', status ? 'Godkjende og låste varetellinga' : 'Opna varetellinga att', {felt:'avslutta', gammal:gl && gl.status ? 'låst' : 'open', ny:status ? 'låst' : 'open', grunn:grunn || ''});
   }
 };
+const pkTxt = p => `${p.tal} pk à ${p.per}${p.rest ? ' + ' + p.rest : ''}`;
 const FELTNAMN = {antal:'mengd', pris:'pris', mva:'mva', sek:'seksjon', merknad:'merknad', eining:'eining', namn:'varenamn', deleted:'sletting'};
 const META_NAMN = {avanse:'avanse (%)', perDato:'verdsettingsdato', firma:'firmanamn', orgnr:'org.nr.', stad:'stad', namn:'namn på teljinga'};

@@ -186,9 +186,9 @@ function linjeRad(l, cols, sel, avm, editable){
   const ed = (f, inner, cls = 'num') => editable && !l.deleted ? `<td class="${cls} ed" data-act="edit" data-lid="${l.id}" data-f="${f}" title="Klikk for å endre">${inner}</td>` : `<td class="${cls}">${inner}</td>`;
   const cell = {
     sek:() => `<td><span class="link" data-act="open-sek" data-id="${esc(l.sek)}">${esc(l.sek)}</span></td>`,
-    namn:() => `<td class="nm"><span class="link" data-act="open-vare" data-id="${esc(grpKey(l))}" title="${esc(l.namn)}">${esc(l.namn)}</span>${l.vekt ? ' <span class="bdg grey">vege</span>' : ''}</td>`,
+    namn:() => `<td class="nm"><span class="link" data-act="open-vare" data-id="${esc(grpKey(l))}" title="${esc(l.namn)}">${esc(l.namn)}</span>${l.vekt ? ' <span class="bdg grey">vege</span>' : ''}${l.pakke ? ` <span class="bdg grey" title="${esc(pkTxt(l.pakke))}">${esc(pkTxt(l.pakke))}</span>` : ''}</td>`,
     varenr:() => `<td class="mono">${esc(l.varenr || '')}</td>`, ean:() => `<td class="mono">${esc(l.ean || '')}</td>`, grp:() => `<td class="small">${esc(grpOf(l))}</td>`,
-    antal:() => ed('antal', qty(c.antal)), eining:() => `<td class="small">${esc(l.eining || 'stk')}</td>`,
+    antal:() => ed('antal', qty(c.antal)), eining:() => editable && !l.deleted ? `<td class="small ed" data-act="edit-line" data-lid="${l.id}" title="Klikk for å endre">${esc(l.eining || 'stk')}</td>` : `<td class="small">${esc(l.eining || 'stk')}</td>`,
     pris:() => ed('pris', prisTxt(l)), mva:() => ed('mva', esc(l.mva) + ' %'),
     inkl:() => `<td class="num">${kr(c.inkl)}</td>`, kost:() => `<td class="num">${kr(c.kost)}${c.metode === 'I' ? ' <span class="bdg purple" title="Rekna frå innkjøpspris">I</span>' : ''}</td>`,
     tellar:() => `<td class="nowrap small"><span class="link" data-act="open-tel" data-id="${esc(l.tellar || '')}">${esc(l.tellar || '')}</span>${l.endraAv && l.endraAv !== l.tellar ? `<div class="tiny muted">endra av ${esc(l.endraAv)}</div>` : ''}</td>`,
@@ -196,7 +196,7 @@ function linjeRad(l, cols, sel, avm, editable){
     status:() => `<td class="nowrap">${l.deleted ? '<span class="bdg red">Sletta</span>' : av.length ? av.map(a => `<span class="bdg ${a.niva === 'r' ? 'red' : 'orange'}" title="${esc(a.detalj)}">${esc(AVVIK.KAT[a.kat].namn)}</span>`).join(' ') : harPris(l) ? '<span class="bdg green">OK</span>' : '<span class="bdg orange">Utan pris</span>'}</td>`,
     merknad:() => ed('merknad', esc(l.merknad || ''), 'small')
   };
-  return `<tr class="${sel && sel.has(l.id) ? 'sel' : ''} ${l.deleted ? 'del' : ''}" data-lid="${l.id}">${sel ? `<td class="cb"><input type="checkbox" data-act="sel" data-lid="${l.id}" ${sel.has(l.id) ? 'checked' : ''} aria-label="Vel linje"></td>` : ''}${cols.map(k => cell[k]()).join('')}${editable ? `<td class="nowrap">${l.deleted ? `<button class="btn sm ghost" data-act="undel" data-lid="${l.id}">Gjenopprett</button>` : `<button class="btn sm ghost" data-act="del-line" data-lid="${l.id}" title="Slett linje" aria-label="Slett">${ico('trash')}</button>`}</td>` : ''}</tr>`;
+  return `<tr class="${sel && sel.has(l.id) ? 'sel' : ''} ${l.deleted ? 'del' : ''}" data-lid="${l.id}">${sel ? `<td class="cb"><input type="checkbox" data-act="sel" data-lid="${l.id}" ${sel.has(l.id) ? 'checked' : ''} aria-label="Vel linje"></td>` : ''}${cols.map(k => cell[k]()).join('')}${editable ? `<td class="nowrap">${l.deleted ? `<button class="btn sm ghost" data-act="undel" data-lid="${l.id}">Gjenopprett</button>` : `<button class="btn sm ghost" data-act="edit-line" data-lid="${l.id}" title="Rediger linje" aria-label="Rediger">${ico('edit')}</button><button class="btn sm ghost" data-act="del-line" data-lid="${l.id}" title="Slett linje" aria-label="Slett">${ico('trash')}</button>`}</td>` : ''}</tr>`;
 }
 function sumRad(rows, cols, hasSel, editable){
   let a = 0, i = 0, k = 0; rows.forEach(l => { if (l.deleted) return; const c = CALC.get().C.get(l.id) || lineCalc(l); a += c.antal; i += c.inkl; k += c.kost; });
