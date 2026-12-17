@@ -58,7 +58,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid r
 label.check{display:flex;gap:9px;align-items:center;color:var(--txt);font-weight:500;font-size:15px}
 label.check input{width:22px;height:22px;margin:0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
 .lbl{font-size:13.5px;color:var(--muted);font-weight:600;margin:12px 0 5px}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{border:1.5px solid #C9C4B8;background:#fff;border-radius:999px;padding:8px 15px;font-weight:700;cursor:pointer;min-height:42px;font-size:15px}
@@ -581,6 +581,10 @@ table.t th{font-weight:600;letter-spacing:0;text-transform:none;font-size:12.5px
 #scanner.hurtig .hp-btns .btn{min-height:44px}
 #scanner.hurtig .hp-msg{margin-top:6px;padding:4px 8px}
 }
+
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
+.row3 input{width:100%}
+.seg button{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2008,7 +2012,7 @@ function sekLiveHTML(id){
     const c = lineCalc(l); sum += c.inkl; per[l.mva] = (per[l.mva] || 0) + c.inkl;
     const utanPris = !(parseNum(l.pris) > 0);
     const info = STAFF ? `${l.modus === 'vekt' ? 'vege · ' : ''}${esc((l.tellar || '').split(' ')[0])} ${fmtKl(l.tid)}`
-      : `${qty(parseNum(l.antal))} ${esc(l.eining)}${l.modus === 'vekt' ? ' (vege)' : ''} × ${utanPris ? '<b style="color:var(--err)">manglar pris</b>' : kr(l.pris)} · ${esc(l.mva)} % · ${esc((l.tellar || '').split(' ')[0])} ${fmtKl(l.tid)}`;
+      : `${qty(parseNum(l.antal))} ${esc(l.eining)}${l.modus === 'vekt' ? ' (vege)' : ''}${l.pakke ? ' (' + esc(qty(parseNum(l.pakke.tal) || 0)) + ' pk à ' + esc(qty(parseNum(l.pakke.per) || 0)) + (parseNum(l.pakke.rest) ? ' + ' + esc(qty(parseNum(l.pakke.rest))) : '') + ')' : ''} × ${utanPris ? '<b style="color:var(--err)">manglar pris</b>' : kr(l.pris)} · ${esc(l.mva)} % · ${esc((l.tellar || '').split(' ')[0])} ${fmtKl(l.tid)}`;
     const right = STAFF ? `${qty(parseNum(l.antal))}<span>${esc(l.eining)}</span>` : `${kr(c.inkl)}<span>kr</span>`;
     return `<div class="line"><span class="nr">#${i + 1}</span><div class="mid"><b>${PEND.has(l.id) && ghOn() ? '<span title="Ventar på deling">⏳ </span>' : ''}${esc(l.namn)}</b><span>${info}</span></div><div class="sum">${right}</div>${locked() ? '' : `<button data-act="line-edit" data-id="${l.id}" aria-label="Endre">✎</button>`}</div>`;
   }).reverse();
@@ -2019,11 +2023,12 @@ function sekLiveHTML(id){
 function newDraft(sekId, src){
   const s = sekById(sekId);
   const d = {sek:sekId, id:null, key:null, fromCat:false, namn:'', ean:'', varenr:'', pris:'', innpris:'', mva:s ? (s.mva ?? null) : 25, eining:'stk',
-    modus:'stk', antal:'', vekt:{proveAntal:'10', proveVekt:'', total:'', tara:'', unit:'g'}, merknad:'', lagreICat:true};
+    modus:'stk', antal:'', vekt:{proveAntal:'10', proveVekt:'', total:'', tara:'', unit:'g'}, pakke:{tal:'', per:'', rest:''}, merknad:'', lagreICat:true};
   if (src && src.item){
     const it = src.item;
     Object.assign(d, {key:it.k, fromCat:true, manuell:!!it.manuell, namn:it.namn, ean:(it.ean || [])[0] || '', varenr:it.varenr || '', pris:it.pris ?? '', innpris:it.innpris ?? '', mva:it.mva ?? d.mva, eining:it.eining || 'stk'});
     if (src.code && (it.ean || []).includes(src.code)) d.ean = src.code;
+    if (parseNum(it.perPakke) > 0) d.pakke.per = it.perPakke;
     if (it.prove && parseNum(it.prove.proveVekt) > 0){ d.modus = 'vekt'; d.vekt = {proveAntal:it.prove.proveAntal, proveVekt:it.prove.proveVekt, total:'', tara:'', unit:it.prove.unit || 'g'}; }
   } else if (src && src.text){
     const t = src.text.trim();
@@ -2033,7 +2038,7 @@ function newDraft(sekId, src){
 }
 function draftFromLine(l){
   return {sek:l.sek, id:l.id, key:l.key || null, fromCat:!!l.key && !!CAT.items[l.key], manuell:!!(l.key && CAT.items[l.key] && CAT.items[l.key].manuell), namn:l.namn, ean:l.ean || '', varenr:l.varenr || '', pris:l.pris, innpris:l.innpris ?? '', mva:l.mva, eining:l.eining || 'stk',
-    modus:l.modus || 'stk', antal:l.antal, vekt:l.vekt ? {...l.vekt} : {proveAntal:'10', proveVekt:'', total:'', tara:'', unit:'g'}, merknad:l.merknad || '', lagreICat:false, tid:l.tid, tellar:l.tellar};
+    modus:l.modus || 'stk', antal:l.antal, vekt:l.vekt ? {...l.vekt} : {proveAntal:'10', proveVekt:'', total:'', tara:'', unit:'g'}, pakke:l.pakke ? {...l.pakke} : {tal:'', per:'', rest:''}, merknad:l.merknad || '', lagreICat:false, tid:l.tid, tellar:l.tellar};
 }
 function formHTML(d){
   const u = d.vekt.unit || 'g';
@@ -2055,8 +2060,11 @@ function formHTML(d){
     <div class="lbl">Mva-sats${d.mva == null || d.mva === '' ? ' <span style="color:var(--err);font-weight:600">– vel for denne vara (15 % mat og drikke, 25 % anna)</span>' : ''}</div>
     <div class="chips">${MVA_SATSAR.map(m => `<button type="button" class="chip ${d.mva != null && d.mva !== '' && +d.mva === m ? 'on' : ''}" data-act="f-mva" data-v="${m}">${m} %</button>`).join('')}</div>
     <div class="lbl">Teljemåte</div>
-    <div class="seg"><button type="button" data-act="f-modus" data-v="stk" class="${d.modus === 'stk' ? 'on' : ''}">Tel</button><button type="button" data-act="f-modus" data-v="vekt" class="${d.modus === 'vekt' ? 'on' : ''}">Vekt → tal (skruar o.l.)</button></div>
-    ${d.modus === 'stk' ? `<div class="antal-row"><button type="button" class="btn" data-act="f-minus">−</button><input id="f-antal" data-f="antal" type="text" inputmode="decimal" value="${esc(fmtIn(d.antal))}" placeholder="0" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="f-plus">+</button></div>`
+    <div class="seg"><button type="button" data-act="f-modus" data-v="stk" class="${d.modus === 'stk' ? 'on' : ''}">Tel</button><button type="button" data-act="f-modus" data-v="pakke" class="${d.modus === 'pakke' ? 'on' : ''}">Pakkar + rest</button><button type="button" data-act="f-modus" data-v="vekt" class="${d.modus === 'vekt' ? 'on' : ''}">Vekt → tal</button></div>
+    ${d.modus === 'pakke' ? `<div class="calc" style="border-style:solid;margin-top:12px">
+          <div class="row3"><label>Pakkar<input data-f="p.tal" id="f-ptal" type="text" inputmode="decimal" value="${esc(fmtIn(d.pakke.tal))}" placeholder="0" autocomplete="off"></label><label>${esc(d.eining)} i kvar<input data-f="p.per" id="f-pper" type="text" inputmode="decimal" value="${esc(fmtIn(d.pakke.per))}" placeholder="t.d. 50" autocomplete="off"></label><label>+ Rest<input data-f="p.rest" id="f-prest" type="text" inputmode="decimal" value="${esc(fmtIn(d.pakke.rest))}" placeholder="0" autocomplete="off" enterkeyhint="done"></label></div>
+          <div id="f-pcalc" style="margin-top:10px"></div></div>`
+    : d.modus === 'stk' ? `<div class="antal-row"><button type="button" class="btn" data-act="f-minus">−</button><input id="f-antal" data-f="antal" type="text" inputmode="decimal" value="${esc(fmtIn(d.antal))}" placeholder="0" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="f-plus">+</button></div>`
       : `<div class="calc" style="border-style:solid;margin-top:12px">
           <div class="small"><b style="font-size:14px">1.</b> Vege ei prøve: tel opp nokre stk og vege dei.</div>
           <div class="row2"><label>Tal i prøva (${esc(d.eining)})<input data-f="v.proveAntal" type="text" inputmode="decimal" value="${esc(fmtIn(d.vekt.proveAntal))}"></label><label>Prøva veg (${u})<input data-f="v.proveVekt" id="f-prove" type="text" inputmode="decimal" value="${esc(fmtIn(d.vekt.proveVekt))}"></label></div>
@@ -2072,7 +2080,9 @@ function formHTML(d){
     ${d.id ? `<div class="btnrow"><button type="button" class="btn danger wide" data-act="f-delete">Slett linja</button></div>` : ''}
   </div>`;
 }
-function draftAntal(d){ return d.modus === 'vekt' ? vektAntal(d.vekt) : parseNum(d.antal); }
+function pakkeAntal(p){ if (!p) return NaN; const t = parseNum(p.tal) || 0, per = parseNum(p.per) || 0, r = parseNum(p.rest) || 0; if ((t > 0 && !(per > 0)) || t < 0 || r < 0) return NaN; return round2(t * per + r); }
+function pakkeTekst(l){ const p = l.pakke; if (!p) return ''; const t = parseNum(p.tal) || 0, r = parseNum(p.rest) || 0; return `${qty(t)} pk à ${qty(parseNum(p.per) || 0)}${r ? ' + ' + qty(r) + ' laus' : ''} = ${qty(parseNum(l.antal))} ${l.eining}`; }
+function draftAntal(d){ return d.modus === 'vekt' ? vektAntal(d.vekt) : d.modus === 'pakke' ? pakkeAntal(d.pakke) : parseNum(d.antal); }
 function updateCalc(){
   if (!draft) return;
   const d = draft;
@@ -2083,6 +2093,9 @@ function updateCalc(){
     if (a == null) vc.innerHTML = `<span class="muted small">Fyll inn prøve og totalvekt, så vert talet rekna ut.</span>`;
     else vc.innerHTML = `= <b style="font-size:24px">${qty(a)} ${esc(d.eining)}</b> <span class="small muted">(${nfq.format(round2(pv / pa * 1000) / 1000)} ${esc(d.vekt.unit)} per ${esc(d.eining)})</span>`;
   }
+  const pc = $('#f-pcalc');
+  if (pc){ const t = parseNum(d.pakke.tal) || 0, per = parseNum(d.pakke.per) || 0, r = parseNum(d.pakke.rest) || 0;
+    pc.innerHTML = t > 0 && !(per > 0) ? `<span class="small" style="color:var(--err)">Skriv kor mange ${esc(d.eining)} det er i kvar pakke</span>` : (a > 0 ? `${qty(t)} × ${qty(per)}${r ? ' + ' + qty(r) : ''} = <b style="font-size:24px">${qty(a)} ${esc(d.eining)}</b>` : `<span class="muted small">Fyll inn tal pakkar, kor mange i kvar, og eventuell rest.</span>`); }
   const s = $('#f-sum'); if (!s) return;
   if (!(a > 0)) { s.innerHTML = `<span style="opacity:.8">Skriv inn mengd</span>`; return; }
   if (STAFF) { s.innerHTML = `= <b>${qty(a)} ${esc(d.eining)}</b>${isNaN(p) && String(d.pris || '').trim() === '' ? ' <span style="opacity:.8;font-size:13px">· utan pris</span>' : ''}`; return; }
@@ -2096,7 +2109,7 @@ function showForm(d, focus){
   fw.innerHTML = formHTML(d);
   $('#forslag').innerHTML = '';
   updateCalc();
-  const f = focus || (d.fromCat ? (isNaN(parseNum(d.pris)) ? '#f-pris' : (d.modus === 'vekt' ? (parseNum(d.vekt.proveVekt) > 0 ? '#f-total' : '#f-prove') : '#f-antal')) : (d.namn ? '#f-pris' : '[data-f=namn]'));
+  const f = focus || (d.fromCat ? (isNaN(parseNum(d.pris)) ? '#f-pris' : (d.modus === 'vekt' ? (parseNum(d.vekt.proveVekt) > 0 ? '#f-total' : '#f-prove') : d.modus === 'pakke' ? '#f-ptal' : '#f-antal')) : (d.namn ? '#f-pris' : '[data-f=namn]'));
   const el = $(f); if (el){ el.focus({preventScroll:true}); try{ el.select(); }catch(e){} }
   $('#vareform').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -2137,7 +2150,7 @@ function saveDraft(){
   const namn = (d.namn || '').trim();
   if (!namn) { toast('Skriv inn varenamn', 'err'); const e = $('[data-f=namn]'); if (e) e.focus(); return; }
   const antal = draftAntal(d);
-  if (!(antal > 0)) { toast(d.modus === 'vekt' ? 'Fyll inn prøve og totalvekt' : 'Skriv inn mengd', 'err'); const e = $(d.modus === 'vekt' ? '#f-total' : '#f-antal'); if (e) e.focus(); return; }
+  if (!(antal > 0)) { toast(d.modus === 'vekt' ? 'Fyll inn prøve og totalvekt' : d.modus === 'pakke' ? 'Fyll inn pakkar, tal per pakke og rest' : 'Skriv inn mengd', 'err'); const e = $(d.modus === 'vekt' ? '#f-total' : d.modus === 'pakke' ? (parseNum(d.pakke.tal) > 0 && !(parseNum(d.pakke.per) > 0) ? '#f-pper' : '#f-ptal') : '#f-antal'); if (e) e.focus(); return; }
   if (d.mva == null || d.mva === '' || !MVA_SATSAR.includes(+d.mva)) { toast('Vel mva-sats for vara', 'err'); const e = $('[data-act=f-mva]'); if (e) e.scrollIntoView({block:'center'}); return; }
   const prisRaw = String(d.pris ?? '').trim();
   const pris = prisRaw === '' ? null : parseNum(prisRaw);
@@ -2156,12 +2169,14 @@ function saveDraft(){
     const it = CAT.items[key]; const pr = {proveAntal:d.vekt.proveAntal, proveVekt:d.vekt.proveVekt, unit:d.vekt.unit};
     if (stable(it.prove || {}) !== stable(pr)){ it.prove = pr; it.updatedAt = now; saveCat(false); }
   }
+  if (key && CAT.items[key] && d.modus === 'pakke' && parseNum(d.pakke.per) > 0 && parseNum(CAT.items[key].perPakke) !== parseNum(d.pakke.per)){ CAT.items[key].perPakke = parseNum(d.pakke.per); CAT.items[key].updatedAt = now; saveCat(false); }
   const old = d.id ? T.linjer[d.id] : null;
   const nySek = d.id && d.flyttSek && d.flyttSek !== d.sek && sekById(d.flyttSek) ? d.flyttSek : d.sek;
   const l = {id:d.id || uid(), sek:nySek, key:key || null, ean, varenr:String(d.varenr || '').trim(), namn, eining:d.eining, mva:+d.mva,
     pris:pris === null ? null : round2(pris), innpris:(parseNum(d.innpris) > 0 ? parseNum(d.innpris) : null), modus:d.modus, antal:antal,
     vekt:d.modus === 'vekt' ? {proveAntal:parseNum(d.vekt.proveAntal), proveVekt:parseNum(d.vekt.proveVekt), total:parseNum(d.vekt.total), tara:parseNum(d.vekt.tara) || 0, unit:d.vekt.unit} : null,
     merknad:(d.merknad || '').trim(), tellar:old ? old.tellar : curTellar(), tid:old ? old.tid : now, updatedAt:now, deleted:false};
+  if (d.modus === 'pakke') l.pakke = {tal:parseNum(d.pakke.tal) || 0, per:parseNum(d.pakke.per) || 0, rest:parseNum(d.pakke.rest) || 0};
   if (old) l.endraAv = curTellar();
   if (old && nySek !== old.sek) l.flyttaFra = old.sek;
   T.linjer[l.id] = l; saveLocal();
@@ -2368,7 +2383,7 @@ async function buildRapport(){
       <div class="lh"><div><div class="firm">Telleliste · ${esc(M.namn)} · per ${esc(fmtDato(M.perDato))}</div><div class="lnum">${s.id}</div><div style="font-size:12pt;font-weight:700">${esc(s.namn)}</div><div class="sub">${esc(omrNamn(s.omr) || '')} · ${esc(s.stad || '')}</div></div><div class="bc">${barcodeSVG('KRB-' + s.id, {h:9, mw:.26, fs:2.4})}</div></div>
       <div class="sub" style="margin:2mm 0">Talt av: ${Object.keys(p.tellarar).map(n => esc(n) + ' (' + p.tellarar[n] + ')').join(', ')} · ${st && st.ferdig ? 'Ferdig ' + esc(fmtDT(st.tid)) + ' (' + esc(st.av) + ')' : 'Ikkje merka ferdig'}</div>
       <table><thead><tr><th class="c">Nr</th><th>Varenr. / EAN</th><th>Varetekst</th><th class="n">Mengd</th><th>Eining</th><th class="n">Pris inkl. mva</th><th class="c">Mva</th><th class="n">Sum inkl. mva</th><th>Talt av / tid</th></tr></thead><tbody>
-      ${rows.map(({l, c}, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.varenr || '')}${l.varenr && l.ean ? '<br>' : ''}<span class="meth">${esc(l.ean || '')}</span></td><td>${esc(l.namn)}${l.vekt ? `<div class="vekt">${esc(vektTekst(l))}</div>` : ''}${l.merknad ? `<div class="vekt">${esc(l.merknad)}</div>` : ''}${l.endraAv ? `<div class="meth">${l.flyttaFra ? 'Flytta frå ' + esc(l.flyttaFra) + ' – e' : 'E'}ndra av ${esc(l.endraAv)} ${esc(fmtDT(l.updatedAt))}</div>` : ''}</td><td class="n">${qty(parseNum(l.antal))}</td><td>${esc(l.eining)}</td><td class="n">${kr(l.pris)}</td><td class="c">${esc(l.mva)} %</td><td class="n">${kr(c.inkl)}</td><td class="meth" style="white-space:nowrap">${esc((l.tellar || '').split(' ')[0])}<br>${esc(fmtDato(l.tid).slice(0, 6))} ${esc(fmtKl(l.tid))}</td></tr>`).join('')}
+      ${rows.map(({l, c}, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.varenr || '')}${l.varenr && l.ean ? '<br>' : ''}<span class="meth">${esc(l.ean || '')}</span></td><td>${esc(l.namn)}${l.vekt ? `<div class="vekt">${esc(vektTekst(l))}</div>` : ''}${l.pakke ? `<div class="vekt">${esc(pakkeTekst(l))}</div>` : ''}${l.merknad ? `<div class="vekt">${esc(l.merknad)}</div>` : ''}${l.endraAv ? `<div class="meth">${l.flyttaFra ? 'Flytta frå ' + esc(l.flyttaFra) + ' – e' : 'E'}ndra av ${esc(l.endraAv)} ${esc(fmtDT(l.updatedAt))}</div>` : ''}</td><td class="n">${qty(parseNum(l.antal))}</td><td>${esc(l.eining)}</td><td class="n">${kr(l.pris)}</td><td class="c">${esc(l.mva)} %</td><td class="n">${kr(c.inkl)}</td><td class="meth" style="white-space:nowrap">${esc((l.tellar || '').split(' ')[0])}<br>${esc(fmtDato(l.tid).slice(0, 6))} ${esc(fmtKl(l.tid))}</td></tr>`).join('')}
       ${Object.keys(per).sort((a,b) => b - a).map(k => `<tr class="sub"><td></td><td colspan="6">Sum ${k} % mva (eks. mva ${kr(per[k].eks)} · kost ${kr(per[k].kost)})</td><td class="n">${kr(per[k].inkl)}</td><td></td></tr>`).join('')}
       <tr class="sum"><td></td><td colspan="6">Sum ${s.id} – ${rows.length} linjer (eks. mva ${kr(p.eks)} · kostverdi ${kr(p.kost)})</td><td class="n">${kr(p.inkl)}</td><td></td></tr>
       </tbody></table>
@@ -2465,7 +2480,7 @@ async function exportExcel(){
   const ws2 = XLSX.utils.aoa_to_sheet(a2); ws2['!cols'] = [{wch:6},{wch:30},{wch:13},{wch:30},{wch:7},{wch:14},{wch:14},{wch:14},{wch:30},{wch:26}]; money(ws2, [5,6,7], 1);
   XLSX.utils.book_append_sheet(wb, ws2, 'Per telleliste');
   const a3 = [['Liste', 'Linje', 'Seksjon', 'Varenr', 'EAN', 'Varetekst', 'Mengd', 'Eining', 'Pris inkl. mva', 'Mva %', 'Sum inkl. mva', 'Mva kr', 'Sum eks. mva', 'Kostmetode', 'Avanse %', 'Innkjøpspris', 'Kostverdi', 'Talt av', 'Tidspunkt', 'Teljemåte', 'Merknad']];
-  S.sek.forEach(s => { S.rows.filter(r => r.l.sek === s.id).forEach(({l, c}, i) => a3.push([s.id, i + 1, s.namn, l.varenr || '', l.ean || '', l.namn, parseNum(l.antal), l.eining, l.pris, l.mva, c.inkl, c.mva, c.eks, c.metode === 'I' ? 'Innkjøpspris' : 'Utsalspris − avanse', c.metode === 'I' ? '' : c.avanse, l.innpris || '', c.kost, l.tellar || '', fmtDT(l.tid), l.vekt ? vektTekst(l) : 'Talt', l.merknad || ''])); });
+  S.sek.forEach(s => { S.rows.filter(r => r.l.sek === s.id).forEach(({l, c}, i) => a3.push([s.id, i + 1, s.namn, l.varenr || '', l.ean || '', l.namn, parseNum(l.antal), l.eining, l.pris, l.mva, c.inkl, c.mva, c.eks, c.metode === 'I' ? 'Innkjøpspris' : 'Utsalspris − avanse', c.metode === 'I' ? '' : c.avanse, l.innpris || '', c.kost, l.tellar || '', fmtDT(l.tid), l.vekt ? vektTekst(l) : l.pakke ? pakkeTekst(l) : 'Talt', l.merknad || ''])); });
   const ws3 = XLSX.utils.aoa_to_sheet(a3); ws3['!cols'] = [{wch:6},{wch:6},{wch:24},{wch:10},{wch:15},{wch:36},{wch:9},{wch:7},{wch:13},{wch:7},{wch:13},{wch:11},{wch:13},{wch:18},{wch:9},{wch:12},{wch:13},{wch:24},{wch:18},{wch:40},{wch:24}]; money(ws3, [8,10,11,12,15,16], 1);
   ws3['!autofilter'] = {ref:ws3['!ref']};
   XLSX.utils.book_append_sheet(wb, ws3, 'Alle varelinjer');
@@ -3785,7 +3800,7 @@ const ACT = {
   'velg-vare':el => { const it = CAT.items[el.dataset.k]; if (it) showForm(newDraft(route.id, {item:it})); $('#kode').value = ''; },
   'ny-vare':() => { const q = $('#kode').value; $('#kode').value = ''; showForm(newDraft(route.id, {text:q})); },
   'f-mva':el => { draft.mva = +el.dataset.v; document.querySelectorAll('[data-act=f-mva]').forEach(b => b.classList.toggle('on', b === el)); const lb = el.closest('.chips') && el.closest('.chips').previousElementSibling; if (lb && lb.classList.contains('lbl')) lb.textContent = 'Mva-sats'; updateCalc(); },
-  'f-modus':el => { draft.modus = el.dataset.v; if (draft.modus === 'stk' && draft.vekt && vektAntal(draft.vekt) > 0 && !(parseNum(draft.antal) > 0)) draft.antal = vektAntal(draft.vekt); showForm(draft, draft.modus === 'vekt' ? (parseNum(draft.vekt.proveVekt) > 0 ? '#f-total' : '#f-prove') : '#f-antal'); },
+  'f-modus':el => { if (!draft.pakke) draft.pakke = {tal:'', per:'', rest:''}; if (el.dataset.v === 'pakke' && draft.modus === 'stk' && parseNum(draft.antal) > 0 && !(parseNum(draft.pakke.tal) > 0) && !(parseNum(draft.pakke.rest) > 0)) draft.pakke.rest = draft.antal; if (el.dataset.v === 'pakke'){ draft.modus = 'pakke'; showForm(draft, parseNum(draft.pakke.per) > 0 ? '#f-ptal' : '#f-pper'); return; } if (el.dataset.v === 'stk' && draft.modus === 'pakke' && pakkeAntal(draft.pakke) > 0) draft.antal = pakkeAntal(draft.pakke); draft.modus = el.dataset.v; if (draft.modus === 'stk' && draft.vekt && vektAntal(draft.vekt) > 0 && !(parseNum(draft.antal) > 0)) draft.antal = vektAntal(draft.vekt); showForm(draft, draft.modus === 'vekt' ? (parseNum(draft.vekt.proveVekt) > 0 ? '#f-total' : '#f-prove') : '#f-antal'); },
   'f-vunit':el => { draft.vekt.unit = el.dataset.v; showForm(draft, '#f-total'); },
   'f-plus':() => { const n = parseNum(draft.antal) || 0; draft.antal = round2(n + 1); $('#f-antal').value = fmtIn(draft.antal); updateCalc(); },
   'f-minus':() => { const n = parseNum(draft.antal) || 0; draft.antal = Math.max(0, round2(n - 1)); $('#f-antal').value = fmtIn(draft.antal); updateCalc(); },
@@ -3923,7 +3938,7 @@ document.addEventListener('input', e => {
   if (t.id === 'cat-q'){ clearTimeout(suggTimer); suggTimer = setTimeout(() => renderCatList(t.value), 150); return; }
   const f = t.dataset.f; if (!f || !draft) return;
   const v = t.type === 'checkbox' ? t.checked : t.value;
-  if (f.startsWith('v.')) draft.vekt[f.slice(2)] = v; else draft[f] = v;
+  if (f.startsWith('v.')) draft.vekt[f.slice(2)] = v; else if (f.startsWith('p.')) draft.pakke[f.slice(2)] = v; else draft[f] = v;
   if (f === 'eining' && draft.modus === 'vekt') { showForm(draft, '#f-total'); return; }
   updateCalc();
 });
@@ -3944,7 +3959,7 @@ document.addEventListener('keydown', e => {
   if (t.id === 'cat-q'){ e.preventDefault(); const it = lookupCode(t.value); if (it) catEdit(it.k); return; }
   if (draft && t.closest && t.closest('#vareform') && t.tagName === 'INPUT'){
     e.preventDefault();
-    if (t.id === 'f-antal' || t.id === 'f-total') return saveDraft();
+    if (t.id === 'f-antal' || t.id === 'f-total' || t.id === 'f-prest') return saveDraft();
     const ins = [...document.querySelectorAll('#vareform input[type=text]')]; const i = ins.indexOf(t);
     if (i > -1 && i < ins.length - 1) ins[i + 1].focus(); else saveDraft();
   }
