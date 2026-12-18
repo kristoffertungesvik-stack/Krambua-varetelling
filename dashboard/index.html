@@ -272,6 +272,133 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.side,.top,.toolbar,.massbar{display:none!important}.content{padding:0}.card,.tw{box-shadow:none}}
 
+/* ------------------------------ utskrift (same utsjånad som teljeappen) ------------------------------ */
+#print-root{display:none}
+body.preview #print-root{display:block;position:fixed;inset:0;overflow:auto;background:#7d878b;z-index:200;-webkit-overflow-scrolling:touch}
+body.preview .app{display:none}
+.pv-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#1C1C1E;color:#fff}
+.pv-bar b{flex:1;font-size:14px}
+.pv-bar .btn{min-height:38px}
+#print-root .page{background:#fff;width:210mm;max-width:calc(100vw - 16px);min-height:200mm;margin:10px auto;padding:13mm 12mm;box-shadow:0 2px 10px rgba(0,0,0,.3);position:relative;overflow:hidden;box-sizing:border-box}
+#print-root .doc .klogo{height:11mm}
+#print-root .doc table{margin-bottom:1mm}
+#print-root .doc .kbadge.sm{color:#fff}
+/* Henta frå telling/index.html ved bygging */
+.doc{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;color:#111;font-size:9.5pt;line-height:1.35}
+.doc h1{font-size:17pt;margin:2mm 0 1mm;letter-spacing:.2px}
+.doc h2{font-size:11pt;margin:4mm 0 1.5mm;padding-bottom:1mm;border-bottom:1.5px solid #263238}
+.doc .firm{font-size:8.5pt;letter-spacing:1.6px;font-weight:700;color:#37474F;text-transform:uppercase}
+.doc .sub{color:#444;font-size:9.5pt}
+.doc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.doc th,.doc td{border-bottom:.6pt solid #BFC5C7;padding:1.3mm 1.4mm;text-align:left;vertical-align:top}
+.doc th{background:#ECEFF0;font-size:7.6pt;text-transform:uppercase;letter-spacing:.3px;border-bottom:.9pt solid #263238}
+.doc thead{display:table-header-group}
+.doc tr{break-inside:avoid}
+.doc td.n,.doc th.n{text-align:right;white-space:nowrap}
+.doc td.c,.doc th.c{text-align:center;white-space:nowrap}
+.doc tr.sum td{font-weight:700;border-top:1.2pt solid #263238;border-bottom:1.2pt solid #263238;background:#F6F7F7}
+.doc tr.sub td{background:#FAFAFA;font-weight:600}
+.doc .info td{border:0;padding:.45mm 2mm .45mm 0}
+.doc .info td:first-child{color:#555;width:46mm}
+.doc .box{border:1.2pt solid #263238;padding:3mm 4mm;margin-top:3mm;display:flex;justify-content:space-between;align-items:center;font-size:11.5pt;font-weight:700}
+.doc .note{font-size:8pt;color:#333;margin:2.5mm 0 0}
+.doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm;break-inside:avoid}
+.doc .sig div{border-top:.8pt solid #111;padding-top:1mm;font-size:8pt;color:#333;margin-top:10mm}
+.doc .sigblock{break-inside:avoid}
+.doc .wm{border:1.5pt solid #B3261E;color:#B3261E;background:#FDF0EF;font-weight:800;font-size:9pt;padding:1mm 3mm;letter-spacing:1px;text-align:center;margin:0 0 3mm}
+.doc .lh{display:flex;justify-content:space-between;gap:6mm;align-items:flex-start}
+.doc .lh .bc{text-align:center;font-size:7.5pt}
+.doc .lnum{font-size:22pt;font-weight:800;line-height:1}
+.doc .vekt{font-size:7.6pt;color:#444;font-style:italic}
+.doc .fld{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:3mm 0 2mm;font-size:8.5pt}
+.doc .fld div{border-bottom:.8pt solid #111;padding-bottom:4mm;color:#444}
+.doc .blankrow td{height:9.5mm}
+.doc .foot{margin-top:4mm;font-size:7.5pt;color:#666}
+.doc svg.bcd{display:block}
+.doc .meth{font-size:7pt;color:#555}
+.doc{font-family:"Helvetica Neue","Inter",Arial,system-ui,sans-serif;color:#1C1C1E;font-size:10pt;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact;letter-spacing:0}
+.doc .klogo{display:block;height:9mm;width:auto;max-width:50mm;margin:0 0 2.5mm}
+.doc .klogo.s{height:6.5mm;max-width:36mm;margin:0 0 1mm}
+.doc .firm{font-size:8pt;letter-spacing:1.2px;font-weight:700;color:#6E6E73;text-transform:uppercase}
+.doc h1{font-size:19pt;font-weight:800;letter-spacing:-.4pt;margin:1mm 0 1mm;line-height:1.1}
+.doc .sub{color:#48484A;font-size:10pt;margin-bottom:2mm}
+.doc h2{font-size:11.5pt;font-weight:800;margin:3.2mm 0 1.5mm;padding:0 0 0 3mm;border:0;border-left:3.2pt solid #DE1E2A;line-height:1.15;letter-spacing:-.1pt}
+.doc table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.doc th,.doc td{border:0;padding:1.15mm 1.8mm;vertical-align:top}
+.doc thead th{background:#1C1C1E;color:#fff;font-size:7.6pt;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border:0}
+.doc thead th:first-child{border-radius:1.6mm 0 0 1.6mm}.doc thead th:last-child{border-radius:0 1.6mm 1.6mm 0}
+.doc tbody tr:nth-child(even) td{background:#F4F4F6}
+.doc .info+h2,.doc table+h2{margin-top:2.6mm}
+.doc tbody td{border-bottom:.4pt solid #E5E5EA}
+.doc tr.sum td{font-weight:800;background:#E9E9ED!important;border-top:1.4pt solid #1C1C1E;border-bottom:0;font-size:10.5pt}
+.doc tr.sub td{background:#F0F0F3!important;font-weight:700}
+.doc .info{border-collapse:collapse}
+.doc .info td{border:0;background:none!important;padding:.3mm 3mm .3mm 0;font-size:9pt}
+.doc .info tr+tr td{border-top:.4pt solid #E5E5EA}
+.doc .info td:first-child{color:#6E6E73;width:52mm}
+.doc .box{border:2pt solid #1C1C1E;border-radius:3mm;padding:2.6mm 4.5mm;margin-top:3mm;display:flex;justify-content:space-between;align-items:center;font-size:12pt;font-weight:700;background:#FAFAFB}
+.doc .box b,.doc .box span:last-child{font-size:17pt;font-weight:800;letter-spacing:-.3pt}
+.doc .note{font-size:7.6pt;color:#48484A;margin:2mm 0 0;line-height:1.35}
+.doc .sig div{border-top:1pt solid #1C1C1E;padding-top:1mm;font-size:8pt;color:#48484A;margin-top:6mm}
+.doc .wm{border:0;border-radius:2mm;color:#fff;background:#DE1E2A;font-weight:800;font-size:8.6pt;padding:1.2mm 3mm;letter-spacing:1.2px;text-align:center;margin:0 0 3.5mm}
+.doc .lh{display:flex;justify-content:space-between;gap:8mm;align-items:flex-start;padding-bottom:2mm;border-bottom:2pt solid #1C1C1E;margin-bottom:1mm}
+.doc .lnum{font-size:30pt;font-weight:900;line-height:.95;letter-spacing:-1pt}
+.doc .lh .bc{text-align:center;font-size:8pt;font-weight:700}
+.doc .fld{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6mm;margin:2mm 0 3mm;font-size:8.6pt}
+.doc .fld div{border-bottom:1pt solid #1C1C1E;padding-bottom:3.5mm;color:#6E6E73;font-weight:600}
+.doc .blankrow td{height:9mm;border-bottom:.6pt solid #C7C7CC}
+.doc .blankrow:nth-child(even) td{background:#F4F4F6}
+.doc .blankrow td:first-child{color:#8E8E93;font-weight:700;text-align:center}
+.doc .vekt{font-size:8pt;color:#48484A;font-style:normal}
+.doc .foot{margin-top:2.5mm;font-size:7.6pt;color:#6E6E73}
+.doc .meth{font-size:7.6pt;color:#6E6E73}
+@media print{.doc{font-size:9.2pt}.blankrow td{height:7.5mm!important}}
+.doc{font-family:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;color:#1C1C1E}
+.doc h2{border:0!important;padding:0!important;font-size:12.5pt;font-weight:700;margin:3.6mm 0 1.4mm;letter-spacing:-.1pt}
+.doc thead th{background:none!important;color:#6E6E73!important;font-weight:600;text-transform:none!important;letter-spacing:0!important;font-size:8.4pt!important;border-bottom:1.2pt solid #1C1C1E!important;border-radius:0!important;padding-bottom:1.6mm}
+.doc tbody tr:nth-child(even) td{background:none}
+.doc tbody td{border-bottom:.5pt solid #D1D1D6}
+.doc table:not(.info) tbody td{padding-top:.9mm;padding-bottom:.9mm}
+.doc .kbadge.sm{font-size:7.8pt!important;padding:.4mm 1.4mm!important}
+.doc tr.sum td{background:none!important;border-top:1pt solid #1C1C1E;border-bottom:0;font-weight:800}
+.doc tr.sub td{background:#F6F6F8!important}
+.doc .ktop{display:flex;justify-content:space-between;align-items:flex-start;margin:0 0 3.5mm}
+.doc .ktop .klogo{height:11mm;margin:0;max-width:55mm}
+.doc .kfirm{text-align:right;font-size:9.5pt;color:#6E6E73;line-height:1.45}.doc .kfirm b{color:#1C1C1E;font-size:10.5pt}
+.doc .kbal{background:#F2F2F4;border-left:2.4mm solid #DE1E2A;padding:3mm 6mm;margin:3.5mm 0 1.5mm;break-inside:avoid}
+.doc .kbal .l{font-size:11pt;font-weight:600}
+.doc .kbal .v{font-size:25pt;font-weight:800;letter-spacing:-.6pt;line-height:1.1;margin-top:1mm}.doc .kbal .v span{font-size:12pt;color:#6E6E73;margin-left:1.5mm;font-weight:700}
+.doc .lh{display:flex;justify-content:space-between;align-items:center;gap:6mm;padding-bottom:3mm;border-bottom:1.4pt solid #1C1C1E;margin-bottom:2mm}
+.doc .khead{display:flex;gap:4.5mm;align-items:center;min-width:0}
+.doc .kbadge{display:inline-flex;align-items:center;justify-content:center;background:#DE1E2A;color:#fff!important;font-weight:800;font-size:22pt;border-radius:2.4mm;padding:1.8mm 3.6mm;min-width:21mm;line-height:1;letter-spacing:-.3pt;flex:none}
+.doc .kbadge.sm{font-size:8.4pt;padding:.7mm 1.6mm;min-width:0;border-radius:1.3mm;letter-spacing:0}
+.doc .ktit{font-size:15pt;font-weight:800;letter-spacing:-.2pt;line-height:1.15}
+.doc .ktxt .sub{font-size:9pt;color:#6E6E73;margin:.6mm 0 0}
+.doc .kright{display:flex;flex-direction:column;align-items:flex-end;gap:2mm;flex:none}
+.doc .kright .klogo.r{height:8.5mm;width:auto;max-width:40mm;margin:0}
+.doc .lh .bc{font-size:7.4pt;color:#6E6E73;font-weight:500}
+.doc .fld{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:4mm;margin:3mm 0 3.5mm}
+.doc .fld div{border:1pt solid #1C1C1E!important;border-radius:2mm;padding:1.4mm 2.5mm 6.5mm;color:#6E6E73;font-weight:500;font-size:8.4pt}
+.doc .blankrow td{border-bottom:.5pt solid #D1D1D6}
+.doc .blankrow:nth-child(odd) td{background:#fff}.doc .blankrow:nth-child(even) td{background:#F4F4F6}
+.doc .blankrow td:nth-last-child(-n+2){border-left:.6pt solid #C7C7CC}
+.doc .blankrow td:first-child{color:#8E8E93;font-weight:500;text-align:left}
+.doc .sig div{border-top:1.2pt solid #1C1C1E}
+.doc .wm{border-radius:2mm}
+.doc .note{font-size:7.6pt!important;line-height:1.35!important;margin:1.5mm 0!important}
+.doc .info td{padding:.15mm 1mm!important}
+.doc .sigblock h2{margin-top:2.5mm}
+@page{size:A4;margin:12mm 11mm 14mm}
+@media print{
+  html,body{background:#fff!important}
+  body.preview .app,.pv-bar,.toast,#toast{display:none!important}
+  body.preview #print-root{position:static;overflow:visible;background:#fff}
+  #print-root .page{width:auto;max-width:none;min-height:0;margin:0;padding:0;box-shadow:none;overflow:visible}
+  #print-root .page+.page{break-before:page}
+  .doc{font-size:9pt}
+  .doc tr{break-inside:avoid}
+}
+
 </style>
 </head>
 <body>
@@ -1273,7 +1400,7 @@ const V = {
     ];
     return `<div class="card" style="margin-bottom:16px"><div class="card-b"><div class="toolbar" style="margin:0"><b>Filter for rapportane:</b>${sekSel('', st.sek).replace('id=""', 'data-f="rapportar.sek"')}${tellarSel('', st.tellar).replace('id=""', 'data-f="rapportar.tellar"')}${grpSel('', st.grp).replace('id=""', 'data-f="rapportar.grp"')}<span class="small muted">Gjeld alle rapportane under. Summar og datoar kjem med.</span></div></div></div>
       <div class="tiles">${R.map(([id, t, s, i]) => `<div class="tile" style="cursor:default;--stc:var(--acc)"><div class="tt">${ico(i)}<span class="tn">${t}</span></div><div class="ts" style="white-space:normal">${s}</div>
-        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="csv">CSV</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="pdf">PDF</button></div></div>`).join('')}</div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="csv">CSV</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="pdf">Skriv ut / PDF</button></div></div>`).join('')}</div>
       <p class="small muted">Rapporten til revisor med signaturfelt og tellelister for utskrift ligg framleis i teljeappen (Rapport-sida), slik at oppsettet de har brukt blir uendra.</p>`;
   },
 
@@ -1316,7 +1443,7 @@ const V = {
         <dt>Varetelling</dt><dd>${esc(T.meta.namn || '')}</dd><dt>Firma</dt><dd>${esc(T.meta.firma || '')}${T.meta.orgnr ? ' · ' + esc(T.meta.orgnr) : ''}</dd><dt>Verdsett per</dt><dd>${esc(fmtD(T.meta.perDato))}</dd>
         <dt>Varelinjer</dt><dd>${nf0.format(c.tot.n)}</dd><dt>Unike varer</dt><dd>${nf0.format(c.varer.size)}</dd><dt>Einingar</dt><dd>${qty(c.tot.units)}</dd>
         <dt>Utsal inkl. mva</dt><dd>${kr(c.tot.inkl)} kr</dd><dt>Lagerverdi</dt><dd style="font-size:18px">${kr(c.tot.kost)} kr</dd></dl>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${L ? '' : `<button class="btn ok" data-act="lock">${ico('lock')}Godkjenn og lås</button>`}<button class="btn" data-act="exp-rapport" data-r="full" data-fmt="pdf">${ico('download')}Sluttrapport (PDF)</button><button class="btn" data-act="exp-rapport" data-r="full" data-fmt="xlsx">Excel</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${L ? '' : `<button class="btn ok" data-act="lock">${ico('lock')}Godkjenn og lås</button>`}<button class="btn" data-act="exp-rapport" data-r="full" data-fmt="pdf">${ico('download')}Sluttrapport (skriv ut / PDF)</button><button class="btn" data-act="exp-rapport" data-r="full" data-fmt="xlsx">Excel</button></div>
         <p class="small muted" style="margin-bottom:0">Godkjenning låser teljinga i teljeappen òg. Opning krev grunngiving og blir loggført.</p></div></div></div>
       <div class="card" style="margin-top:16px"><div class="card-h"><h2>Historiske varetellingar</h2></div><div class="card-b" id="hist">${histHTML()}</div></div>`;
   },
@@ -1435,10 +1562,11 @@ const EXP = {
   /* ein «rapport» = tittel + liste av tabellar {namn, kol:[[label, type]], rader:[[]], sum:[]} */
   lineTab(ls, namn = 'Varelinjer'){
     const c = CALC.get();
-    const rader = sortRows(ls.filter(l => !l.deleted), 'sek', 'asc', LGET).map(l => { const x = c.C.get(l.id) || lineCalc(l); return [l.sek, sekNamn(l.sek), l.namn, l.varenr || '', l.ean || '', grpOf(l), x.antal, l.eining || 'stk', harPris(l) ? parseNum(l.pris) : null, parseNum(l.mva), x.inkl, x.eks, x.kost, x.metode === 'I' ? 'Innkjøpspris' : 'Avanse ' + x.avanse + ' %', l.tellar || '', fmtDT(l.tid), l.merknad || '', harPris(l) ? '' : 'Manglar pris']; });
+    const sorted = sortRows(ls.filter(l => !l.deleted), 'sek', 'asc', LGET);
+    const rader = sorted.map(l => { const x = c.C.get(l.id) || lineCalc(l); return [l.sek, sekNamn(l.sek), l.namn, l.varenr || '', l.ean || '', grpOf(l), x.antal, l.eining || 'stk', harPris(l) ? parseNum(l.pris) : null, parseNum(l.mva), x.inkl, x.eks, x.kost, x.metode === 'I' ? 'Innkjøpspris' : 'Avanse ' + x.avanse + ' %', l.tellar || '', fmtDT(l.tid), l.merknad || '', harPris(l) ? '' : 'Manglar pris']; });
     const s = i => round2(rader.reduce((a, r) => a + (r[i] || 0), 0));
     return {namn, kol:[['Seksjon'],['Seksjonsnamn'],['Vare'],['Varenr.'],['Strekkode'],['Varegruppe'],['Mengd','n3'],['Eining'],['Pris inkl. mva','kr'],['Mva %','n'],['Utsal inkl. mva','kr'],['Utsal eks. mva','kr'],['Kostverdi','kr'],['Kostgrunnlag'],['Talt av'],['Tidspunkt'],['Merknad'],['Merknad pris']],
-      rader, sum:['Sum', rader.length + ' linjer', '', '', '', '', s(6), '', '', '', s(10), s(11), s(12), '', '', '', '', ''], pdfKol:[0,2,6,8,9,10,12,14]};
+      ls:sorted, rader, sum:['Sum', rader.length + ' linjer', '', '', '', '', s(6), '', '', '', s(10), s(11), s(12), '', '', '', '', ''], pdfKol:[0,2,6,8,9,10,12,14]};
   },
   filtLinjer(f = {}){
     const st = UI.st('rapportar');
@@ -1460,7 +1588,7 @@ const EXP = {
     const c = CALC.get(), T = D.T;
     const {ls, filt} = this.filtLinjer(f);
     const sekL = l => l.sek + ' ' + sekNamn(l.sek);
-    const R = {tittel:'', filt, tab:[]};
+    const R = {tittel:'', filt, tab:[], r, ls};
     if (r === 'full'){ R.tittel = 'Fullstendig varetellingsrapport'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'), this.lineTab(ls)); }
     else if (r === 'okonomi'){ R.tittel = 'Økonomisk samandrag'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'), this.aggTab('Per område', ls, l => omrNamn((sekById(l.sek) || {omr:'X'}).omr), 'Område'), this.aggTab('Per varegruppe', ls, l => grpOf(l) || 'Utan varegruppe', 'Varegruppe'), this.aggTab('Per mva-sats', ls, l => l.mva + ' %', 'Mva'), this.aggTab('Per teljar', ls, l => l.tellar || '(ukjend)', 'Teljar'));
       const top = [...c.varer.values()].filter(v => !f.sek || v.sek.has(f.sek)).sort((a, b) => b.kost - a.kost).slice(0, 30);
@@ -1506,34 +1634,126 @@ const EXP = {
       });
       XLSX.writeFile(wb, fn + '.xlsx'); UI.toast('Excel-fil lasta ned', 'ok'); return;
     }
-    if (fmt === 'pdf'){
-      await loadLib('jspdf'); await loadLib('autotable');
-      const {jsPDF} = window.jspdf; const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
-      const W = doc.internal.pageSize.getWidth();
-      const san = x => String(x).replace(/\u2212/g, '-').replace(/\u2192/g, '->').replace(/[\u202f\u2009]/g, ' ').replace(/[\u201c\u201d]/g, '"').replace(/[^\x00-\xff\u2013\u2014\u2018\u2019\u201a\u201e\u2022\u2026\u20ac]/g, '?');
-      const T = D.T;
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(san(R.tittel), 14, 18);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(100);
-      const h = this.head(); doc.text([h[0][0] + (T.meta.orgnr ? ' · org.nr. ' + T.meta.orgnr : ''), h[1][0], h[2][0]].concat(R.filt.length ? ['Filter: ' + R.filt.join(', ')] : []).map(san), 14, 25);
-      doc.setFontSize(8); doc.text(doc.splitTextToSize(san(h[3][0]), W - 28), 14, 25 + (R.filt.length ? 16 : 12.5));
-      doc.setTextColor(0);
-      let y = 25 + (R.filt.length ? 16 : 12.5) + 9;
-      const fmtC = (v, t) => san(v == null ? '' : typeof v === 'number' ? (t === 'kr' ? kr(v) : t === 'n3' ? qty(v) : nf0.format(v)) : String(v));
-      R.tab.forEach(t => {
-        const idx = t.pdfKol || t.kol.map((_, i) => i);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
-        if (y > 180){ doc.addPage(); y = 16; }
-        doc.text(san(t.namn), 14, y); y += 2;
-        if (t.under){ doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(san(t.under), 14, y + 3.5); y += 4; }
-        doc.autoTable({startY:y + 2, head:[idx.map(i => san(t.kol[i][0]))], body:t.rader.map(r => idx.map(i => fmtC(r[i], t.kol[i][1]))), foot:t.sum ? [idx.map(i => fmtC(t.sum[i], t.kol[i][1]))] : undefined,
-          styles:{fontSize:8, cellPadding:1.6, overflow:'linebreak'}, headStyles:{fillColor:[255,255,255], textColor:[110,110,115], fontStyle:'bold', lineWidth:{bottom:.4}, lineColor:[28,28,30]},
-          footStyles:{fillColor:[255,255,255], textColor:[28,28,30], fontStyle:'bold', lineWidth:{top:.4}, lineColor:[28,28,30]}, alternateRowStyles:{fillColor:[246,246,248]},
-          columnStyles:Object.fromEntries(idx.map((i, j) => [j, ['kr','n','n3'].includes(t.kol[i][1]) ? {halign:'right'} : {}])), margin:{left:14, right:14},
-          didDrawPage:() => { const p = doc.internal.getNumberOfPages(); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(san(`${T.meta.firma || ''} – ${R.tittel}`), 14, 204); doc.text('Side ' + p, W - 14, 204, {align:'right'}); doc.setTextColor(0); }});
-        y = doc.lastAutoTable.finalY + 10;
-      });
-      doc.save(fn + '.pdf'); UI.toast('PDF lasta ned', 'ok'); return;
-    }
+    if (fmt === 'pdf' || fmt === 'print') return PRINT.vis(R);
+  }
+};
+
+/* ------------------------------ utskrift: same utsjånad som teljeappen ------------------------------
+   Byggjer A4-sider med logo, firmablokk, raud reolkode og tabellar i same stil som
+   rapportane og tellelistene i teljeappen. «Skriv ut / PDF» brukar utskrifta i nettlesaren. */
+const PRINT = {
+  logo(){ const M = (D.T && D.T.meta) || {}; return M.logo || '../logo.png'; },
+  firma(){ const M = D.T.meta || {}; return [M.firma || 'Krambua Bensin & Storkiosk AS', M.orgnr ? 'Org.nr. ' + M.orgnr : '', M.stad || ''].filter(Boolean); },
+  pengar(r){ return ['full', 'okonomi', 'seksjon', 'tellar', 'grp', undefined].includes(r); },
+  vekt(l){
+    const v = l.vekt; if (!v) return '';
+    const u = v.unit || 'g', pa = parseNum(v.proveAntal), pv = parseNum(v.proveVekt), per = pa > 0 ? pv / pa : 0;
+    return `Vege: ${qty(parseNum(v.total))} ${u}${parseNum(v.tara) ? ' − tara ' + qty(parseNum(v.tara)) + ' ' + u : ''}; prøve ${qty(pa)} ${l.eining} = ${qty(pv)} ${u} (${qty(Math.round(per * 1000) / 1000)} ${u}/${l.eining}) → ${qty(parseNum(l.antal))} ${l.eining}`;
+  },
+  pakke(l){ const p = l.pakke; if (!p) return ''; const t = parseNum(p.tal) || 0, r = parseNum(p.rest) || 0; return `${qty(t)} pk à ${qty(parseNum(p.per) || 0)}${r ? ' + ' + qty(r) + ' laus' : ''} = ${qty(parseNum(l.antal))} ${l.eining || 'stk'}`; },
+  celle(v, t){ if (v == null || v === '') return ''; if (typeof v === 'number') return t === 'kr' ? kr(v) : t === 'n3' ? qty(v) : nf0.format(v); return esc(String(v)); },
+  kode(v){ const s = String(v ?? ''); return /^[A-Z]\d{2}$/.test(s) ? `<b class="kbadge sm">${s}</b>` : esc(s); },
+
+  /* ein vanleg tabell (samandrag, avvik, logg …) */
+  tabell(t){
+    const num = k => ['kr', 'n', 'n3'].includes(k[1]);
+    const idx = t.kol.map((_, i) => i).filter(i => !(t.ls && !(t.pdfKol || []).includes(i)));
+    const td = (v, i, first) => { const k = t.kol[i]; if (first && typeof v === 'string') { const m = v.match(/^([A-Z]\d{2}) (.*)$/); if (m) return `<td><b class="kbadge sm">${m[1]}</b> ${esc(m[2])}</td>`; } return `<td class="${num(k) ? 'n' : ''}">${first ? this.kode(v) : this.celle(v, k[1])}</td>`; };
+    return `<h2>${esc(t.namn)}</h2>${t.under ? `<div class="sub">${esc(t.under)}</div>` : ''}
+      <table><thead><tr>${idx.map(i => `<th class="${num(t.kol[i]) ? 'n' : ''}">${esc(t.kol[i][0])}</th>`).join('')}</tr></thead><tbody>
+      ${t.rader.map(r => `<tr>${idx.map((i, j) => td(r[i], i, j === 0)).join('')}</tr>`).join('')}
+      ${t.sum ? `<tr class="sum">${idx.map(i => `<td class="${num(t.kol[i]) ? 'n' : ''}">${this.celle(t.sum[i], t.kol[i][1])}</td>`).join('')}</tr>` : ''}
+      </tbody></table>`;
+  },
+
+  /* éi side per seksjon, som tellelistene i appen */
+  seksjonSide(sid, ls, utval, wm){
+    const c = CALC.get(), T = D.T, s = sekById(sid) || {id:sid, namn:sekNamn(sid)}, st = T.status[sid];
+    const rows = ls.map(l => ({l, x:c.C.get(l.id) || lineCalc(l)}));
+    const tel = {}; ls.forEach(l => { const n = l.tellar || '(ukjend)'; tel[n] = (tel[n] || 0) + 1; });
+    const per = {}; let inkl = 0, eks = 0, kost = 0;
+    rows.forEach(({l, x}) => { const k = parseNum(l.mva) || 0; per[k] = per[k] || {inkl:0, eks:0, kost:0}; per[k].inkl += x.inkl; per[k].eks += x.eks; per[k].kost += x.kost; inkl += x.inkl; eks += x.eks; kost += x.kost; });
+    const status = st && st.ferdig ? `${st.godkjent ? 'Godkjend' : 'Ferdig'} ${fmtDT(st.tid)}${st.av ? ' (' + st.av + ')' : ''}` : 'Ikkje merka ferdig';
+    return `<section class="page" data-kode="${esc(s.id)}" data-tit="${esc(s.namn || '')}">${wm}
+      <div class="lh"><div class="khead"><div class="kbadge">${esc(s.id)}</div><div class="ktxt"><div class="ktit">${esc(s.namn || '')}</div>
+        <div class="sub">${esc([omrNamn(s.omr) || '', s.stad || ''].filter(Boolean).join(' · '))}</div>
+        <div class="sub">Talt av: ${Object.keys(tel).sort().map(n => esc(n) + ' (' + tel[n] + ')').join(', ') || '–'} · ${esc(status)}${utval ? ' · ' + esc(utval) : ''}</div></div></div>
+        <div class="kright"><img class="klogo r" src="${esc(this.logo())}" alt="" onerror="this.remove()"></div></div>
+      <table><thead><tr><th class="c">Nr</th><th>Varenr. / EAN</th><th>Varetekst</th><th class="n">Mengd</th><th>Eining</th><th class="n">Pris inkl. mva</th><th class="c">Mva</th><th class="n">Sum inkl. mva</th><th class="n">Kostverdi</th><th>Talt av / tid</th></tr></thead><tbody>
+      ${rows.map(({l, x}, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.varenr || '')}${l.varenr && l.ean ? '<br>' : ''}<span class="meth">${esc(l.ean || '')}</span></td>
+        <td>${esc(l.namn || '')}${l.vekt ? `<div class="vekt">${esc(this.vekt(l))}</div>` : ''}${l.pakke ? `<div class="vekt">${esc(this.pakke(l))}</div>` : ''}${l.merknad ? `<div class="vekt">${esc(l.merknad)}</div>` : ''}${harPris(l) ? '' : '<div class="vekt" style="color:#B3261E;font-weight:700">Manglar pris</div>'}${l.endraAv ? `<div class="meth">${l.flyttaFra ? 'Flytta frå ' + esc(l.flyttaFra) + ' – e' : 'E'}ndra av ${esc(l.endraAv)} ${esc(fmtDT(l.updatedAt))}</div>` : ''}</td>
+        <td class="n">${qty(x.antal)}</td><td>${esc(l.eining || 'stk')}</td><td class="n">${harPris(l) ? kr(parseNum(l.pris)) : '–'}</td><td class="c">${esc(l.mva)} %</td><td class="n">${kr(x.inkl)}</td><td class="n">${kr(x.kost)}</td>
+        <td class="meth" style="white-space:nowrap">${esc((l.tellar || '').split(' ')[0])}<br>${esc(fmtDT(l.tid))}</td></tr>`).join('')}
+      ${Object.keys(per).sort((a, b) => b - a).map(k => `<tr class="sub"><td></td><td colspan="6">Sum ${k} % mva (eks. mva ${kr(per[k].eks)})</td><td class="n">${kr(per[k].inkl)}</td><td class="n">${kr(per[k].kost)}</td><td></td></tr>`).join('')}
+      <tr class="sum"><td></td><td colspan="6">Sum ${esc(s.id)} – ${rows.length} linjer (eks. mva ${kr(eks)})</td><td class="n">${kr(inkl)}</td><td class="n">${kr(kost)}</td><td></td></tr>
+      </tbody></table>
+      <div class="sig" style="grid-template-columns:1fr 1fr 1fr"><div>Signatur teljar</div><div>Kontrollert av</div><div>Dato</div></div>
+    </section>`;
+  },
+
+  bygg(R){
+    const T = D.T, M = T.meta || {}, c = CALC.get();
+    const ls = (R.ls || R.tab.flatMap(t => t.ls || [])).filter(l => !l.deleted);
+    const sumK = ls.reduce((a, l) => { const x = c.C.get(l.id) || lineCalc(l); a.inkl += x.inkl; a.eks += x.eks; a.kost += x.kost; return a; }, {inkl:0, eks:0, kost:0});
+    const wm = (R.r === 'full' || R.r === 'okonomi') && !locked() ? '<div class="wm">UTKAST – VARETELLINGA ER IKKJE GODKJEND OG LÅST</div>' : '';
+    const lsInfo = this.pengar(R.r) ? ls : [];
+    const tel = [...new Set(lsInfo.map(l => l.tellar).filter(Boolean))].sort();
+    const fl = this.firma();
+    const samTab = R.tab.filter(t => !t.ls), linTab = R.tab.filter(t => t.ls && t.ls.length);
+    let h = `<section class="page">${wm}
+      <div class="ktop"><img class="klogo" src="${esc(this.logo())}" alt="" onerror="this.remove()"><div class="kfirm"><b>${esc(fl[0])}</b>${fl.slice(1).map(x => `<div>${esc(x)}</div>`).join('')}</div></div>
+      <h1>${esc(R.tittel)}</h1>
+      <div class="sub">${esc(M.namn || 'Varetelling')}${M.perDato ? ' · varebeholdning per ' + esc(fmtD(M.perDato)) : ''}</div>
+      <table class="info"><tbody>
+        <tr><td>Varetelling</td><td><b>${esc(M.namn || '')}</b></td></tr>
+        ${M.perDato ? `<tr><td>Varebeholdning per</td><td><b>${esc(fmtD(M.perDato))}</b></td></tr>` : ''}
+        ${R.filt && R.filt.length ? `<tr><td>Utval</td><td>${esc(R.filt.join(', '))}</td></tr>` : ''}
+        ${lsInfo.length ? `<tr><td>Varelinjer</td><td>${nf0.format(lsInfo.length)} linjer i ${new Set(lsInfo.map(l => l.sek)).size} seksjonar</td></tr>` : ''}
+        ${tel.length ? `<tr><td>Talt av</td><td>${tel.map(esc).join(', ')}</td></tr>` : ''}
+        <tr><td>Status</td><td>${locked() ? 'Godkjend og låst' + (T.avslutta && T.avslutta.tid ? ' ' + esc(fmtDT(T.avslutta.tid)) + (T.avslutta.av ? ' av ' + esc(T.avslutta.av) : '') : '') : '<b style="color:#B3261E">Ikkje låst – tala kan endre seg</b>'}</td></tr>
+        <tr><td>Laga</td><td>${esc(fmtDT(nowISO()))} av ${esc(adminNamn())}</td></tr>
+      </tbody></table>
+      ${this.pengar(R.r) && ls.length ? `<div class="kbal"><div class="l">Lagerverdi (kostverdi eks. mva)${R.filt && R.filt.length ? ' – utvalet' : ''}</div><div class="v">${kr(sumK.kost)}<span>kr</span></div></div>
+        <table class="info"><tbody><tr><td>Utsalsverdi inkl. mva</td><td>${kr(sumK.inkl)} kr</td></tr><tr><td>Utsalsverdi eks. mva</td><td>${kr(sumK.eks)} kr</td></tr><tr><td>Mva</td><td>${kr(sumK.inkl - sumK.eks)} kr</td></tr></tbody></table>` : ''}
+      ${samTab.map(t => this.tabell(t)).join('')}
+      ${this.pengar(R.r) ? `<p class="note">${esc(verdiGrunn())}</p>` : ''}
+      ${R.r === 'full' ? `<div class="sigblock"><h2>Signaturar</h2><div class="sig"><div>Kontrollert av (namn og signatur)</div><div>Dagleg leiar / styreleiar (namn og signatur)</div><div>Stad og dato</div></div></div>` : ''}
+      <div class="foot">Laga i Krambua Kontrollsenter ${esc(fmtDT(nowISO()))}.${linTab.length ? ' Vedlegg: varelinjer per seksjon.' : ''}</div>
+    </section>`;
+    linTab.forEach(t => {
+      const utval = R.r === 'tellar' ? t.namn : '';
+      const per = new Map(); t.ls.forEach(l => { if (!per.has(l.sek)) per.set(l.sek, []); per.get(l.sek).push(l); });
+      [...per.keys()].sort().forEach(sid => { h += this.seksjonSide(sid, per.get(sid), utval, wm); });
+    });
+    return h;
+  },
+
+  vis(R){
+    const T = D.T, M = T.meta || {};
+    let root = document.getElementById('print-root');
+    if (!root){ root = document.createElement('div'); root.id = 'print-root'; document.body.appendChild(root); }
+    const tittel = `${R.tittel} – ${M.firma || 'Krambua'}`;
+    root.innerHTML = `<div class="pv-bar"><b>${esc(R.tittel)}</b><button class="btn" id="pv-lukk">Lukk</button><button class="btn pri" id="pv-skriv">🖨 Skriv ut / PDF</button></div><div class="doc">${this.bygg(R)}</div>`;
+    // botnlinje og raud reolkode øvst til høgre på kvar utskrivne side
+    const venstre = `${M.firma || 'Krambua'} · ${M.namn || 'Varetelling'}${M.perDato ? ' · per ' + fmtD(M.perDato) : ''}`.replace(/["\\<>]/g, '');
+    const reglar = [`@page{@bottom-left{content:"${venstre}";font-size:7.5pt;color:#666;font-family:Arial,sans-serif}@bottom-right{content:"Side " counter(page) " av " counter(pages);font-size:7.5pt;color:#666;font-family:Arial,sans-serif}}`];
+    root.querySelectorAll('.page[data-kode]').forEach(pg => {
+      const kode = pg.dataset.kode; if (!/^[A-Z0-9]{2,6}$/.test(kode)) return;
+      const nm = 'kb' + kode; pg.style.page = nm;
+      reglar.push(`@page ${nm}{@top-right{content:"${(kode + (pg.dataset.tit ? ' · ' + pg.dataset.tit : '')).replace(/["\\]/g, '')}";font:800 10pt Inter,Arial,sans-serif;color:#DE1E2A;vertical-align:bottom;padding-bottom:2mm}}`);
+    });
+    let st = document.getElementById('kb-pgnames'); if (!st){ st = document.createElement('style'); st.id = 'kb-pgnames'; document.head.appendChild(st); }
+    st.textContent = [...new Set(reglar)].join('\n');
+    this.prevTitle = this.prevTitle || document.title; document.title = tittel;
+    document.body.classList.add('preview'); root.scrollTop = 0;
+    root.querySelector('#pv-lukk').onclick = () => this.lukk();
+    root.querySelector('#pv-skriv').onclick = () => { try{ window.print(); }catch(e){ UI.toast('Utskrift er ikkje tilgjengeleg her', 'err'); } };
+    if (!this.esc){ this.esc = e => { if (e.key === 'Escape' && document.body.classList.contains('preview')) this.lukk(); }; document.addEventListener('keydown', this.esc); }
+  },
+  lukk(){
+    document.body.classList.remove('preview');
+    const root = document.getElementById('print-root'); if (root) root.innerHTML = '';
+    if (this.prevTitle){ document.title = this.prevTitle; this.prevTitle = null; }
   }
 };
 

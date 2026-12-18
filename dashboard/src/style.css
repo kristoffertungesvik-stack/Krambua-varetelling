@@ -254,3 +254,26 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.side,.top,.toolbar,.massbar{display:none!important}.content{padding:0}.card,.tw{box-shadow:none}}
+
+/* ------------------------------ utskrift (same utsjånad som teljeappen) ------------------------------ */
+#print-root{display:none}
+body.preview #print-root{display:block;position:fixed;inset:0;overflow:auto;background:#7d878b;z-index:200;-webkit-overflow-scrolling:touch}
+body.preview .app{display:none}
+.pv-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#1C1C1E;color:#fff}
+.pv-bar b{flex:1;font-size:14px}
+.pv-bar .btn{min-height:38px}
+#print-root .page{background:#fff;width:210mm;max-width:calc(100vw - 16px);min-height:200mm;margin:10px auto;padding:13mm 12mm;box-shadow:0 2px 10px rgba(0,0,0,.3);position:relative;overflow:hidden;box-sizing:border-box}
+#print-root .doc .klogo{height:11mm}
+#print-root .doc table{margin-bottom:1mm}
+#print-root .doc .kbadge.sm{color:#fff}
+/*@@DOCCSS@@*/
+@page{size:A4;margin:12mm 11mm 14mm}
+@media print{
+  html,body{background:#fff!important}
+  body.preview .app,.pv-bar,.toast,#toast{display:none!important}
+  body.preview #print-root{position:static;overflow:visible;background:#fff}
+  #print-root .page{width:auto;max-width:none;min-height:0;margin:0;padding:0;box-shadow:none;overflow:visible}
+  #print-root .page+.page{break-before:page}
+  .doc{font-size:9pt}
+  .doc tr{break-inside:avoid}
+}

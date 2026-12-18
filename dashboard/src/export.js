@@ -22,10 +22,11 @@ const EXP = {
   /* ein «rapport» = tittel + liste av tabellar {namn, kol:[[label, type]], rader:[[]], sum:[]} */
   lineTab(ls, namn = 'Varelinjer'){
     const c = CALC.get();
-    const rader = sortRows(ls.filter(l => !l.deleted), 'sek', 'asc', LGET).map(l => { const x = c.C.get(l.id) || lineCalc(l); return [l.sek, sekNamn(l.sek), l.namn, l.varenr || '', l.ean || '', grpOf(l), x.antal, l.eining || 'stk', harPris(l) ? parseNum(l.pris) : null, parseNum(l.mva), x.inkl, x.eks, x.kost, x.metode === 'I' ? 'Innkjøpspris' : 'Avanse ' + x.avanse + ' %', l.tellar || '', fmtDT(l.tid), l.merknad || '', harPris(l) ? '' : 'Manglar pris']; });
+    const sorted = sortRows(ls.filter(l => !l.deleted), 'sek', 'asc', LGET);
+    const rader = sorted.map(l => { const x = c.C.get(l.id) || lineCalc(l); return [l.sek, sekNamn(l.sek), l.namn, l.varenr || '', l.ean || '', grpOf(l), x.antal, l.eining || 'stk', harPris(l) ? parseNum(l.pris) : null, parseNum(l.mva), x.inkl, x.eks, x.kost, x.metode === 'I' ? 'Innkjøpspris' : 'Avanse ' + x.avanse + ' %', l.tellar || '', fmtDT(l.tid), l.merknad || '', harPris(l) ? '' : 'Manglar pris']; });
     const s = i => round2(rader.reduce((a, r) => a + (r[i] || 0), 0));
     return {namn, kol:[['Seksjon'],['Seksjonsnamn'],['Vare'],['Varenr.'],['Strekkode'],['Varegruppe'],['Mengd','n3'],['Eining'],['Pris inkl. mva','kr'],['Mva %','n'],['Utsal inkl. mva','kr'],['Utsal eks. mva','kr'],['Kostverdi','kr'],['Kostgrunnlag'],['Talt av'],['Tidspunkt'],['Merknad'],['Merknad pris']],
-      rader, sum:['Sum', rader.length + ' linjer', '', '', '', '', s(6), '', '', '', s(10), s(11), s(12), '', '', '', '', ''], pdfKol:[0,2,6,8,9,10,12,14]};
+      ls:sorted, rader, sum:['Sum', rader.length + ' linjer', '', '', '', '', s(6), '', '', '', s(10), s(11), s(12), '', '', '', '', ''], pdfKol:[0,2,6,8,9,10,12,14]};
   },
   filtLinjer(f = {}){
     const st = UI.st('rapportar');
@@ -47,7 +48,7 @@ const EXP = {
     const c = CALC.get(), T = D.T;
     const {ls, filt} = this.filtLinjer(f);
     const sekL = l => l.sek + ' ' + sekNamn(l.sek);
-    const R = {tittel:'', filt, tab:[]};
+    const R = {tittel:'', filt, tab:[], r, ls};
     if (r === 'full'){ R.tittel = 'Fullstendig varetellingsrapport'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'), this.lineTab(ls)); }
     else if (r === 'okonomi'){ R.tittel = 'Økonomisk samandrag'; R.tab.push(this.aggTab('Per seksjon', ls, sekL, 'Seksjon'), this.aggTab('Per område', ls, l => omrNamn((sekById(l.sek) || {omr:'X'}).omr), 'Område'), this.aggTab('Per varegruppe', ls, l => grpOf(l) || 'Utan varegruppe', 'Varegruppe'), this.aggTab('Per mva-sats', ls, l => l.mva + ' %', 'Mva'), this.aggTab('Per teljar', ls, l => l.tellar || '(ukjend)', 'Teljar'));
       const top = [...c.varer.values()].filter(v => !f.sek || v.sek.has(f.sek)).sort((a, b) => b.kost - a.kost).slice(0, 30);
@@ -93,33 +94,6 @@ const EXP = {
       });
       XLSX.writeFile(wb, fn + '.xlsx'); UI.toast('Excel-fil lasta ned', 'ok'); return;
     }
-    if (fmt === 'pdf'){
-      await loadLib('jspdf'); await loadLib('autotable');
-      const {jsPDF} = window.jspdf; const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
-      const W = doc.internal.pageSize.getWidth();
-      const san = x => String(x).replace(/\u2212/g, '-').replace(/\u2192/g, '->').replace(/[\u202f\u2009]/g, ' ').replace(/[\u201c\u201d]/g, '"').replace(/[^\x00-\xff\u2013\u2014\u2018\u2019\u201a\u201e\u2022\u2026\u20ac]/g, '?');
-      const T = D.T;
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(san(R.tittel), 14, 18);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(100);
-      const h = this.head(); doc.text([h[0][0] + (T.meta.orgnr ? ' · org.nr. ' + T.meta.orgnr : ''), h[1][0], h[2][0]].concat(R.filt.length ? ['Filter: ' + R.filt.join(', ')] : []).map(san), 14, 25);
-      doc.setFontSize(8); doc.text(doc.splitTextToSize(san(h[3][0]), W - 28), 14, 25 + (R.filt.length ? 16 : 12.5));
-      doc.setTextColor(0);
-      let y = 25 + (R.filt.length ? 16 : 12.5) + 9;
-      const fmtC = (v, t) => san(v == null ? '' : typeof v === 'number' ? (t === 'kr' ? kr(v) : t === 'n3' ? qty(v) : nf0.format(v)) : String(v));
-      R.tab.forEach(t => {
-        const idx = t.pdfKol || t.kol.map((_, i) => i);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
-        if (y > 180){ doc.addPage(); y = 16; }
-        doc.text(san(t.namn), 14, y); y += 2;
-        if (t.under){ doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(san(t.under), 14, y + 3.5); y += 4; }
-        doc.autoTable({startY:y + 2, head:[idx.map(i => san(t.kol[i][0]))], body:t.rader.map(r => idx.map(i => fmtC(r[i], t.kol[i][1]))), foot:t.sum ? [idx.map(i => fmtC(t.sum[i], t.kol[i][1]))] : undefined,
-          styles:{fontSize:8, cellPadding:1.6, overflow:'linebreak'}, headStyles:{fillColor:[255,255,255], textColor:[110,110,115], fontStyle:'bold', lineWidth:{bottom:.4}, lineColor:[28,28,30]},
-          footStyles:{fillColor:[255,255,255], textColor:[28,28,30], fontStyle:'bold', lineWidth:{top:.4}, lineColor:[28,28,30]}, alternateRowStyles:{fillColor:[246,246,248]},
-          columnStyles:Object.fromEntries(idx.map((i, j) => [j, ['kr','n','n3'].includes(t.kol[i][1]) ? {halign:'right'} : {}])), margin:{left:14, right:14},
-          didDrawPage:() => { const p = doc.internal.getNumberOfPages(); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(san(`${T.meta.firma || ''} – ${R.tittel}`), 14, 204); doc.text('Side ' + p, W - 14, 204, {align:'right'}); doc.setTextColor(0); }});
-        y = doc.lastAutoTable.finalY + 10;
-      });
-      doc.save(fn + '.pdf'); UI.toast('PDF lasta ned', 'ok'); return;
-    }
+    if (fmt === 'pdf' || fmt === 'print') return PRINT.vis(R);
   }
 };

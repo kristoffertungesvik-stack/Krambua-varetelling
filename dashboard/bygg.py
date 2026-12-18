@@ -8,9 +8,13 @@ def blokk(namn):
     assert m, namn
     return m.group(0)
 konst = '/* Henta frå telling/index.html ved bygging */\n' + blokk('OMRADE') + blokk('SEKSJONAR') + re.search(r'^const EININGAR = .*?;\n', app, re.M).group(0)
-js = ''.join(open(os.path.join(H, 'src', f), encoding='utf-8').read() + '\n' for f in ['core.js', 'calc.js', 'ui.js', 'views.js', 'export.js', 'app.js'])
+js = ''.join(open(os.path.join(H, 'src', f), encoding='utf-8').read() + '\n' for f in ['core.js', 'calc.js', 'ui.js', 'views.js', 'export.js', 'print.js', 'app.js'])
 js = js.replace('/*@@APPKONST@@*/', konst)
 css = open(os.path.join(H, 'src', 'style.css'), encoding='utf-8').read()
+# Utskriftsstilen (.doc) blir henta frå teljeappen, så utskriftene ser like ut
+doccss = '\n'.join(l for l in app.split('\n') if re.match(r'^(\.doc[ {.:]|@media print\{\.doc)', l))
+assert doccss.count('.doc') > 50
+css = css.replace('/*@@DOCCSS@@*/', '/* Henta frå telling/index.html ved bygging */\n' + doccss)
 html = f'''<!DOCTYPE html>
 <html lang="nn">
 <head>

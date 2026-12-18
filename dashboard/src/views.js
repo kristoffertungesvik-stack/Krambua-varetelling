@@ -212,7 +212,7 @@ const V = {
     ];
     return `<div class="card" style="margin-bottom:16px"><div class="card-b"><div class="toolbar" style="margin:0"><b>Filter for rapportane:</b>${sekSel('', st.sek).replace('id=""', 'data-f="rapportar.sek"')}${tellarSel('', st.tellar).replace('id=""', 'data-f="rapportar.tellar"')}${grpSel('', st.grp).replace('id=""', 'data-f="rapportar.grp"')}<span class="small muted">Gjeld alle rapportane under. Summar og datoar kjem med.</span></div></div></div>
       <div class="tiles">${R.map(([id, t, s, i]) => `<div class="tile" style="cursor:default;--stc:var(--acc)"><div class="tt">${ico(i)}<span class="tn">${t}</span></div><div class="ts" style="white-space:normal">${s}</div>
-        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="csv">CSV</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="pdf">PDF</button></div></div>`).join('')}</div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="csv">CSV</button><button class="btn sm" data-act="exp-rapport" data-r="${id}" data-fmt="pdf">Skriv ut / PDF</button></div></div>`).join('')}</div>
       <p class="small muted">Rapporten til revisor med signaturfelt og tellelister for utskrift ligg framleis i teljeappen (Rapport-sida), slik at oppsettet de har brukt blir uendra.</p>`;
   },
 
@@ -255,7 +255,7 @@ const V = {
         <dt>Varetelling</dt><dd>${esc(T.meta.namn || '')}</dd><dt>Firma</dt><dd>${esc(T.meta.firma || '')}${T.meta.orgnr ? ' · ' + esc(T.meta.orgnr) : ''}</dd><dt>Verdsett per</dt><dd>${esc(fmtD(T.meta.perDato))}</dd>
         <dt>Varelinjer</dt><dd>${nf0.format(c.tot.n)}</dd><dt>Unike varer</dt><dd>${nf0.format(c.varer.size)}</dd><dt>Einingar</dt><dd>${qty(c.tot.units)}</dd>
         <dt>Utsal inkl. mva</dt><dd>${kr(c.tot.inkl)} kr</dd><dt>Lagerverdi</dt><dd style="font-size:18px">${kr(c.tot.kost)} kr</dd></dl>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${L ? '' : `<button class="btn ok" data-act="lock">${ico('lock')}Godkjenn og lås</button>`}<button class="btn" data-act="exp-rapport" data-r="full" data-fmt="pdf">${ico('download')}Sluttrapport (PDF)</button><button class="btn" data-act="exp-rapport" data-r="full" data-fmt="xlsx">Excel</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${L ? '' : `<button class="btn ok" data-act="lock">${ico('lock')}Godkjenn og lås</button>`}<button class="btn" data-act="exp-rapport" data-r="full" data-fmt="pdf">${ico('download')}Sluttrapport (skriv ut / PDF)</button><button class="btn" data-act="exp-rapport" data-r="full" data-fmt="xlsx">Excel</button></div>
         <p class="small muted" style="margin-bottom:0">Godkjenning låser teljinga i teljeappen òg. Opning krev grunngiving og blir loggført.</p></div></div></div>
       <div class="card" style="margin-top:16px"><div class="card-h"><h2>Historiske varetellingar</h2></div><div class="card-b" id="hist">${histHTML()}</div></div>`;
   },
