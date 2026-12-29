@@ -95,7 +95,7 @@ const V = {
     if (st.tellar) ls = ls.filter(l => l.tellar === st.tellar);
     if (st.grp) ls = ls.filter(l => (grpOf(l) || 'Utan varegruppe') === st.grp);
     if (st.mva !== undefined && st.mva !== '') ls = ls.filter(l => String(l.mva) === String(st.mva));
-    if (st.status === 'utan') ls = ls.filter(l => !harPris(l));
+    if (st.status === 'utan') ls = ls.filter(l => !prisOk(l));
     if (st.status === 'avvik'){ const m = avvikFor(); ls = ls.filter(l => m.has(l.id)); }
     if (st.status === 'endra') ls = ls.filter(l => l.endraAv);
     if (st.q){ const toks = st.q.toLowerCase().split(/\s+/).filter(Boolean); ls = ls.filter(l => { const s = (l.namn + ' ' + (l.varenr || '') + ' ' + (l.ean || '') + ' ' + l.sek + ' ' + (l.tellar || '') + ' ' + (l.merknad || '')).toLowerCase(); return toks.every(t => s.includes(t)); }); }
@@ -322,7 +322,7 @@ function feedEvents(c, alle){
   const T = D.T, ev = [];
   Object.values(T.linjer).forEach(l => {
     const n = qty(parseNum(l.antal) || 0) + ' ' + (l.eining || 'stk');
-    if (l.tid) ev.push({tid:l.tid, kind:'ny', av:l.tellar, sek:l.sek, tekst:`${l.tellar || '?'} registrerte «${l.namn}»`, sub:`${n} i ${l.sek} ${sekNamn(l.sek)}${harPris(l) ? ' · ' + kr(parseNum(l.pris)) + ' kr' : ' · utan pris'}`, lid:l.id});
+    if (l.tid) ev.push({tid:l.tid, kind:'ny', av:l.tellar, sek:l.sek, tekst:`${l.tellar || '?'} registrerte «${l.namn}»`, sub:`${n} i ${l.sek} ${sekNamn(l.sek)}${harPris(l) ? ' · ' + kr(parseNum(l.pris)) + ' kr' : kostvare(l) ? ' · innkj. ' + kr(parseNum(l.innpris)) + ' kr' : ' · utan pris'}`, lid:l.id});
     const u = l.updatedAt || '';
     if (l.deleted && u) ev.push({tid:u, kind:'sletta', av:l.endraAv || l.tellar, sek:l.sek, tekst:`${l.endraAv || l.tellar || '?'} sletta «${l.namn}»`, sub:`${n} i ${l.sek}`, lid:l.id});
     else if (u && l.tid && new Date(u) - new Date(l.tid) > 5000 && !(l.endraAv || '').includes('(admin)')) ev.push({tid:u, kind:'endra', av:l.endraAv || l.tellar, sek:l.sek, tekst:`${l.endraAv || l.tellar || '?'} endra «${l.namn}»`, sub:`no ${n} i ${l.sek}${harPris(l) ? ' · ' + kr(parseNum(l.pris)) + ' kr' : ''}`, lid:l.id});

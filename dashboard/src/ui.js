@@ -166,7 +166,7 @@ function mvaSel(id, val, alle = true){ return `<select class="inp" id="${id}">${
 function sekSel(id, val, tom = 'Alle seksjonar'){ return `<select class="inp" id="${id}"><option value="">${esc(tom)}</option>${allSek().map(s => `<option value="${s.id}" ${val === s.id ? 'selected' : ''}>${s.id} – ${esc(s.namn)}</option>`).join('')}</select>`; }
 function tellarSel(id, val){ const c = CALC.get(); return `<select class="inp" id="${id}"><option value="">Alle teljarar</option>${Object.keys(c.tel).sort((a, b) => a.localeCompare(b, 'nb')).map(n => `<option ${val === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`; }
 function grpSel(id, val){ const c = CALC.get(); return `<select class="inp" id="${id}"><option value="">Alle varegrupper</option>${Object.keys(c.grp).sort((a, b) => a.localeCompare(b, 'nb')).map(n => `<option ${val === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`; }
-const prisTxt = l => harPris(l) ? kr(parseNum(l.pris)) : '<span class="bdg orange">Manglar</span>';
+const prisTxt = l => harPris(l) ? kr(parseNum(l.pris)) : kostvare(l) ? `<span class="bdg" title="Råvare / emballasje – innkjøpspris eks. mva">Innkj. ${kr(parseNum(l.innpris))}</span>` : '<span class="bdg orange">Manglar</span>';
 const verdiGrunn = () => { const T = D.T; return `Lagerverdi = kostverdi eks. mva: innkjøpspris × mengd der innkjøpspris finst, elles utsalspris eks. mva − avanse ${nf0.format(parseNum(T.meta.avanse) || 0)} %${Object.keys(T.meta.avanseOmr || {}).length ? ' (eigne satsar for nokre område)' : ''}. Varer utan pris er rekna som 0 kr.`; };
 
 /* ------------------------------ linjetabell (brukt fleire stader) ------------------------------ */
@@ -178,7 +178,7 @@ const LCOLS = [
 const LGET = {
   sek:l => l.sek, namn:l => l.namn, varenr:l => l.varenr, ean:l => l.ean, grp:l => grpOf(l), antal:l => parseNum(l.antal) || 0, eining:l => l.eining,
   pris:l => harPris(l) ? parseNum(l.pris) : -1, mva:l => parseNum(l.mva), inkl:l => (CALC.get().C.get(l.id) || lineCalc(l)).inkl, kost:l => (CALC.get().C.get(l.id) || lineCalc(l)).kost,
-  tellar:l => l.tellar, tid:l => l.tid || '', status:l => l.deleted ? 'sletta' : harPris(l) ? 'ok' : 'utan pris', merknad:l => l.merknad || ''
+  tellar:l => l.tellar, tid:l => l.tid || '', status:l => l.deleted ? 'sletta' : prisOk(l) ? 'ok' : 'utan pris', merknad:l => l.merknad || ''
 };
 function avvikFor(){ const m = new Map(); CALC.get().avvik.forEach(a => { if (a.ok || a.niva === 'i' || a.kat === 'dobbel') return; a.linjer.forEach(l => { (m.get(l.id) || m.set(l.id, []).get(l.id)).push(a); }); }); return m; }
 function linjeRad(l, cols, sel, avm, editable){

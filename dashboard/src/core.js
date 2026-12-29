@@ -37,6 +37,9 @@ function parseNum(v){
   const n = parseFloat(s); return isNaN(n) ? NaN : n;
 }
 const harPris = l => l.pris !== null && l.pris !== '' && l.pris !== undefined && !isNaN(parseNum(l.pris));
+/* råvare / emballasje: ingen utsalspris, men innkjøpspris – reknast som prissett */
+const kostvare = l => !harPris(l) && parseNum(l.innpris) > 0;
+const prisOk = l => harPris(l) || kostvare(l);
 const nf0 = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:0});
 const nf2 = new Intl.NumberFormat('nb-NO', {minimumFractionDigits:2, maximumFractionDigits:2});
 const nfq = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:3});
@@ -161,7 +164,7 @@ function lineCalc(l){
   const inn = parseNum(l.innpris), av = avanseFor(l.sek);
   let kost, metode;
   if (!isNaN(inn) && inn > 0){ kost = round2(antal * inn); metode = 'I'; } else { kost = round2(eks * (1 - av / 100)); metode = 'A'; }
-  return {antal, inkl, eks, mva, kost, metode, avanse:av, manglar:!harPris(l)};
+  return {antal, inkl, eks, mva, kost, metode, avanse:av, manglar:!prisOk(l)};
 }
 function grpKey(l){ return l.key ? 'K:' + l.key : (l.ean ? 'E:' + String(l.ean).replace(/\s+/g, '') : 'N:' + slug(l.namn || '')); }
 const itemOf = l => (l.key && (D.catAll || D.cat.items)[l.key]) || null;
@@ -387,5 +390,5 @@ const OPS = {
   }
 };
 const pkTxt = p => `${p.tal} pk à ${p.per}${p.rest ? ' + ' + p.rest : ''}`;
-const FELTNAMN = {antal:'mengd', pris:'pris', mva:'mva', sek:'seksjon', merknad:'merknad', eining:'eining', namn:'varenamn', deleted:'sletting'};
+const FELTNAMN = {antal:'mengd', pris:'pris', innpris:'innkjøpspris', mva:'mva', sek:'seksjon', merknad:'merknad', eining:'eining', namn:'varenamn', deleted:'sletting'};
 const META_NAMN = {avanse:'avanse (%)', perDato:'verdsettingsdato', firma:'firmanamn', orgnr:'org.nr.', stad:'stad', namn:'namn på teljinga'};

@@ -91,7 +91,7 @@ const AVVIK = {
       out.push({kat, id, tittel, detalj, linjer:ls || [], sekar:sekar || [], niva:this.KAT[kat].niva, sig, ok, kont:k || null, ...ekstra});
     };
     /* manglar pris – per vare */
-    varer.forEach(v => { if (v.utan) { const ls = v.linjer.filter(l => !harPris(l)); push('pris', 'pris:' + v.k, v.namn, `${qty(ls.reduce((s, l) => s + (parseNum(l.antal) || 0), 0))} ${v.eining} i ${[...new Set(ls.map(l => l.sek))].join(', ')}`, ls, [...new Set(ls.map(l => l.sek))], {vare:v.k}); } });
+    varer.forEach(v => { if (v.utan) { const ls = v.linjer.filter(l => !prisOk(l)); push('pris', 'pris:' + v.k, v.namn, `${qty(ls.reduce((s, l) => s + (parseNum(l.antal) || 0), 0))} ${v.eining} i ${[...new Set(ls.map(l => l.sek))].join(', ')}`, ls, [...new Set(ls.map(l => l.sek))], {vare:v.k}); } });
     /* fleire registreringar – same reglar som appen (godkjenning ligg i T.dobbel) */
     varer.forEach(v => {
       if (v.linjer.length < 2) return;

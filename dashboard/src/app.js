@@ -84,7 +84,7 @@ function redigerLinje(lid){
     <div id="e-sum" class="small" style="margin:-4px 0 12px;font-weight:650"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="fld"><label for="e-eining">Eining</label><select class="inp" id="e-eining">${[...new Set([...EININGAR, l.eining || 'stk'])].map(e => `<option ${e === (l.eining || 'stk') ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></div>
-      <div class="fld"><label for="e-pris">Pris inkl. mva (tom = manglar)</label><input class="inp" id="e-pris" inputmode="decimal" value="${harPris(l) ? fi(l.pris) : ''}"></div>
+      <div class="fld"><label for="e-pris">Pris inkl. mva (tom = manglar)</label><input class="inp" id="e-pris" inputmode="decimal" value="${harPris(l) ? fi(l.pris) : ''}"></div><div class="fld"><label for="e-inn">Innkjøpspris eks. mva (valfritt – råvare / emballasje)</label><input class="inp" id="e-inn" inputmode="decimal" value="${parseNum(l.innpris) > 0 ? fi(l.innpris) : ''}"></div>
       <div class="fld"><label for="e-mva">Mva</label>${mvaSel('e-mva', l.mva, false)}</div>
       <div class="fld"><label for="e-sek">Seksjon</label>${sekSel('e-sek', l.sek, 'Vel seksjon')}</div></div>
     <div class="fld"><label for="e-merknad">Merknad</label><input class="inp" id="e-merknad" value="${esc(l.merknad || '')}"></div>
@@ -111,8 +111,11 @@ function lagreLinje(){
   if (isNaN(v.antal) || v.antal <= 0) return UI.toast('Mengda må vere større enn 0', 'err');
   const prisRaw = $('#e-pris').value.trim(); const pris = prisRaw === '' ? null : parseNum(prisRaw);
   if (pris !== null && (isNaN(pris) || pris < 0)) return UI.toast('Ugyldig pris', 'err');
+  const innRaw = ($('#e-inn') || {value:''}).value.trim(); const inn = innRaw === '' ? null : parseNum(innRaw);
+  if (inn !== null && (isNaN(inn) || inn < 0)) return UI.toast('Ugyldig innkjøpspris', 'err');
   const sek = $('#e-sek').value; if (!sek) return UI.toast('Vel seksjon', 'err');
-  const patch = {namn, antal:Math.round(v.antal * 1000) / 1000, eining:$('#e-eining').value, pris:pris === null ? null : round2(pris), mva:+$('#e-mva').value, sek, merknad:$('#e-merknad').value.trim()};
+  const patch = {namn, antal:Math.round(v.antal * 1000) / 1000, eining:$('#e-eining').value, pris:pris === null ? null : round2(pris), innpris:inn > 0 ? round2(inn) : null, mva:+$('#e-mva').value, sek, merknad:$('#e-merknad').value.trim()};
+  if (patch.innpris === (parseNum(l.innpris) > 0 ? parseNum(l.innpris) : null)) delete patch.innpris;
   if (v.pk){ patch.pakke = {tal:v.tal, per:v.per, rest:v.rest}; patch.modus = 'pakke'; if (l.vekt) patch.vekt = null; }
   else if (l.pakke){ patch.pakke = null; patch.modus = 'stk'; }
   const ch = OPS.endreFelt(l, patch, ($('#m-grunn') || {}).value || '');
