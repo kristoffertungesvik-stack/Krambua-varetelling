@@ -4,7 +4,7 @@
  "telling": "2026",
  "eining": "dslet2",
  "av": "Kristoffer Moe Tungesvik (dashboard)",
- "skrive": "2027-01-02T12:42:46.000Z",
+ "skrive": "2027-01-02T12:44:50.000Z",
  "status": {},
  "dobbel": {},
  "kontroll": {},
@@ -45,6 +45,42 @@
    "felt": "sletta",
    "gammal": "7",
    "ny": "sletta"
+  },
+  {
+   "id": "mxo8uocojn1gva",
+   "tid": "2027-01-02T12:44:50.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "linje",
+   "tekst": "Angra sletting: «Kims French Fries 90 g» i B01 er henta tilbake",
+   "sek": "B01",
+   "linje": "mxotl6aw37w961",
+   "felt": "sletta",
+   "gammal": "sletta",
+   "ny": "4"
+  },
+  {
+   "id": "mxp0n4lwia4p1a",
+   "tid": "2027-01-02T12:44:50.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "linje",
+   "tekst": "Angra sletting: «Kims chips Salt Crunch» i B01 er henta tilbake",
+   "sek": "B01",
+   "linje": "mxotlnt3q7ljmy",
+   "felt": "sletta",
+   "gammal": "sletta",
+   "ny": "6"
+  },
+  {
+   "id": "mxuk7uj42uk8ei",
+   "tid": "2027-01-02T12:44:50.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "linje",
+   "tekst": "Angra sletting: «Kims Mexican Fiesta» i B01 er henta tilbake",
+   "sek": "B01",
+   "linje": "mxotnqy7408bbn",
+   "felt": "sletta",
+   "gammal": "sletta",
+   "ny": "7"
   }
  ]
 }
