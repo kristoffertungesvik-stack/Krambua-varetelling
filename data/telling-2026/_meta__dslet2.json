@@ -1,0 +1,50 @@
+{
+ "id": "2026",
+ "v": 2,
+ "telling": "2026",
+ "eining": "dslet2",
+ "av": "Kristoffer Moe Tungesvik (dashboard)",
+ "skrive": "2027-01-02T12:42:46.000Z",
+ "status": {},
+ "dobbel": {},
+ "kontroll": {},
+ "varer": {},
+ "logg": [
+  {
+   "id": "mxyck6wuhtci48",
+   "tid": "2027-01-02T12:42:46.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "linje",
+   "tekst": "Sletta «Kims French Fries 90 g» (4 stk) i B01",
+   "sek": "B01",
+   "linje": "mxotl6aw37w961",
+   "felt": "sletta",
+   "gammal": "4",
+   "ny": "sletta"
+  },
+  {
+   "id": "mxvh36b62bf1sp",
+   "tid": "2027-01-02T12:42:46.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "linje",
+   "tekst": "Sletta «Kims chips Salt Crunch» (6 stk) i B01",
+   "sek": "B01",
+   "linje": "mxotlnt3q7ljmy",
+   "felt": "sletta",
+   "gammal": "6",
+   "ny": "sletta"
+  },
+  {
+   "id": "mxnx1cncz6vs4b",
+   "tid": "2027-01-02T12:42:46.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "linje",
+   "tekst": "Sletta «Kims Mexican Fiesta» (7 stk) i B01",
+   "sek": "B01",
+   "linje": "mxotnqy7408bbn",
+   "felt": "sletta",
+   "gammal": "7",
+   "ny": "sletta"
+  }
+ ]
+}
