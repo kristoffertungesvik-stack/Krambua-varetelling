@@ -44,7 +44,7 @@ const codeChip = (id, st) => `<span class="code st${st ?? ''}">${esc(id)}</span>
 /* ------------------------------ navigasjon ------------------------------ */
 const NAV = [
   ['oversikt', 'Oversikt', 'home'], ['live', 'Live varetelling', 'live'], ['seksjonar', 'Seksjonar', 'grid'], ['teljarar', 'Teljarar', 'users'],
-  ['varer', 'Alle varer', 'list'], ['utanpris', 'Varer utan pris', 'tag'], ['avvik', 'Avvik og kontroll', 'shield'], ['okonomi', 'Økonomi', 'coins'],
+  ['varer', 'Alle varer', 'list'], ['utanpris', 'Varer utan pris', 'tag'], ['innpris', 'Innkjøpsprisar', 'coins'], ['avvik', 'Avvik og kontroll', 'shield'], ['okonomi', 'Økonomi', 'coins'],
   ['rapportar', 'Rapportar', 'file'], ['logg', 'Aktivitetslogg', 'clock'], ['ferdig', 'Ferdigstilling', 'lock'], ['innstillingar', 'Innstillingar', 'cog']
 ];
 const UI = {
@@ -68,6 +68,7 @@ const UI = {
     if (!D.T) return `<span class="cnt hide" id="navcnt-${v}"></span>`;
     const c = CALC.get(); let n = 0, cls = '';
     if (v === 'utanpris'){ n = c.utanVarer.length; cls = n ? 'warn' : ''; }
+    else if (v === 'innpris'){ n = (D.forslag || []).filter(g => ipStatus(g) === 'ventar').length; cls = n ? 'warn' : ''; }
     else if (v === 'avvik'){ n = c.avvikOpne.length; cls = c.avvikOpne.some(a => a.niva === 'r') ? 'err' : n ? 'warn' : ''; }
     else if (v === 'live'){ n = c.aktiveTellarar.length; cls = n ? 'live' : ''; }
     else if (v === 'seksjonar'){ n = c.totalSek - c.ferdig; }

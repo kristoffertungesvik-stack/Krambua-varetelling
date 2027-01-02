@@ -177,6 +177,15 @@ const ACT = {
   tema:() => { const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; lsSet(LSK.theme, cur); applyTheme(); },
   'open-sek':el => UI.open('sek', el.dataset.id), 'open-tel':el => UI.open('tel', el.dataset.id), 'open-vare':el => UI.open('vare', el.dataset.id),
   'close-drawer':() => UI.closeDrawer(), 'close-modal':() => UI.closeModal(),
+  'ip-ok':el => {
+    const g = (D.forslag || []).find(x => x.id === el.dataset.id); if (!g) return;
+    const inp = document.querySelector(`.ip-pin[data-id="${CSS.escape(g.id)}"]`);
+    const p = parseNum(inp ? inp.value : g.innpris);
+    if (!(p > 0)) return UI.toast('Skriv ein pris større enn 0', 'err');
+    const n = OPS.godkjennInnpris(g, p); UI.toast(`Godkjent – ${n} linje${n === 1 ? '' : 'r'} fekk innkjøpspris`, 'ok'); UI.render(); flush().catch(() => {});
+  },
+  'ip-nei':el => { const g = (D.forslag || []).find(x => x.id === el.dataset.id); if (!g) return; OPS.avvisInnpris(g); UI.render(); flush().catch(() => {}); },
+  'ip-angre':el => { const g = (D.forslag || []).find(x => x.id === el.dataset.id); if (!g) return; OPS.angreInnpris(g); UI.render(); flush().catch(() => {}); },
   'modal-ok':() => { const cb = UI._cb; if (cb) cb(); },
   setf:el => { setF(el.dataset.k, el.dataset.v); UI.sel.clear(); UI.render(); },
   tog:el => { const [v, k] = el.dataset.k.split('.'); UI.st(v)[k] = el.dataset.cur !== '1'; UI.render(); },

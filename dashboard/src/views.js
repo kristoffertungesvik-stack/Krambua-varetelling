@@ -153,6 +153,34 @@ const V = {
       <p class="small muted">Skriv pris inkl. mva og trykk <kbd>Enter</kbd> – prisen blir lagra og du går rett til neste vare. <kbd>↑</kbd>/<kbd>↓</kbd> flyttar mellom radene. Pris 0 er ein gyldig pris (t.d. gratisvarer); tomt felt betyr at prisen framleis manglar. Prisen blir sett på dei talde linjene ${st.modus === 'utan' ? 'som manglar pris' : 'for vara'} og i varelista, slik at nye skanningar òg får han.</p>`}`;
   },
 
+  innpris(c){
+    const st = UI.st('innpris'); st.modus = st.modus || 'ventar';
+    const alle = D.forslag || [], M = D.forslagMeta || {};
+    const fi = v => v == null || v === '' ? '' : String(v).replace('.', ',');
+    const rows = alle.filter(g => st.modus === 'alle' || ipStatus(g) === st.modus);
+    const n = s => alle.filter(g => ipStatus(g) === s).length;
+    const sumV = gs => gs.reduce((a, g) => a + OPS.ipLinjer(g).reduce((b, l) => b + (parseNum(l.antal) || 0), 0) * (ipStatus(g) === 'ok' ? (D.kontroll['innpris:' + g.id].pris) : g.innpris), 0);
+    if (!alle.length) return `<div class="card"><div class="empty">${ico(D.forslagFeil === 'tilgang' ? 'lock' : 'check')}${D.forslagFeil === 'tilgang' ? 'Kontrollsenteret får ikkje lese prisforslaga. Nøkkelen (GitHub-token) må ha lesetilgang til repoet Krambua-varelager-data.' : D.forslagFeil === 'nett' ? 'Fekk ikkje henta prisforslaga. Prøv igjen seinare.' : 'Ingen prisforslag å godkjenne.'}</div></div>`;
+    const seg = (k, t) => `<button class="${st.modus === k ? 'on' : ''}" data-act="setf" data-k="innpris.modus" data-v="${k}">${t}</button>`;
+    return `<div class="kpis">${kpi('Ventar på deg', n('ventar'), kr(sumV(alle.filter(g => ipStatus(g) === 'ventar'))) + ' kr i forslag', 'setf" data-k="innpris.modus" data-v="ventar', n('ventar') ? 'warn' : 'good', 'coins')}${kpi('Godkjende', n('ok'), kr(sumV(alle.filter(g => ipStatus(g) === 'ok'))) + ' kr i lagerverdi', 'setf" data-k="innpris.modus" data-v="ok', 'good', 'check')}${kpi('Avviste', n('avvist'), 'blir ikkje brukte', 'setf" data-k="innpris.modus" data-v="avvist', '', 'x')}</div>
+      <div class="banner">${ico('tag')}<span>${esc(M.kjelde || 'Prisforslag')}. Prisen gjeld <b>per eining slik vara er talt</b> (eske, pose, stk …) og blir lagra som <b>innkjøpspris eks. mva</b> – ikkje som utsalspris. Ingenting blir endra før du trykkjer «Godkjenn». Du kan rette prisen før du godkjenner.</span></div>
+      <div class="toolbar"><div class="seg">${seg('ventar', 'Ventar')}${seg('ok', 'Godkjende')}${seg('avvist', 'Avviste')}${seg('alle', 'Alle')}</div></div>
+      ${locked() ? '<div class="banner warn">' + ico('lock') + '<span>Teljinga er låst – prisar kan ikkje endrast.</span></div>' : ''}
+      ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Vare hos ASKO</th><th>Pakning hos ASKO</th><th>Talt hos oss</th><th class="num">Innkjøpspris per eining</th><th class="num">Verdi</th><th></th></tr></thead><tbody>
+      ${rows.map(g => {
+        const ls = OPS.ipLinjer(g), s = ipStatus(g), k = D.kontroll['innpris:' + g.id];
+        const mengd = ls.reduce((a, l) => a + (parseNum(l.antal) || 0), 0), pris = s === 'ok' ? k.pris : g.innpris;
+        const borte = (g.linjer || []).length - ls.length;
+        return `<tr data-ip="${esc(g.id)}"><td class="nm"><b>${esc(g.askoNamn)}</b><div class="tiny muted">ASKO ${esc(g.askoNr)}${g.sikker ? '' : ' · <span class="bdg orange">Sjekk</span>'}${g.merknad ? ' · ' + esc(g.merknad) : ''}</div></td>
+          <td class="small">${esc(g.pakke)}<div class="tiny muted">${kr(g.pakkepris)} kr per ${esc(g.askoEining)}</div></td>
+          <td class="small">${ls.map(l => `${codeChip(l.sek)} ${esc(l.namn)} · <b>${qty(parseNum(l.antal))} ${esc(l.eining || 'stk')}</b>`).join('<br>')}${borte ? `<div class="tiny muted">${borte} linje${borte > 1 ? 'r' : ''} finst ikkje lenger</div>` : ''}</td>
+          <td class="num">${s === 'ventar' && !locked() ? `<input class="inp ip-pin" inputmode="decimal" data-id="${esc(g.id)}" value="${fi(pris)}" style="width:110px;text-align:right"><div class="tiny muted">kr per ${esc(g.eining)}</div>` : `<b>${kr(pris)}</b> <span class="tiny muted">per ${esc(g.eining)}</span>`}</td>
+          <td class="num">${kr(mengd * pris)}</td>
+          <td class="num" style="white-space:nowrap">${locked() ? '' : s === 'ventar' ? `<button class="btn pri sm" data-act="ip-ok" data-id="${esc(g.id)}" ${ls.length ? '' : 'disabled'}>${ico('check')}Godkjenn</button> <button class="btn sm" data-act="ip-nei" data-id="${esc(g.id)}">Avvis</button>` : `<span class="bdg ${s === 'ok' ? 'green' : ''}">${s === 'ok' ? 'Godkjend' : 'Avvist'}</span> <button class="btn sm" data-act="ip-angre" data-id="${esc(g.id)}">Angre</button>`}</td></tr>`;
+      }).join('')}</tbody></table></div>` : `<div class="card"><div class="empty">${ico('check')}${st.modus === 'ventar' ? 'Alle forslaga er vurderte.' : 'Ingen forslag her.'}</div></div>`}
+      <p class="small muted">Godkjend pris blir lagra på teljelinjene som innkjøpspris, og kostverdien blir mengd × innkjøpspris. Alt blir loggført. «Angre» tek prisen bort att.</p>`;
+  },
+
   avvik(c){
     const st = UI.st('avvik');
     const g = {}; c.avvik.forEach(a => (g[a.kat] = g[a.kat] || []).push(a));

@@ -36,10 +36,12 @@ function parseNum(v){
   else if (ld > -1){ const p = s.split('.'); if (p.length > 2) s = p.join(''); }
   const n = parseFloat(s); return isNaN(n) ? NaN : n;
 }
+const fmtKr = v => kr(v) + ' kr';
 const harPris = l => l.pris !== null && l.pris !== '' && l.pris !== undefined && !isNaN(parseNum(l.pris));
 /* råvare / emballasje: ingen utsalspris, men innkjøpspris – reknast som prissett */
 const kostvare = l => !harPris(l) && parseNum(l.innpris) > 0;
 const prisOk = l => harPris(l) || kostvare(l);
+const ipStatus = g => { const k = D.kontroll && D.kontroll['innpris:' + g.id]; return k && k.ok ? 'ok' : k && k.avvist ? 'avvist' : 'ventar'; };
 const nf0 = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:0});
 const nf2 = new Intl.NumberFormat('nb-NO', {minimumFractionDigits:2, maximumFractionDigits:2});
 const nfq = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:3});
@@ -81,6 +83,7 @@ const cleanItem = it => { if (!it) return it; const {_s, ...r} = it; return r; }
 
 /* ------------------------------ GitHub ------------------------------ */
 function ghCfg(){ return Object.assign({}, GH_DEF, lsGet(LSK.gh, {}) || {}); }
+const FORSLAG_REPO = 'kristoffertungesvik-stack/Krambua-varelager-data';
 const ghBase = () => { const c = ghCfg(); return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`; };
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 function utf8ToB64(str){ const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -132,7 +135,7 @@ const TID = () => String(lsGet(LSK.tid, '') || lsGet(LSK.active, '2026') || '202
 const dirPath = () => `${ghCfg().dir}/telling-${TID()}`;
 const D = {
   files:{}, cat:{items:{}, meta:{}}, catSha:null, dirSha:null, legacySha:null, legacy:null,
-  T:null, devs:{}, logg:[], kontroll:{}, badFiles:[], loaded:false,
+  T:null, devs:{}, logg:[], kontroll:{}, badFiles:[], loaded:false, forslag:[], forslagMeta:{}, forslagSha:null,
   sync:{state:'av', err:'', last:null, busy:false}, online:navigator.onLine
 };
 /* Ventande endringar (overlever omlasting): blir sende til eigne filer på GitHub */
@@ -220,6 +223,15 @@ async function pull(force = false){
     const g = await ghGetJson(`${dir}/vareliste.json`);
     if (g.json && g.json.items){ D.cat = {items:g.json.items, meta:g.json.meta || {}}; changed = true; }
     D.catSha = g.sha || ce.sha;
+  }
+  /* forslag til innkjøpsprisar ligg i det private datarepoet (prisane skal ikkje vere opne) */
+  if (force || !D.forslagTid || Date.now() - D.forslagTid > 5 * 60000){
+    D.forslagTid = Date.now();
+    try {
+      const res = await ghFetch(`https://api.github.com/repos/${FORSLAG_REPO}/contents/data/innpris-forslag.json`);
+      if (res.ok){ const m = await res.json(); if (m.sha !== D.forslagSha){ const j = JSON.parse(b64ToUtf8(m.content || '')); D.forslag = Array.isArray(j.forslag) ? j.forslag : []; D.forslagMeta = j; D.forslagSha = m.sha; changed = true; } D.forslagFeil = ''; }
+      else D.forslagFeil = res.status === 404 ? 'ingen' : 'tilgang';
+    } catch(e){ D.forslagFeil = 'nett'; }
   }
   const leg = by[`telling-${TID()}.json`];
   if (leg && (force || leg.sha !== D.legacySha)){ const g = await ghGetJson(`${dir}/telling-${TID()}.json`); D.legacy = g.json; D.legacySha = g.sha; changed = true; }
@@ -376,6 +388,25 @@ const OPS = {
   kontrollert(a, notat){
     KO.kontroll[a.id] = {ok:true, sig:a.sig, av:adminNamn(), tid:nowISO(), notat:notat || '', updatedAt:nowISO()};
     logg('kontroll', `Merka som kontrollert: ${a.tittel}`, {felt:'avvik', ny:'kontrollert', grunn:notat || ''});
+  },
+  /* innkjøpsprisar: godkjenn / avvis eit forslag (gjeld alle linjene i forslaget) */
+  ipLinjer(g){ return (g.linjer || []).map(x => D.T.linjer[x.id]).filter(l => l && !l.deleted); },
+  godkjennInnpris(g, pris){
+    const p = round2(pris); const ls = OPS.ipLinjer(g);
+    ls.forEach(l => OPS.endreFelt(l, {innpris:p}, `Innkjøpspris godkjend: ${g.askoNamn} (${g.pakke}), ${fmtKr(p)} per ${g.eining}`));
+    KO.kontroll['innpris:' + g.id] = {ok:true, avvist:false, pris:p, av:adminNamn(), tid:nowISO(), updatedAt:nowISO()};
+    logg('pris', `Godkjende innkjøpspris ${fmtKr(p)} per ${g.eining} for «${g.askoNamn}» (${ls.length} linje${ls.length === 1 ? '' : 'r'})`, {felt:'innpris', ny:String(p)});
+    return ls.length;
+  },
+  avvisInnpris(g){
+    KO.kontroll['innpris:' + g.id] = {ok:false, avvist:true, av:adminNamn(), tid:nowISO(), updatedAt:nowISO()};
+    logg('pris', `Avviste forslag om innkjøpspris for «${g.askoNamn}»`, {felt:'innpris', ny:'avvist'});
+  },
+  angreInnpris(g){
+    const k = D.kontroll['innpris:' + g.id];
+    if (k && k.ok) OPS.ipLinjer(g).forEach(l => { if (parseNum(l.innpris) === k.pris) OPS.endreFelt(l, {innpris:null}, `Angra godkjend innkjøpspris for ${g.askoNamn}`); });
+    KO.kontroll['innpris:' + g.id] = {ok:false, avvist:false, av:adminNamn(), tid:nowISO(), updatedAt:nowISO()};
+    logg('pris', `Angra vurdering av innkjøpspris for «${g.askoNamn}»`, {felt:'innpris', ny:'ventar'});
   },
   angreKontroll(id){ const k = D.kontroll[id]; if (!k) return; KO.kontroll[id] = {...k, ok:false, updatedAt:nowISO()}; logg('kontroll', 'Oppheva kontroll-merking', {felt:'avvik', ny:'ikkje kontrollert'}); },
   settMeta(patch){

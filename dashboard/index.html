@@ -474,10 +474,12 @@ function parseNum(v){
   else if (ld > -1){ const p = s.split('.'); if (p.length > 2) s = p.join(''); }
   const n = parseFloat(s); return isNaN(n) ? NaN : n;
 }
+const fmtKr = v => kr(v) + ' kr';
 const harPris = l => l.pris !== null && l.pris !== '' && l.pris !== undefined && !isNaN(parseNum(l.pris));
 /* råvare / emballasje: ingen utsalspris, men innkjøpspris – reknast som prissett */
 const kostvare = l => !harPris(l) && parseNum(l.innpris) > 0;
 const prisOk = l => harPris(l) || kostvare(l);
+const ipStatus = g => { const k = D.kontroll && D.kontroll['innpris:' + g.id]; return k && k.ok ? 'ok' : k && k.avvist ? 'avvist' : 'ventar'; };
 const nf0 = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:0});
 const nf2 = new Intl.NumberFormat('nb-NO', {minimumFractionDigits:2, maximumFractionDigits:2});
 const nfq = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:3});
@@ -519,6 +521,7 @@ const cleanItem = it => { if (!it) return it; const {_s, ...r} = it; return r; }
 
 /* ------------------------------ GitHub ------------------------------ */
 function ghCfg(){ return Object.assign({}, GH_DEF, lsGet(LSK.gh, {}) || {}); }
+const FORSLAG_REPO = 'kristoffertungesvik-stack/Krambua-varelager-data';
 const ghBase = () => { const c = ghCfg(); return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`; };
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 function utf8ToB64(str){ const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -570,7 +573,7 @@ const TID = () => String(lsGet(LSK.tid, '') || lsGet(LSK.active, '2026') || '202
 const dirPath = () => `${ghCfg().dir}/telling-${TID()}`;
 const D = {
   files:{}, cat:{items:{}, meta:{}}, catSha:null, dirSha:null, legacySha:null, legacy:null,
-  T:null, devs:{}, logg:[], kontroll:{}, badFiles:[], loaded:false,
+  T:null, devs:{}, logg:[], kontroll:{}, badFiles:[], loaded:false, forslag:[], forslagMeta:{}, forslagSha:null,
   sync:{state:'av', err:'', last:null, busy:false}, online:navigator.onLine
 };
 /* Ventande endringar (overlever omlasting): blir sende til eigne filer på GitHub */
@@ -658,6 +661,15 @@ async function pull(force = false){
     const g = await ghGetJson(`${dir}/vareliste.json`);
     if (g.json && g.json.items){ D.cat = {items:g.json.items, meta:g.json.meta || {}}; changed = true; }
     D.catSha = g.sha || ce.sha;
+  }
+  /* forslag til innkjøpsprisar ligg i det private datarepoet (prisane skal ikkje vere opne) */
+  if (force || !D.forslagTid || Date.now() - D.forslagTid > 5 * 60000){
+    D.forslagTid = Date.now();
+    try {
+      const res = await ghFetch(`https://api.github.com/repos/${FORSLAG_REPO}/contents/data/innpris-forslag.json`);
+      if (res.ok){ const m = await res.json(); if (m.sha !== D.forslagSha){ const j = JSON.parse(b64ToUtf8(m.content || '')); D.forslag = Array.isArray(j.forslag) ? j.forslag : []; D.forslagMeta = j; D.forslagSha = m.sha; changed = true; } D.forslagFeil = ''; }
+      else D.forslagFeil = res.status === 404 ? 'ingen' : 'tilgang';
+    } catch(e){ D.forslagFeil = 'nett'; }
   }
   const leg = by[`telling-${TID()}.json`];
   if (leg && (force || leg.sha !== D.legacySha)){ const g = await ghGetJson(`${dir}/telling-${TID()}.json`); D.legacy = g.json; D.legacySha = g.sha; changed = true; }
@@ -814,6 +826,25 @@ const OPS = {
   kontrollert(a, notat){
     KO.kontroll[a.id] = {ok:true, sig:a.sig, av:adminNamn(), tid:nowISO(), notat:notat || '', updatedAt:nowISO()};
     logg('kontroll', `Merka som kontrollert: ${a.tittel}`, {felt:'avvik', ny:'kontrollert', grunn:notat || ''});
+  },
+  /* innkjøpsprisar: godkjenn / avvis eit forslag (gjeld alle linjene i forslaget) */
+  ipLinjer(g){ return (g.linjer || []).map(x => D.T.linjer[x.id]).filter(l => l && !l.deleted); },
+  godkjennInnpris(g, pris){
+    const p = round2(pris); const ls = OPS.ipLinjer(g);
+    ls.forEach(l => OPS.endreFelt(l, {innpris:p}, `Innkjøpspris godkjend: ${g.askoNamn} (${g.pakke}), ${fmtKr(p)} per ${g.eining}`));
+    KO.kontroll['innpris:' + g.id] = {ok:true, avvist:false, pris:p, av:adminNamn(), tid:nowISO(), updatedAt:nowISO()};
+    logg('pris', `Godkjende innkjøpspris ${fmtKr(p)} per ${g.eining} for «${g.askoNamn}» (${ls.length} linje${ls.length === 1 ? '' : 'r'})`, {felt:'innpris', ny:String(p)});
+    return ls.length;
+  },
+  avvisInnpris(g){
+    KO.kontroll['innpris:' + g.id] = {ok:false, avvist:true, av:adminNamn(), tid:nowISO(), updatedAt:nowISO()};
+    logg('pris', `Avviste forslag om innkjøpspris for «${g.askoNamn}»`, {felt:'innpris', ny:'avvist'});
+  },
+  angreInnpris(g){
+    const k = D.kontroll['innpris:' + g.id];
+    if (k && k.ok) OPS.ipLinjer(g).forEach(l => { if (parseNum(l.innpris) === k.pris) OPS.endreFelt(l, {innpris:null}, `Angra godkjend innkjøpspris for ${g.askoNamn}`); });
+    KO.kontroll['innpris:' + g.id] = {ok:false, avvist:false, av:adminNamn(), tid:nowISO(), updatedAt:nowISO()};
+    logg('pris', `Angra vurdering av innkjøpspris for «${g.askoNamn}»`, {felt:'innpris', ny:'ventar'});
   },
   angreKontroll(id){ const k = D.kontroll[id]; if (!k) return; KO.kontroll[id] = {...k, ok:false, updatedAt:nowISO()}; logg('kontroll', 'Oppheva kontroll-merking', {felt:'avvik', ny:'ikkje kontrollert'}); },
   settMeta(patch){
@@ -1018,7 +1049,7 @@ const codeChip = (id, st) => `<span class="code st${st ?? ''}">${esc(id)}</span>
 /* ------------------------------ navigasjon ------------------------------ */
 const NAV = [
   ['oversikt', 'Oversikt', 'home'], ['live', 'Live varetelling', 'live'], ['seksjonar', 'Seksjonar', 'grid'], ['teljarar', 'Teljarar', 'users'],
-  ['varer', 'Alle varer', 'list'], ['utanpris', 'Varer utan pris', 'tag'], ['avvik', 'Avvik og kontroll', 'shield'], ['okonomi', 'Økonomi', 'coins'],
+  ['varer', 'Alle varer', 'list'], ['utanpris', 'Varer utan pris', 'tag'], ['innpris', 'Innkjøpsprisar', 'coins'], ['avvik', 'Avvik og kontroll', 'shield'], ['okonomi', 'Økonomi', 'coins'],
   ['rapportar', 'Rapportar', 'file'], ['logg', 'Aktivitetslogg', 'clock'], ['ferdig', 'Ferdigstilling', 'lock'], ['innstillingar', 'Innstillingar', 'cog']
 ];
 const UI = {
@@ -1042,6 +1073,7 @@ const UI = {
     if (!D.T) return `<span class="cnt hide" id="navcnt-${v}"></span>`;
     const c = CALC.get(); let n = 0, cls = '';
     if (v === 'utanpris'){ n = c.utanVarer.length; cls = n ? 'warn' : ''; }
+    else if (v === 'innpris'){ n = (D.forslag || []).filter(g => ipStatus(g) === 'ventar').length; cls = n ? 'warn' : ''; }
     else if (v === 'avvik'){ n = c.avvikOpne.length; cls = c.avvikOpne.some(a => a.niva === 'r') ? 'err' : n ? 'warn' : ''; }
     else if (v === 'live'){ n = c.aktiveTellarar.length; cls = n ? 'live' : ''; }
     else if (v === 'seksjonar'){ n = c.totalSek - c.ferdig; }
@@ -1342,6 +1374,34 @@ const V = {
         <td class="num"><input class="inp pin" inputmode="decimal" data-k="${esc(v.k)}" data-i="${i}" ${locked() ? 'disabled' : ''} placeholder="${st.modus === 'utan' && it && harPris(it) ? esc(String(it.pris).replace('.', ',')) : '0,00'}" style="width:118px;text-align:right" aria-label="Ny pris for ${esc(v.namn)}"></td>
         <td class="num impact" data-imp="${esc(v.k)}"></td></tr>`; }).join('')}</tbody></table></div>
       <p class="small muted">Skriv pris inkl. mva og trykk <kbd>Enter</kbd> – prisen blir lagra og du går rett til neste vare. <kbd>↑</kbd>/<kbd>↓</kbd> flyttar mellom radene. Pris 0 er ein gyldig pris (t.d. gratisvarer); tomt felt betyr at prisen framleis manglar. Prisen blir sett på dei talde linjene ${st.modus === 'utan' ? 'som manglar pris' : 'for vara'} og i varelista, slik at nye skanningar òg får han.</p>`}`;
+  },
+
+  innpris(c){
+    const st = UI.st('innpris'); st.modus = st.modus || 'ventar';
+    const alle = D.forslag || [], M = D.forslagMeta || {};
+    const fi = v => v == null || v === '' ? '' : String(v).replace('.', ',');
+    const rows = alle.filter(g => st.modus === 'alle' || ipStatus(g) === st.modus);
+    const n = s => alle.filter(g => ipStatus(g) === s).length;
+    const sumV = gs => gs.reduce((a, g) => a + OPS.ipLinjer(g).reduce((b, l) => b + (parseNum(l.antal) || 0), 0) * (ipStatus(g) === 'ok' ? (D.kontroll['innpris:' + g.id].pris) : g.innpris), 0);
+    if (!alle.length) return `<div class="card"><div class="empty">${ico(D.forslagFeil === 'tilgang' ? 'lock' : 'check')}${D.forslagFeil === 'tilgang' ? 'Kontrollsenteret får ikkje lese prisforslaga. Nøkkelen (GitHub-token) må ha lesetilgang til repoet Krambua-varelager-data.' : D.forslagFeil === 'nett' ? 'Fekk ikkje henta prisforslaga. Prøv igjen seinare.' : 'Ingen prisforslag å godkjenne.'}</div></div>`;
+    const seg = (k, t) => `<button class="${st.modus === k ? 'on' : ''}" data-act="setf" data-k="innpris.modus" data-v="${k}">${t}</button>`;
+    return `<div class="kpis">${kpi('Ventar på deg', n('ventar'), kr(sumV(alle.filter(g => ipStatus(g) === 'ventar'))) + ' kr i forslag', 'setf" data-k="innpris.modus" data-v="ventar', n('ventar') ? 'warn' : 'good', 'coins')}${kpi('Godkjende', n('ok'), kr(sumV(alle.filter(g => ipStatus(g) === 'ok'))) + ' kr i lagerverdi', 'setf" data-k="innpris.modus" data-v="ok', 'good', 'check')}${kpi('Avviste', n('avvist'), 'blir ikkje brukte', 'setf" data-k="innpris.modus" data-v="avvist', '', 'x')}</div>
+      <div class="banner">${ico('tag')}<span>${esc(M.kjelde || 'Prisforslag')}. Prisen gjeld <b>per eining slik vara er talt</b> (eske, pose, stk …) og blir lagra som <b>innkjøpspris eks. mva</b> – ikkje som utsalspris. Ingenting blir endra før du trykkjer «Godkjenn». Du kan rette prisen før du godkjenner.</span></div>
+      <div class="toolbar"><div class="seg">${seg('ventar', 'Ventar')}${seg('ok', 'Godkjende')}${seg('avvist', 'Avviste')}${seg('alle', 'Alle')}</div></div>
+      ${locked() ? '<div class="banner warn">' + ico('lock') + '<span>Teljinga er låst – prisar kan ikkje endrast.</span></div>' : ''}
+      ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Vare hos ASKO</th><th>Pakning hos ASKO</th><th>Talt hos oss</th><th class="num">Innkjøpspris per eining</th><th class="num">Verdi</th><th></th></tr></thead><tbody>
+      ${rows.map(g => {
+        const ls = OPS.ipLinjer(g), s = ipStatus(g), k = D.kontroll['innpris:' + g.id];
+        const mengd = ls.reduce((a, l) => a + (parseNum(l.antal) || 0), 0), pris = s === 'ok' ? k.pris : g.innpris;
+        const borte = (g.linjer || []).length - ls.length;
+        return `<tr data-ip="${esc(g.id)}"><td class="nm"><b>${esc(g.askoNamn)}</b><div class="tiny muted">ASKO ${esc(g.askoNr)}${g.sikker ? '' : ' · <span class="bdg orange">Sjekk</span>'}${g.merknad ? ' · ' + esc(g.merknad) : ''}</div></td>
+          <td class="small">${esc(g.pakke)}<div class="tiny muted">${kr(g.pakkepris)} kr per ${esc(g.askoEining)}</div></td>
+          <td class="small">${ls.map(l => `${codeChip(l.sek)} ${esc(l.namn)} · <b>${qty(parseNum(l.antal))} ${esc(l.eining || 'stk')}</b>`).join('<br>')}${borte ? `<div class="tiny muted">${borte} linje${borte > 1 ? 'r' : ''} finst ikkje lenger</div>` : ''}</td>
+          <td class="num">${s === 'ventar' && !locked() ? `<input class="inp ip-pin" inputmode="decimal" data-id="${esc(g.id)}" value="${fi(pris)}" style="width:110px;text-align:right"><div class="tiny muted">kr per ${esc(g.eining)}</div>` : `<b>${kr(pris)}</b> <span class="tiny muted">per ${esc(g.eining)}</span>`}</td>
+          <td class="num">${kr(mengd * pris)}</td>
+          <td class="num" style="white-space:nowrap">${locked() ? '' : s === 'ventar' ? `<button class="btn pri sm" data-act="ip-ok" data-id="${esc(g.id)}" ${ls.length ? '' : 'disabled'}>${ico('check')}Godkjenn</button> <button class="btn sm" data-act="ip-nei" data-id="${esc(g.id)}">Avvis</button>` : `<span class="bdg ${s === 'ok' ? 'green' : ''}">${s === 'ok' ? 'Godkjend' : 'Avvist'}</span> <button class="btn sm" data-act="ip-angre" data-id="${esc(g.id)}">Angre</button>`}</td></tr>`;
+      }).join('')}</tbody></table></div>` : `<div class="card"><div class="empty">${ico('check')}${st.modus === 'ventar' ? 'Alle forslaga er vurderte.' : 'Ingen forslag her.'}</div></div>`}
+      <p class="small muted">Godkjend pris blir lagra på teljelinjene som innkjøpspris, og kostverdien blir mengd × innkjøpspris. Alt blir loggført. «Angre» tek prisen bort att.</p>`;
   },
 
   avvik(c){
@@ -1939,6 +1999,15 @@ const ACT = {
   tema:() => { const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; lsSet(LSK.theme, cur); applyTheme(); },
   'open-sek':el => UI.open('sek', el.dataset.id), 'open-tel':el => UI.open('tel', el.dataset.id), 'open-vare':el => UI.open('vare', el.dataset.id),
   'close-drawer':() => UI.closeDrawer(), 'close-modal':() => UI.closeModal(),
+  'ip-ok':el => {
+    const g = (D.forslag || []).find(x => x.id === el.dataset.id); if (!g) return;
+    const inp = document.querySelector(`.ip-pin[data-id="${CSS.escape(g.id)}"]`);
+    const p = parseNum(inp ? inp.value : g.innpris);
+    if (!(p > 0)) return UI.toast('Skriv ein pris større enn 0', 'err');
+    const n = OPS.godkjennInnpris(g, p); UI.toast(`Godkjent – ${n} linje${n === 1 ? '' : 'r'} fekk innkjøpspris`, 'ok'); UI.render(); flush().catch(() => {});
+  },
+  'ip-nei':el => { const g = (D.forslag || []).find(x => x.id === el.dataset.id); if (!g) return; OPS.avvisInnpris(g); UI.render(); flush().catch(() => {}); },
+  'ip-angre':el => { const g = (D.forslag || []).find(x => x.id === el.dataset.id); if (!g) return; OPS.angreInnpris(g); UI.render(); flush().catch(() => {}); },
   'modal-ok':() => { const cb = UI._cb; if (cb) cb(); },
   setf:el => { setF(el.dataset.k, el.dataset.v); UI.sel.clear(); UI.render(); },
   tog:el => { const [v, k] = el.dataset.k.split('.'); UI.st(v)[k] = el.dataset.cur !== '1'; UI.render(); },
