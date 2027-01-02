@@ -1,0 +1,99 @@
+{
+ "id": "2026",
+ "v": 2,
+ "telling": "2026",
+ "eining": "dslett",
+ "av": "Kristoffer Moe Tungesvik (dashboard)",
+ "skrive": "2027-01-02T10:46:39.000Z",
+ "status": {
+  "B10": {
+   "ferdig": false,
+   "av": "Kristoffer Moe Tungesvik (admin)",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "updatedAt": "2027-01-02T10:46:39.000Z"
+  },
+  "A02": {
+   "ferdig": false,
+   "av": "Kristoffer Moe Tungesvik (admin)",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "updatedAt": "2027-01-02T10:46:39.000Z"
+  },
+  "B11": {
+   "ferdig": false,
+   "av": "Kristoffer Moe Tungesvik (admin)",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "updatedAt": "2027-01-02T10:46:39.000Z"
+  }
+ },
+ "dobbel": {},
+ "kontroll": {},
+ "varer": {},
+ "logg": [
+  {
+   "id": "mxtzd6t65san8h",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Sletta alle 24 linjer i B10 – skal teljast på nytt",
+   "sek": "B10",
+   "felt": "linjer",
+   "gammal": "24 linjer",
+   "ny": "0 linjer"
+  },
+  {
+   "id": "mxt6uk29jldcjc",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Opna att seksjon B10",
+   "sek": "B10",
+   "felt": "status",
+   "gammal": "ferdig",
+   "ny": "opna att"
+  },
+  {
+   "id": "mxe8ohxg58lyxi",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Sletta alle 17 linjer i A02 – skal teljast på nytt",
+   "sek": "A02",
+   "felt": "linjer",
+   "gammal": "17 linjer",
+   "ny": "0 linjer"
+  },
+  {
+   "id": "mx8dcrgsef5fth",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Opna att seksjon A02",
+   "sek": "A02",
+   "felt": "status",
+   "gammal": "ferdig",
+   "ny": "opna att"
+  },
+  {
+   "id": "mxkq9o5asn5ogn",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Sletta alle 32 linjer i B11 – skal teljast på nytt",
+   "sek": "B11",
+   "felt": "linjer",
+   "gammal": "32 linjer",
+   "ny": "0 linjer"
+  },
+  {
+   "id": "mxrrec1yr3neji",
+   "tid": "2027-01-02T10:46:39.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Opna att seksjon B11",
+   "sek": "B11",
+   "felt": "status",
+   "gammal": "ferdig",
+   "ny": "opna att"
+  }
+ ]
+}
