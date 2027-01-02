@@ -1,0 +1,62 @@
+{
+ "id": "2026",
+ "v": 2,
+ "telling": "2026",
+ "eining": "dkart",
+ "av": "Kristoffer Moe Tungesvik (dashboard)",
+ "skrive": "2027-01-02T16:15:52.000Z",
+ "seksjonar": {
+  "B14": {
+   "id": "B14",
+   "namn": "Ved kassa",
+   "stad": "Ved sida av kassa",
+   "mva": 15,
+   "omr": "B",
+   "updatedAt": "2027-01-02T16:15:52.000Z",
+   "deleted": false,
+   "pos": {
+    "x": 366,
+    "y": 777,
+    "w": 46,
+    "h": 82
+   }
+  },
+  "D01": {
+   "id": "D01",
+   "namn": "Ute mot pumper",
+   "stad": "Ute mot pumper",
+   "mva": null,
+   "omr": "D",
+   "updatedAt": "2027-01-02T16:15:52.000Z",
+   "deleted": true
+  }
+ },
+ "status": {},
+ "dobbel": {},
+ "kontroll": {},
+ "varer": {},
+ "logg": [
+  {
+   "id": "mxg8fob2yl10od",
+   "tid": "2027-01-02T16:15:52.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "B14 Ved kassa er plassert på kartet ved sida av kassa (B11)",
+   "sek": "B14",
+   "felt": "pos",
+   "gammal": "",
+   "ny": "ved B11"
+  },
+  {
+   "id": "mx5169d09wxm61",
+   "tid": "2027-01-02T16:15:52.000Z",
+   "av": "Kristoffer Moe Tungesvik",
+   "type": "seksjon",
+   "tekst": "Fjerna seksjon D01 Ute mot pumper (ingen linjer). Ute er no berre D02 Gass og D03 Rulleport",
+   "sek": "D01",
+   "felt": "seksjon",
+   "gammal": "Ute mot pumper",
+   "ny": "fjerna"
+  }
+ ]
+}
